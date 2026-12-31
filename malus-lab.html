@@ -268,9 +268,9 @@ function drawScene(){
 function drawEnds(){
   const [g, w, h] = fit(en); g.clearRect(0,0,w,h);
   if (!view || !view.axes.length) return;
-  const n = view.axes.length, x0 = 30, x1 = w - 30, r = Math.min(46, (x1 - x0)/(n + 1)*0.32);
+  const n = view.axes.length, x0 = 30, x1 = w - 30, r = Math.min(40, (x1 - x0)/(n + 1)*0.32);
   view.axes.forEach((a, i) => {
-    const cx = x0 + (i + 1)*(x1 - x0)/(n + 1), cy = h*0.42, prev = i === 0 ? view.plane : view.axes[i-1], th = between(a, prev);
+    const cx = x0 + (i + 1)*(x1 - x0)/(n + 1), cy = h*0.52, prev = i === 0 ? view.plane : view.axes[i-1], th = between(a, prev);
     g.strokeStyle = '#3d6a88'; g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke();
     g.setLineDash([3,4]); g.beginPath(); g.moveTo(cx, cy - r - 6); g.lineTo(cx, cy + r + 6); g.stroke(); g.setLineDash([]);
     const L = (ang0, col, lw, k) => { const q = rad(ang0); g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.moveTo(cx - Math.sin(q)*r*k, cy + Math.cos(q)*r*k); g.lineTo(cx + Math.sin(q)*r*k, cy - Math.cos(q)*r*k); g.stroke(); };
@@ -282,7 +282,7 @@ function drawEnds(){
     }
     g.fillStyle = '#f2f7fa'; g.font = '600 13px Inter, Arial, sans-serif'; const lab = 'θ = ' + ang(th) + '°'; g.fillText(lab, cx - g.measureText(lab).width/2, h - 12);
   });
-  g.fillStyle = '#a9c4d6'; g.font = '12px Inter, Arial, sans-serif'; g.fillText('looking along the beam (the way the light travels):  blue = light arriving,  orange = filter axis', 10, 14);
+  g.fillStyle = '#a9c4d6'; g.font = '12px Inter, Arial, sans-serif'; g.fillText('looking along the beam (the way the light travels)', 10, 14); g.fillText('blue = light arriving,  orange = filter axis', 10, 29);
 }
 function drawGraph(){
   const [g, w, h] = fit(gr); g.clearRect(0,0,w,h);
