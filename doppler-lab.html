@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doppler effect lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{color-scheme:light;background:#f3f5fc;color:#1a1f4d;font:16px/1.55 Inter,Arial,sans-serif;overflow-x:clip}
+main{max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,36px) max(3vw,14px)}
+h1{font:600 clamp(28px,4.5vw,42px)/1.05 Outfit,Inter,sans-serif;margin:0 0 4px}
+h2{font:600 21px/1.2 Outfit,Inter,sans-serif;margin:0 0 10px}
+p{margin:0 0 8px;max-width:72ch}
+.sub{color:#55608f}
+.stage{background:#12205a;border-radius:16px;margin-top:14px;padding-bottom:10px}
+#scene{display:block;width:100%;height:clamp(260px,36vw,380px)}
+.cap{color:#a9c4d6;font-size:15px;padding:0 14px;margin:6px 0 0;max-width:none}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;margin-top:18px}
+@media(max-width:860px){.row2{grid-template-columns:minmax(0,1fr)}}
+.card{background:#fff;border:1px solid #d5dbf3;border-radius:16px;padding:16px}
+.light{background:#fff;color:#1a1f4d}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input,select,textarea{width:100%;min-height:44px;font:16px Inter,Arial,sans-serif;border-radius:10px;border:1px solid #b9c2ea;background:#fff;color:#1a1f4d;padding:6px 10px}
+textarea{min-height:110px;resize:vertical}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+button{min-height:44px;padding:0 16px;border-radius:10px;font:600 15px Inter,Arial,sans-serif;cursor:pointer;border:1px solid #b9c2ea;background:#fff;color:#1a1f4d}
+button.hot{background:#2A2A90;border-color:#2A2A90;color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #3f51c8;outline-offset:2px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.hint{font-size:14px;color:#55608f;margin-top:8px}
+.work{line-height:2;font-size:17px}
+.work .st{font-weight:600;color:#3f51c8;margin-top:6px}
+.work b{font-family:Outfit,Inter,sans-serif;font-size:19px}
+.work .ans{font:600 22px Outfit,Inter,sans-serif;background:#e3e8fb;color:#1d2470;border-radius:8px;padding:2px 10px;display:inline-block;margin-top:6px}
+.work .small{font-size:14px;color:#55608f}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:0 3px}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}
+.err{color:#b3121f;font-weight:600}
+.found{font-size:14px;color:#55608f;margin-top:8px}
+.pp{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:10px}
+.pq{background:#fff;border:1px solid #d5dbf3;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.pq .ref{font-weight:600;color:#3f51c8;font-size:14px}
+.pq p{font-size:15px;margin:0}
+.pq .key{color:#2A2A90;font-weight:600}
+.small{font-size:14px;color:#55608f}
+[hidden]{display:none!important}
+h1,h2{color:#2A2A90}
+.warn{background:#fdecee;border:1px solid #f3b6bc;border-radius:10px;padding:8px 12px;margin-top:12px;color:#5c0a12;font-size:15px;line-height:1.6}
+.warn b{color:#b3121f}
+.warn ul{margin:4px 0 0;padding-left:20px}
+.brand{display:block;height:44px;width:auto;margin:0 0 12px}
+</style>
+</head>
+<body>
+<main>
+ <img class="brand" src="bright-minds-logo.png" alt="Bright Minds: Let's Make Learning Easy">
+ <h1>Doppler effect lab</h1>
+ <p class="sub">A source of sound moves while it sends out waves. Each wavefront spreads out from the point where the source was when it was sent, so the fronts bunch up in front and spread out behind. Set up any question below: the picture uses your speeds, and the working is written out like a mark scheme.</p>
+
+ <div class="stage">
+  <canvas id="scene" aria-label="Top view: a moving source sending out circular wavefronts, with an observer in front and an observer behind"></canvas>
+  <p class="cap" id="cap"></p>
+ </div>
+
+ <div class="row2">
+  <div class="card">
+   <h2>Set up the question</h2>
+   <label for="mode">What do you need to find?</label>
+   <select id="mode">
+    <option value="fo">the frequency the observer hears, f<sub>o</sub></option>
+    <option value="vs">the speed of the source (and its direction)</option>
+    <option value="fs">the frequency the source emits, f<sub>s</sub></option>
+    <option value="v">the speed of sound, v</option>
+    <option value="pass">the change in frequency as the source goes past</option>
+    <option value="stat">the difference from when the source is not moving</option>
+   </select>
+   <div class="grid2">
+    <div id="b_fs"><label for="fs">Source frequency f<sub>s</sub> (Hz)</label><input id="fs" inputmode="decimal"></div>
+    <div id="b_fo"><label for="fo">Observed frequency f<sub>o</sub> (Hz)</label><input id="fo" inputmode="decimal"></div>
+    <div id="b_v"><label for="v">Speed of sound v (m s⁻¹)</label><input id="v" inputmode="decimal"></div>
+    <div id="b_vs"><label for="vs">Speed of the source v<sub>s</sub> (m s⁻¹, or e.g. 0.80v)</label><input id="vs" inputmode="decimal"></div>
+   </div>
+   <div id="b_dir"><label for="dir">The source moves</label><select id="dir"><option value="t">towards the observer</option><option value="a">away from the observer</option></select></div>
+   <p class="hint" id="mhint"></p>
+   <h2 style="margin-top:22px">Or paste a question</h2>
+   <textarea id="qtext" placeholder="Paste or type the question, e.g. The siren of a moving police car emits a sound of frequency 440 Hz. A stationary observer hears 494 Hz. The speed of sound is 340 m s⁻¹. What could be the speed and direction of the car?"></textarea>
+   <div class="btns"><button class="hot" id="read">Read the question</button><button id="clear">Clear</button></div>
+   <ul class="found" id="found"></ul>
+  </div>
+  <div class="card light">
+   <h2>Working</h2>
+   <div class="work" id="work" aria-live="polite"></div>
+  </div>
+ </div>
+
+ <h2 style="margin-top:26px">Past-paper questions (Cambridge 9702)</h2>
+ <p class="sub">Press Load to set the question up, try it yourself, then compare with the working.</p>
+ <div class="pp" id="pp"></div>
+ <p class="small" style="margin-top:14px">The questions are summarised, not copied; see the original paper for the full wording. Syllabus 7.3: a moving source and a stationary observer only.</p>
+</main>
+<script>
+{
+const $ = i => document.getElementById(i);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SUP = {'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const sup = e => String(e).split('').map(c => SUP[c]).join('');
+function sf(x, n = 3){
+  if (!isFinite(x)) return '—'; if (x === 0) return '0';
+  const e = Math.floor(Math.log10(Math.abs(x)));
+  if (e >= 5 || e <= -4){ let m = +(x/10**e).toFixed(n-1), ee = e; if (Math.abs(m) >= 10){ m /= 10; ee++; } return m.toFixed(n-1) + ' × 10' + sup(ee); }
+  return x.toPrecision(n).replace(/e\+?(-?\d+)/, (_, p) => ' × 10' + sup(p));
+}
+function num(s){
+  if (s == null) return NaN; s = String(s).trim().replace(/[×x]\s*10\s*\^?\s*([−-]?\d+)/i, 'e$1').replace(/−/g, '-').replace(/\s+/g, '');
+  return s === '' ? NaN : +s;
+}
+const fr = (a, b) => '<span class="fr"><span>' + a + '</span><span>' + b + '</span></span>';
+const DEF = () => ({mode:'fo', fs:'', fo:'', v:'', vs:'', dir:'t', note:''});
+let st = Object.assign(DEF(), {fs:'400', v:'340', vs:'30'});
+const NEED = {fo:['fs','v','vs','dir'], vs:['fs','fo','v'], fs:['fo','v','vs','dir'], v:['fs','fo','vs','dir'], pass:['fs','v','vs'], stat:['fs','v','vs','dir']};
+const HINT = {fo:'f_o = f_s v / (v − v_s) towards, (v + v_s) away.', vs:'The direction comes out of the answer: a higher observed frequency means the source is coming towards the observer.', fs:'Rearrange: f_s = f_o (v ± v_s) / v.', v:'Rearrange f_o (v − v_s) = f_s v (towards) to find v.', pass:'Towards first (higher), then away (lower): change = f(towards) − f(away).', stat:'With the source still, the observer hears f_s itself.'};
+function toForm(){ ['fs','fo','v','vs','dir'].forEach(k => $(k).value = st[k]); $('mode').value = st.mode; const n = NEED[st.mode]; ['fs','fo','v','vs','dir'].forEach(k => $('b_' + k).hidden = !n.includes(k)); $('mhint').textContent = HINT[st.mode].replace(/_s/g, 'ₛ').replace(/_o/g, 'ₒ'); solve(); }
+function fromForm(){ ['fs','fo','v','vs','dir','mode'].forEach(k => st[k] = $(k).value); }
+
+// ---------------- the physics
+let view = {ratio: 0.25, dir: 't', fs: NaN, ft: NaN, fa: NaN};
+function vsOf(v){ const s = String(st.vs).trim(); const m = s.match(/^(\d*\.?\d+)\s*v$/i); if (m) return {vs: +m[1]*v, rel: +m[1]}; return {vs: num(s), rel: null}; }
+function solve(){
+  const W = [], m = st.mode, err = s => W.push('<span class="err">' + s + '</span>');
+  const use = k => NEED[m].includes(k) ? st[k] : '';
+  let fs = num(use('fs')), fo = num(use('fo')), v = num(use('v'));
+  const rel = /v\s*$/i.test(String(st.vs).trim());
+  if (rel && !isFinite(v)){ v = 1; W.push('<span class="small">The source speed is given as a fraction of v, so v cancels: take v = 1.</span>'); }
+  const {vs} = vsOf(v), tow = st.dir === 't';
+  const vtxt = rel ? 'v' : sf(v), vstxt = rel ? String(st.vs).trim() : sf(vs);
+  const head = () => W.push('<div class="st">Formula</div>f<sub>o</sub> = ' + fr('f<sub>s</sub> v', 'v ± v<sub>s</sub>') + ' &nbsp; <span class="small">− when the source moves towards the observer (fronts squashed, shorter λ, higher f); + when it moves away</span>');
+  if (m === 'fo' || m === 'stat'){
+    if (![fs, v, vs].every(isFinite)){ err('Give f_s, v and v_s.'.replace(/_s/g, 'ₛ')); return out(W); }
+    if (tow && vs >= v){ err('The source must be slower than sound.'); return out(W); }
+    head();
+    fo = fs*v/(tow ? v - vs : v + vs);
+    W.push('f<sub>o</sub> = ' + fr(sf(fs) + ' × ' + vtxt, vtxt + (tow ? ' − ' : ' + ') + vstxt) + ' = <b>' + sf(fo) + ' Hz</b>');
+    if (m === 'fo') W.push('<span class="ans">f<sub>o</sub> = ' + sf(fo) + ' Hz</span> <span class="small">(' + (vs === 0 ? 'equal to' : fo > fs ? 'higher than' : 'lower than') + ' f<sub>s</sub> = ' + sf(fs) + ' Hz)</span>');
+    else {
+      W.push('<div class="st">Difference</div>Source not moving: the observer hears f<sub>s</sub> = ' + sf(fs) + ' Hz');
+      W.push('difference = ' + sf(Math.max(fo, fs)) + ' − ' + sf(Math.min(fo, fs)) + ' = <b>' + sf(Math.abs(fo - fs)) + ' Hz</b>');
+      W.push('<span class="ans">difference = ' + sf(Math.abs(fo - fs)) + ' Hz</span>');
+    }
+  }
+  else if (m === 'pass'){
+    if (![fs, v, vs].every(isFinite)){ err('Give fₛ, v and vₛ.'); return out(W); }
+    if (vs >= v){ err('The source must be slower than sound.'); return out(W); }
+    head();
+    const ft = fs*v/(v - vs), fa = fs*v/(v + vs);
+    W.push('<div class="st">Coming towards</div>f<sub>o</sub> = ' + fr(sf(fs) + ' × ' + vtxt, vtxt + ' − ' + vstxt) + ' = <b>' + sf(ft) + ' Hz</b>');
+    W.push('<div class="st">Going away</div>f<sub>o</sub> = ' + fr(sf(fs) + ' × ' + vtxt, vtxt + ' + ' + vstxt) + ' = <b>' + sf(fa) + ' Hz</b>');
+    W.push('change = ' + sf(ft, 4) + ' − ' + sf(fa, 4) + ' = <b>' + sf(ft - fa) + ' Hz</b> (a fall)');
+    W.push('<span class="ans">change = ' + sf(ft - fa) + ' Hz</span>');
+  }
+  else if (m === 'vs'){
+    if (![fs, fo, v].every(isFinite)){ err('Give fₛ, fₒ and v.'); return out(W); }
+    head();
+    if (fo === fs){ W.push('f<sub>o</sub> = f<sub>s</sub>, so the source is not moving towards or away from the observer.'); W.push('<span class="ans">v<sub>s</sub> = 0</span>'); return out(W, {v, vs: 0, tow: true, fs}); }
+    const t2 = fo > fs;
+    st.dir = t2 ? 't' : 'a';
+    W.push('f<sub>o</sub> ' + (t2 ? '&gt;' : '&lt;') + ' f<sub>s</sub>, so the source is moving <b>' + (t2 ? 'towards' : 'away from') + '</b> the observer: use v ' + (t2 ? '−' : '+') + ' v<sub>s</sub>.');
+    W.push(sf(fo) + ' = ' + fr(sf(fs) + ' × ' + sf(v), sf(v) + (t2 ? ' − ' : ' + ') + 'v<sub>s</sub>'));
+    const den = fs*v/fo, s2 = t2 ? v - den : den - v;
+    W.push(sf(v) + (t2 ? ' − ' : ' + ') + 'v<sub>s</sub> = ' + fr(sf(fs) + ' × ' + sf(v), sf(fo)) + ' = ' + sf(den, 4) + ' &nbsp;→&nbsp; v<sub>s</sub> = <b>' + sf(s2) + ' m s⁻¹</b>');
+    W.push('<span class="ans">v<sub>s</sub> = ' + sf(s2) + ' m s⁻¹ ' + (t2 ? 'towards' : 'away from') + ' the observer</span>');
+    $('dir').value = st.dir;
+    view.vsSolved = s2; v = v;
+    return out(W, {v, vs: s2, tow: t2, fs});
+  }
+  else if (m === 'fs'){
+    if (![fo, v, vs].every(isFinite)){ err('Give fₒ, v and vₛ.'); return out(W); }
+    if (tow && vs >= v){ err('The source must be slower than sound.'); return out(W); }
+    head();
+    fs = fo*(tow ? v - vs : v + vs)/v;
+    W.push('f<sub>s</sub> = ' + fr('f<sub>o</sub> (v ' + (tow ? '−' : '+') + ' v<sub>s</sub>)', 'v') + ' = ' + fr(sf(fo) + ' × (' + vtxt + (tow ? ' − ' : ' + ') + vstxt + ')', vtxt) + ' = <b>' + sf(fs) + ' Hz</b>');
+    W.push('<span class="ans">f<sub>s</sub> = ' + sf(fs) + ' Hz</span>');
+  }
+  else if (m === 'v'){
+    if (![fs, fo, vs].every(isFinite)){ err('Give fₛ, fₒ and vₛ.'); return out(W); }
+    head();
+    if (tow && !(fo > fs) || !tow && !(fo < fs)){ err('With the source moving ' + (tow ? 'towards' : 'away') + ', fₒ must be ' + (tow ? 'more' : 'less') + ' than fₛ.'); return out(W); }
+    W.push(sf(fo) + ' = ' + fr(sf(fs) + ' v', 'v ' + (tow ? '−' : '+') + ' ' + sf(vs)) + ' &nbsp;→&nbsp; ' + sf(fo) + ' (v ' + (tow ? '−' : '+') + ' ' + sf(vs) + ') = ' + sf(fs) + ' v');
+    v = tow ? fo*vs/(fo - fs) : fo*vs/(fs - fo);
+    W.push('v = ' + fr(sf(fo) + ' × ' + sf(vs), tow ? sf(fo) + ' − ' + sf(fs) : sf(fs) + ' − ' + sf(fo)) + ' = <b>' + sf(v) + ' m s⁻¹</b>');
+    W.push('<span class="ans">v = ' + sf(v) + ' m s⁻¹</span> <span class="small">(' + String(+v.toPrecision(2)) + ' m s⁻¹ to 2 s.f.)</span>');
+  }
+  if (st.note) W.push('<span class="' + (/both “towards” and “away”/.test(st.note) ? 'err' : 'small') + '">' + st.note + '</span>');
+  out(W, {v, vs, tow, fs});
+}
+const warnBox = L => L.length ? '<div class="warn"><b>Common mistakes</b><ul>' + L.map(x => '<li>' + x + '</li>').join('') + '</ul></div>' : '';
+const MIS = () => ['Towards: v − vₛ on the bottom (higher frequency). Away: v + vₛ (lower frequency).', 'The speed of the sound does not change; only the wavelength and the frequency heard change.'].concat(
+  st.mode === 'vs' ? ['Decide the direction first: fₒ higher than fₛ means the source is coming towards the observer.']
+  : st.mode === 'pass' ? ['Work out both frequencies and subtract. The rise and the fall are not equal, so do not just double one of them.']
+  : st.mode === 'stat' ? ['When the source is not moving, the observer hears fₛ itself.']
+  : st.mode === 'v' ? ['Multiply out first: fₒ (v − vₛ) = fₛ v, then collect the v terms.'] : []);
+function out(W, p){
+  $('work').innerHTML = W.join('<br>') + warnBox(MIS());
+  if (p && isFinite(p.v) && isFinite(p.vs) && p.v > 0){ const r = Math.min(0.85, Math.max(0, p.vs/p.v)); view = {ratio: r, trueRatio: Math.max(0, p.vs/p.v), dir: p.tow ? 't' : 'a', fs: p.fs, ft: p.fs*p.v/(p.v - p.vs), fa: p.fs*p.v/(p.v + p.vs)}; }
+  cap();
+}
+
+// ---------------- moving picture (top view). Real speeds are scaled; the ratio vₛ/v is kept.
+const sc = $('scene');
+function fit(c){ const r = c.getBoundingClientRect(), d = devicePixelRatio || 1, W = Math.round(r.width*d), H = Math.round(r.height*d); if (c.width !== W || c.height !== H){ c.width = W; c.height = H; } const g = c.getContext('2d'); g.setTransform(d,0,0,d,0,0); return [g, r.width, r.height]; }
+let t = 0, last = performance.now(), fronts = [], lastEmit = -1;
+const C = 90, PER = 0.42;                          // wavefront speed on screen (px/s) and time between fronts (s)
+function drawScene(dt){
+  const [g, w, h] = fit(sc); g.clearRect(0,0,w,h);
+  const cy = h*0.5, vsPx = view.ratio*C, xStart = w*0.2, travel = w*0.6;
+  const cyc = travel/Math.max(vsPx, 1e-6), tc = view.ratio > 0 ? t % (cyc + 1.5) : t;
+  if (view.ratio > 0 && tc < (lastEmitT ?? 0)){ fronts = []; }
+  lastEmitT = tc;
+  const xs = view.ratio > 0 ? xStart + Math.min(tc, cyc)*vsPx : w*0.5;
+  if (t - lastEmit >= PER){ fronts.push({x: xs, t0: t}); lastEmit = t; }
+  fronts = fronts.filter(f => (t - f.t0)*C < w);
+  g.lineWidth = 2;
+  fronts.forEach(f => { const r = (t - f.t0)*C; g.strokeStyle = 'rgba(95,211,230,' + Math.max(0.15, 1 - r/(w*0.7)) + ')'; g.beginPath(); g.arc(f.x, cy, r, 0, 7); g.stroke(); });
+  // observers
+  const obs = (x, lab, f, col) => { g.fillStyle = col; g.beginPath(); g.arc(x, cy, 9, 0, 7); g.fill(); g.font = '600 14px Inter, Arial, sans-serif'; const a = lab, b = isFinite(f) ? 'hears ' + sf(f) + ' Hz' : ''; const at = t => Math.min(w - g.measureText(t).width - 8, Math.max(8, x - g.measureText(t).width/2)); g.fillText(a, at(a), cy + 32); g.font = '13px Inter, Arial, sans-serif'; g.fillText(b, at(b), cy + 50); };
+  obs(w - 26, 'observer in front', view.ft, '#7dffaf');
+  obs(26, 'observer behind', view.fa, '#ffd166');
+  // source
+  g.fillStyle = '#ffb347'; g.beginPath(); g.arc(xs, cy, 11, 0, 7); g.fill();
+  if (view.ratio > 0){ g.strokeStyle = '#ffb347'; g.lineWidth = 3; g.beginPath(); g.moveTo(xs + 16, cy); g.lineTo(xs + 46, cy); g.stroke(); g.beginPath(); g.moveTo(xs + 52, cy); g.lineTo(xs + 42, cy - 6); g.lineTo(xs + 42, cy + 6); g.fillStyle = '#ffb347'; g.fill(); }
+  g.font = '600 14px Inter, Arial, sans-serif'; g.fillStyle = '#ffb347'; g.fillText('source' + (isFinite(view.fs) ? ' (' + sf(view.fs) + ' Hz)' : ''), xs - 40, cy - 22);
+  g.font = '13px Inter, Arial, sans-serif'; g.fillStyle = '#a9c4d6';
+  g.fillText('vₛ : v = ' + sf(view.trueRatio ?? view.ratio, 2) + ' : 1' + ((view.trueRatio ?? 0) > view.ratio ? '  (drawn at 0.85 : 1 to fit)' : '  (drawn in this ratio)'), 14, 20);
+}
+let lastEmitT = 0;
+function cap(){
+  const r = view.ratio;
+  $('cap').textContent = r > 0 ? 'In front, the wavefronts are closer together (shorter wavelength), so more arrive each second: higher frequency. Behind, they are further apart: lower frequency. The speed of the sound itself does not change.' : 'The source is not moving: the fronts are evenly spaced and both observers hear the source frequency.';
+}
+function frame(now){ const dt = Math.min(.05, (now - last)/1000); last = now; if (!reduce) t += dt; else t += 0; drawScene(dt); requestAnimationFrame(frame); }
+
+// ---------------- question reader (rules, no AI): it fills the boxes; you check them
+function readQuestion(raw){
+  const notes = [];
+  let s = ' ' + raw.replace(/(\d),(\d{3})\b/g, '$1$2').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, c => ({'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-'})[c]).replace(/[–—−]/g, '-').replace(/\s+/g, ' ') + ' ';
+  const low = s.toLowerCase(), set = {fs:'', fo:'', v:'', vs:'', dir:'t'};
+  const fq = [];
+  for (const m of s.matchAll(/(\d+(?:\.\d+)?)\s*(kHz|Hz)\b/g)){
+    const val = m[2] === 'kHz' ? String(+m[1]*1000) : m[1], before = low.slice(Math.max(0, low.lastIndexOf('. ', m.index) + 1), m.index);
+    const near = before.slice(-40);
+    fq.push({val, obs: /(hear|hears|heard|observes|observed|detect\w*|receiv\w*|measur\w*)[^.]{0,20}$/.test(near), emit: /(emit|produc|source|siren|horn|whistle|bell|signal|sound of|buzzer|sounding at|frequency of)/.test(near)});
+  }
+  const ob = fq.find(f => f.obs), em = fq.find(f => !f.obs) || (fq.length > 1 ? fq[0] : null);
+  if (em) { set.fs = em.val; notes.push('source frequency fₛ = ' + em.val + ' Hz'); }
+  if (ob && ob !== em) { set.fo = ob.val; notes.push('observed frequency fₒ = ' + ob.val + ' Hz'); }
+  else if (fq.length > 1 && !ob){ set.fo = fq[1].val; notes.push('observed frequency fₒ = ' + fq[1].val + ' Hz (the second frequency)'); }
+  for (const m of s.matchAll(/(\d+(?:\.\d+)?)\s*(m\s*s\s*-\s*1|m\s*\/\s*s)/gi)){
+    const before = low.slice(low.lastIndexOf('. ', m.index) + 1, m.index), near = before.slice(-45);
+    const isV = /(speed of (the )?sound|sound (travels|moves|waves? (have|has|travel)[^.]{0,20})|speed of (the )?(sound )?waves?|waves? (travel|move)s? at|speed of sound in (the )?air( is)?)[^.]{0,15}$/.test(near) && !/(source|car|train|aircraft|ambulance|buzzer|drone|jet|vehicle|siren|loudspeaker|horn)\b[^.]*(moving|moves|travel|speed|velocity)|(speed|velocity) of (the )?(source|car|train|aircraft|ambulance|buzzer|drone|jet|vehicle)/.test(before);
+    if (isV && !set.v){ set.v = m[1]; notes.push('speed of sound v = ' + m[1] + ' m s⁻¹'); }
+    else if (!set.vs){ set.vs = m[1]; notes.push('source speed vₛ = ' + m[1] + ' m s⁻¹'); }
+  }
+  const rel = s.match(/(\d*\.?\d+)\s*v\b/); if (rel && !set.vs){ set.vs = rel[1] + 'v'; notes.push('source speed vₛ = ' + rel[1] + 'v (a fraction of the speed of sound)'); }
+  if (!set.v && set.vs && !rel && /\b3[0-4]\d\b/.test(set.vs)){ set.v = set.vs; set.vs = ''; }
+  if (set.v && set.vs && !rel && +set.v < +set.vs){ [set.v, set.vs] = [set.vs, set.v]; notes.push('swapped: the speed of sound must be the larger speed, so v = ' + set.v + ' and vₛ = ' + set.vs); }
+  const aw = /away|reced|moving off/.test(low), tw = /towards|approach/.test(low);
+  if (aw && !tw) set.dir = 'a';
+  let mode = 'fo';
+  if (/difference in (the )?frequency|on the two occasions/.test(low)) mode = 'stat';
+  else if (/(overall )?change in (the )?(observed )?frequency|passes|goes past|then moves away/.test(low) && set.vs && !set.fo) mode = 'pass';
+  else if (/(speed|velocity) (and (the )?direction )?of (the )?(source|car|train|vehicle|aircraft|drone|ambulance|loudspeaker|police)|what could be the (speed|velocity)|what is the (speed|velocity) of the (source|car|train|vehicle|aircraft|drone|emergency)/.test(low)) mode = 'vs';
+  else if (/(determine|calculate|find|what is) the speed of (the )?sound/.test(low)) mode = 'v';
+  else if (/frequency (of the sound )?(emitted|produced) by/.test(low) && set.fo) mode = 'fs';
+  if (mode === 'stat' && !set.fs && set.fo){ set.fs = set.fo; set.fo = ''; notes.push('the frequency heard while the source is still is fₛ itself'); }
+  if (aw && tw && !['pass','vs','stat'].includes(mode)){ set.note = 'The question says both “towards” and “away”: check the direction box yourself.'; notes.push('CHECK THE DIRECTION: the question mentions both towards and away'); }
+  notes.unshift(mode === 'vs' ? 'direction: worked out in the working (higher fₒ means towards)' : 'direction: source moving ' + (set.dir === 't' ? 'towards' : 'away from') + ' the observer');
+  return {set: Object.assign(set, {mode}), notes};
+}
+
+// ---------------- past papers (each checked against the Cambridge key or mark scheme)
+const PP = [
+ {r:'June 2024 P11 Q27', q:'A siren emits 440 Hz; a stationary observer hears 494 Hz. Speed of sound 340 m s⁻¹. Speed and direction of the car?', s:{mode:'vs', fs:'440', fo:'494', v:'340'}, k:'B: 37 m s⁻¹ directly towards the observer'},
+ {r:'June 2025 P11 Q24', q:'An aircraft produces 30.0 Hz; the observer hears 20.0 Hz. Speed of sound 330 m s⁻¹. Speed and direction?', s:{mode:'vs', fs:'30.0', fo:'20.0', v:'330'}, k:'C: 165 m s⁻¹ away from the observer'},
+ {r:'June 2026 P12 Q24', q:'A siren emits 1100 Hz; a stationary driver hears 1000 Hz. Speed of sound 340 m s⁻¹. Velocity of the vehicle?', s:{mode:'vs', fs:'1100', fo:'1000', v:'340'}, k:'B: 34 m s⁻¹ away from the stationary car'},
+ {r:'Nov 2023 P11 Q22', q:'A drone emits 800 Hz; speed of sound 330 m s⁻¹. Velocity of the drone when the observer hears 850 Hz?', s:{mode:'vs', fs:'800', fo:'850', v:'330'}, k:'C: 19 m s⁻¹ towards the observer'},
+ {r:'Nov 2023 P12 Q22', q:'A source moves directly towards an observer. Speed of sound 340 m s⁻¹, source 480 Hz, observer hears 650 Hz. Speed of the source?', s:{mode:'vs', fs:'480', fo:'650', v:'340'}, k:'A: 89 m s⁻¹'},
+ {r:'Nov 2025 P12 Q27', q:'A source emits 1200 Hz; a stationary observer hears 960 Hz. Speed of sound 340 m s⁻¹. Velocity of the source?', s:{mode:'vs', fs:'1200', fo:'960', v:'340'}, k:'C: 85 m s⁻¹ directly away from the observer'},
+ {r:'June 2025 P12 Q26', q:'A buzzer of 846 Hz is whirled in a circle at 25.0 m s⁻¹. Speed of sound 340 m s⁻¹. Maximum frequency heard?', s:{mode:'fo', fs:'846', v:'340', vs:'25.0', dir:'t', note:'The maximum is heard when the buzzer moves directly towards the observer.'}, k:'D: 913 Hz'},
+ {r:'Nov 2022 P11 Q24', q:'A jet travels at 0.80v (v = speed of sound) directly towards an observer, emitting 100 Hz. Frequency heard?', s:{mode:'fo', fs:'100', v:'', vs:'0.80v', dir:'t'}, k:'D: 500 Hz'},
+ {r:'March 2022 P12 Q22', q:'An ambulance signal of 600 Hz moves at 25 m s⁻¹ towards, then past and away from, an observer. Speed of sound 330 m s⁻¹. Overall change in observed frequency?', s:{mode:'pass', fs:'600', v:'330', vs:'25'}, k:'C: 91 Hz'},
+ {r:'June 2022 P13 Q25', q:'A stationary train’s horn is heard at 400 Hz. Later it moves away at 50 m s⁻¹ and sounds the horn. Speed of sound 340 m s⁻¹. Difference in frequency heard?', s:{mode:'stat', fs:'400', v:'340', vs:'50', dir:'a'}, k:'A: 51 Hz'},
+ {r:'June 2025 P21 5(b)(ii)', q:'A source of 236 Hz moves at 20 m s⁻¹ directly towards a microphone; the CRO shows 250 Hz. Determine the speed of sound.', s:{mode:'v', fs:'236', fo:'250', vs:'20', dir:'t'}, k:'360 m s⁻¹ (mark scheme)'}];
+$('pp').innerHTML = PP.map((p, i) => '<div class="pq"><div class="ref">' + p.r + '</div><p>' + p.q + '</p><div class="btns"><button class="hot" data-load="' + i + '">Load</button><button data-key="' + i + '">Show answer</button></div><p class="key" id="k' + i + '" hidden>' + p.k + '</p></div>').join('');
+
+// ---------------- events
+function load(s){ st = Object.assign(DEF(), JSON.parse(JSON.stringify(s))); fronts = []; toForm(); }
+$('pp').onclick = e => {
+  const L = e.target.closest('[data-load]'), K = e.target.closest('[data-key]');
+  if (L){ load(PP[+L.dataset.load].s); $('found').innerHTML = ''; scrollTo({top:0, behavior: reduce ? 'auto' : 'smooth'}); }
+  if (K){ $('k' + K.dataset.key).hidden = false; K.hidden = true; }
+};
+['fs','fo','v','vs','dir','mode'].forEach(id => $(id).addEventListener('input', () => { const mm = st.mode; fromForm(); st.note = ''; if (mm !== st.mode) toForm(); else solve(); }));
+$('read').onclick = () => {
+  const txt = $('qtext').value.trim(); if (!txt){ $('found').innerHTML = '<li>Paste a question first.</li>'; return; }
+  const r = readQuestion(txt); load(r.set);
+  $('found').innerHTML = '<li><b>I read:</b></li>' + r.notes.map(n => { const li = document.createElement('li'); li.textContent = n; return li.outerHTML; }).join('') + '<li><b>Check these boxes against the question and correct anything I got wrong.</b></li>';
+};
+$('clear').onclick = () => { $('qtext').value = ''; $('found').innerHTML = ''; };
+
+window.claude?.hot?.snapshot?.(() => ({st, q: $('qtext').value}));
+const start = d => { if (d && d.st) { st = d.st; $('qtext').value = d.q || ''; } toForm(); requestAnimationFrame(frame); };
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

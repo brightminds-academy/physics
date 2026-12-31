@@ -9,38 +9,41 @@
 <style>
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{color-scheme:dark;background:#0c3350;color:#f2f7fa;font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body{color-scheme:light;background:#f3f5fc;color:#1a1f4d;font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 main{max-width:980px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,16px)}
 h1{font:600 clamp(28px,4.5vw,40px)/1.05 Outfit,Inter,sans-serif;margin:0}
 h2{font:600 clamp(22px,3vw,28px)/1.15 Outfit,Inter,sans-serif;margin:0 0 6px}
 .head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
 .dots{display:flex;gap:6px}
-.dots i{width:12px;height:12px;border-radius:50%;background:#2b5677}
-.dots i.on{background:#ff6b4a}
-.stage{background:#0a2940;border-radius:16px}
+.dots i{width:12px;height:12px;border-radius:50%;background:#c9d1f3}
+.dots i.on{background:#2A2A90}
+.stage{background:#12205a;border-radius:16px}
 canvas{display:block;width:100%;height:clamp(260px,42vw,380px)}
 .say{margin:16px 0 0;min-height:4.8em}
 .say p{margin:0;max-width:62ch;font-size:clamp(17px,2vw,19px)}
 .ctl{margin-top:12px}
 .ctl label{display:flex;justify-content:space-between;font-weight:600}
-.ctl label span{color:#5fd3e6}
-input[type=range]{width:100%;height:44px;accent-color:#ff6b4a}
-.box{background:#f2f7fa;color:#0c3350;border-radius:14px;padding:14px 18px;margin-top:12px;line-height:2.1;font-size:18px}
+.ctl label span{color:#3f51c8}
+input[type=range]{width:100%;height:44px;accent-color:#2A2A90}
+.box{background:#fff;color:#1a1f4d;border:1px solid #d5dbf3;border-radius:14px;padding:14px 18px;margin-top:12px;line-height:2.1;font-size:18px}
 .box b{font-family:Outfit,Inter,sans-serif;font-size:20px}
 .box .big{font:600 26px Outfit,Inter,sans-serif}
 .nav{display:flex;gap:10px;margin-top:18px}
-.nav button,.reveal{min-height:48px;padding:0 22px;border-radius:12px;font:600 16px Inter,sans-serif;cursor:pointer;border:1px solid #3d6a88;background:#0a2940;color:#f2f7fa}
-.nav button#next{background:#ff6b4a;border-color:#ff6b4a;color:#1b0d08;margin-left:auto}
+.nav button,.reveal{min-height:48px;padding:0 22px;border-radius:12px;font:600 16px Inter,sans-serif;cursor:pointer;border:1px solid #b9c2ea;background:#fff;color:#2A2A90}
+.nav button#next{background:#2A2A90;border-color:#2A2A90;color:#fff;margin-left:auto}
 button:disabled{opacity:.35;cursor:default}
-button:focus-visible,input:focus-visible{outline:3px solid #5fd3e6;outline-offset:2px}
+button:focus-visible,input:focus-visible{outline:3px solid #3f51c8;outline-offset:2px}
 .qs{margin:12px 0 0;padding-left:22px}
 .qs li{margin-bottom:12px}
-.ans{color:#7dffaf;font-weight:600}
+.ans{color:#2A2A90;font-weight:600}
 [hidden]{display:none!important}
+h1,h2{color:#2A2A90}
+.brand{display:block;height:44px;width:auto;margin:0 0 12px}
 </style>
 </head>
 <body>
 <main>
+ <img class="brand" src="bright-minds-logo.png" alt="Bright Minds: Let's Make Learning Easy">
  <div class="head"><h1>Malus's law</h1><div class="dots" id="dots" aria-hidden="true"></div></div>
  <div class="stage"><canvas id="c" aria-label="Picture for this step"></canvas></div>
  <div class="say" aria-live="polite"><h2 id="sh"></h2><p id="st"></p></div>
@@ -104,19 +107,19 @@ function draw(){
   disc(xs[0], y, RR, 1); arrowLine(xs[0], y, RR*0.8, 0, '#5fd3e6', 4);
   label(xs[0], y + RR + 28, 'light arriving'); if (s.show !== 'two') label(xs[0], y + RR + 48, 'intensity I₀ = 100%', '#a9c4d6');
   if (s.show === 'arrive'){ label(W/2, 30, 'looking along the beam', '#a9c4d6'); return; }
-  filter(xs[1], y, RR*1.1, a); label(xs[1], y + RR + 28, s.show === 'two' ? 'filter 1' : 'filter'); label(xs[1], y + RR + 48, s.show === 'two' ? 'axis ' + a + '° from vertical' : 'θ = ' + a + '°', '#ff8f73');
+  filter(xs[1], y, RR*1.1, a); label(xs[1], y + RR + 28, s.show === 'two' ? 'filter 1' : 'filter'); label(xs[1], y + RR + 48, s.show === 'two' ? 'axis ' + a + '° from vertical' : 'θ = ' + a + '°', '#ffb347');
   disc(xs[2], y, RR, I1); arrowLine(xs[2], y, RR*0.8*Math.cos(rad(a)), a, '#5fd3e6', 4);
   label(xs[2], y + RR + 28, s.show === 'two' ? 'after filter 1' : 'light leaving'); label(xs[2], y + RR + 48, fmt(I1*100, 1) + '% of I₀', '#7dffaf');
   if (s.show === 'two'){
-    filter(xs[3], y, RR*1.1, b); label(xs[3], y + RR + 28, 'filter 2'); label(xs[3], y + RR + 48, 'axis ' + b + '° from vertical', '#ff8f73');
+    filter(xs[3], y, RR*1.1, b); label(xs[3], y + RR + 28, 'filter 2'); label(xs[3], y + RR + 48, 'axis ' + b + '° from vertical', '#ffb347');
     disc(xs[4], y, RR, I2); arrowLine(xs[4], y, RR*0.8*Math.cos(rad(a))*Math.abs(Math.cos(rad(b - a))), b, '#5fd3e6', 4);
     label(xs[4], y + RR + 28, 'after filter 2'); label(xs[4], y + RR + 48, fmt(I2*100, 1) + '% of I₀', '#7dffaf');
   }
 }
 function split(a){
   const ox = W*0.5, oy = H*0.86, L = H*0.66, th = rad(a), ax = [Math.sin(th), -Math.cos(th)], pp = [-Math.cos(th), -Math.sin(th)], c0 = Math.cos(th), s0 = Math.sin(th);
-  g.strokeStyle = '#ff8f73'; g.lineWidth = 2; g.setLineDash([8,6]); g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + ax[0]*L*1.15, oy + ax[1]*L*1.15); g.stroke(); g.setLineDash([]);
-  label(ox + ax[0]*L*1.15 + 46, oy + ax[1]*L*1.15 + 4, 'filter axis', '#ff8f73');
+  g.strokeStyle = '#ffb347'; g.lineWidth = 2; g.setLineDash([8,6]); g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + ax[0]*L*1.15, oy + ax[1]*L*1.15); g.stroke(); g.setLineDash([]);
+  label(ox + ax[0]*L*1.15 + 46, oy + ax[1]*L*1.15 + 4, 'filter axis', '#ffb347');
   const px = ox + ax[0]*L*c0, py = oy + ax[1]*L*c0, qx = ox + pp[0]*L*s0, qy = oy + pp[1]*L*s0;
   g.strokeStyle = 'rgba(242,247,250,.35)'; g.lineWidth = 1.5; g.setLineDash([4,5]);
   g.beginPath(); g.moveTo(px, py); g.lineTo(ox, oy - L); g.lineTo(qx, qy); g.stroke(); g.setLineDash([]);

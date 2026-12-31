@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Progressive waves lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{color-scheme:light;background:#f3f5fc;color:#1a1f4d;font:16px/1.55 Inter,Arial,sans-serif;overflow-x:clip}
+main{max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,36px) max(3vw,14px)}
+h1{font:600 clamp(28px,4.5vw,42px)/1.05 Outfit,Inter,sans-serif;margin:0 0 4px}
+h2{font:600 21px/1.2 Outfit,Inter,sans-serif;margin:0 0 10px}
+p{margin:0 0 8px;max-width:72ch}
+.sub{color:#55608f}
+.stage{background:#12205a;border-radius:16px;margin-top:14px;padding-bottom:10px}
+#scene{display:block;width:100%;height:clamp(230px,32vw,320px)}
+#trace{display:block;width:100%;height:150px;border-top:1px solid #17415f}
+.cap{color:#a9c4d6;font-size:15px;padding:0 14px;margin:6px 0 0;max-width:none}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;margin-top:18px}
+@media(max-width:860px){.row2{grid-template-columns:minmax(0,1fr)}}
+.card{background:#fff;border:1px solid #d5dbf3;border-radius:16px;padding:16px}
+.light{background:#fff;color:#1a1f4d}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input,select,textarea{width:100%;min-height:44px;font:16px Inter,Arial,sans-serif;border-radius:10px;border:1px solid #b9c2ea;background:#fff;color:#1a1f4d;padding:6px 10px}
+textarea{min-height:110px;resize:vertical}
+.fld{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px}
+button{min-height:44px;padding:0 16px;border-radius:10px;font:600 15px Inter,Arial,sans-serif;cursor:pointer;border:1px solid #b9c2ea;background:#fff;color:#1a1f4d}
+button.hot{background:#2A2A90;border-color:#2A2A90;color:#fff}
+button.on{background:#dfe5fb;border-color:#2A2A90;color:#2A2A90}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #3f51c8;outline-offset:2px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.hint{font-size:14px;color:#55608f;margin-top:8px}
+.work{line-height:2;font-size:17px}
+.work .st{font-weight:600;color:#3f51c8;margin-top:6px}
+.work b{font-family:Outfit,Inter,sans-serif;font-size:19px}
+.work .ans{font:600 22px Outfit,Inter,sans-serif;background:#e3e8fb;color:#1d2470;border-radius:8px;padding:2px 10px;display:inline-block;margin-top:6px}
+.work .small{font-size:14px;color:#55608f}
+.err{color:#b3121f;font-weight:600}
+.found{font-size:14px;color:#55608f;margin-top:8px}
+.pp{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:10px}
+.pq{background:#fff;border:1px solid #d5dbf3;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.pq .ref{font-weight:600;color:#3f51c8;font-size:14px}
+.pq p{font-size:15px;margin:0}
+.pq .key{color:#2A2A90;font-weight:600}
+.small{font-size:14px;color:#55608f}
+[hidden]{display:none!important}
+h1,h2{color:#2A2A90}
+.warn{background:#fdecee;border:1px solid #f3b6bc;border-radius:10px;padding:8px 12px;margin-top:12px;color:#5c0a12;font-size:15px;line-height:1.6}
+.warn b{color:#b3121f}
+.warn ul{margin:4px 0 0;padding-left:20px}
+.brand{display:block;height:44px;width:auto;margin:0 0 12px}
+</style>
+</head>
+<body>
+<main>
+ <img class="brand" src="bright-minds-logo.png" alt="Bright Minds: Let's Make Learning Easy">
+ <h1>Progressive waves lab</h1>
+ <p class="sub">Watch the wave carry energy along while each particle only moves back and forth about one place. Then set up any question below: the picture uses your numbers, and the working is written out like a mark scheme.</p>
+
+ <div class="stage">
+  <div class="btns" style="padding:10px 12px 0;margin:0">
+   <button id="kT" class="on" aria-pressed="true">Transverse (rope)</button>
+   <button id="kL" aria-pressed="false">Longitudinal (spring)</button>
+   <button id="pause" aria-pressed="false">Pause</button>
+  </div>
+  <canvas id="scene" aria-label="A progressive wave moving to the right, with particles P and Q marked"></canvas>
+  <canvas id="trace" aria-label="Graph of displacement against time for particles P and Q"></canvas>
+  <p class="cap" id="cap"></p>
+ </div>
+
+ <div class="row2">
+  <div class="card">
+   <h2>Set up the question</h2>
+   <label for="mode">What do you need to find?</label>
+   <select id="mode"></select>
+   <div id="fields"></div>
+   <p class="hint" id="mhint"></p>
+   <h2 style="margin-top:22px">Or paste a question</h2>
+   <textarea id="qtext" placeholder="Paste or type the question, e.g. A progressive wave of frequency 300 Hz travels with a speed of 600 m s⁻¹. What is the phase difference between two points 0.50 m apart?"></textarea>
+   <div class="btns"><button class="hot" id="read">Read the question</button><button id="clear">Clear</button></div>
+   <ul class="found" id="found"></ul>
+  </div>
+  <div class="card light">
+   <h2>Working</h2>
+   <div class="work" id="work" aria-live="polite"></div>
+  </div>
+ </div>
+
+ <h2 style="margin-top:26px">Past-paper questions (Cambridge 9702)</h2>
+ <p class="sub">Press Load to set the question up, try it yourself, then compare with the working.</p>
+ <div class="pp" id="pp"></div>
+ <p class="small" style="margin-top:14px">The questions are summarised, not copied; see the original paper for the full wording and figure. Where the paper gives a graph, the values read from it are typed in for you.</p>
+</main>
+<script>
+{
+const $ = i => document.getElementById(i);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SUP = {'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const sup = e => String(e).split('').map(c => SUP[c]).join('');
+function sf(x, n = 3){
+  if (!isFinite(x)) return '—'; if (x === 0) return '0';
+  const e = Math.floor(Math.log10(Math.abs(x)));
+  if (e >= 5 || e <= -4){ let m = +(x/10**e).toFixed(n-1), ee = e; if (Math.abs(m) >= 10){ m /= 10; ee++; } return m.toFixed(n-1) + ' × 10' + sup(ee); }
+  return x.toPrecision(n).replace(/e\+?(-?\d+)/, (_, p) => ' × 10' + sup(p));
+}
+function num(s){
+  if (s == null) return NaN; s = String(s).trim().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, c => ({'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-'})[c]);
+  s = s.replace(/[×x]\s*10\s*\^?\s*([−-]?\d+)/i, 'e$1').replace(/−/g, '-').replace(/\s+/g, '');
+  const f = s.match(/^(-?\d*\.?\d+)\/(\d*\.?\d+)$/); if (f) return +f[1] / +f[2];
+  return s === '' ? NaN : +s;
+}
+
+// ---------------- quantities and units (value in SI = typed value × factor)
+const Q = {
+  v:   {l:'Wave speed v', u:{'m s⁻¹':1, 'cm s⁻¹':0.01}},
+  f:   {l:'Frequency f', u:{'Hz':1, 'kHz':1e3, 'MHz':1e6, 'GHz':1e9}},
+  lam: {l:'Wavelength λ', u:{'m':1, 'cm':0.01, 'mm':1e-3, 'μm':1e-6, 'nm':1e-9}},
+  T:   {l:'Period T', u:{'s':1, 'ms':1e-3, 'μs':1e-6, 'ns':1e-9}},
+  A:   {l:'Amplitude A', u:{'m':1, 'cm':0.01, 'mm':1e-3}},
+  x:   {l:'Distance between the two points x', u:{'m':1, 'cm':0.01, 'mm':1e-3}},
+  dphi:{l:'Phase difference Δφ', u:{'°':1}},
+  t:   {l:'Time t', u:{'s':1, 'ms':1e-3, 'μs':1e-6, 'ns':1e-9}},
+  A1:  {l:'Amplitude before', u:{'(any unit)':1}},
+  A2:  {l:'Amplitude after (same unit)', u:{'(any unit)':1}},
+  ar:  {l:'Area of the beam: after ÷ before (leave empty if unchanged)', u:{'×':1}},
+  P:   {l:'Power P', u:{'W':1, 'mW':1e-3, 'kW':1e3}},
+  S:   {l:'Area the power passes through', u:{'m²':1, 'cm²':1e-4, 'mm²':1e-6}},
+  r:   {l:'Or: distance from a point source r (area = 4πr²)', u:{'m':1, 'cm':0.01}}
+};
+const MODES = {
+  vfl:   {n:'v, f, λ or T  (v = fλ, f = 1/T)', f:['v','f','lam','T','t'], h:'Type the two you know; leave the others empty. The unit you pick for an empty box is the unit of its answer. Give t only for “how far does the wave travel in a time t”.'},
+  phase: {n:'the phase difference between two points', f:['x','lam','v','f','T'], h:'Give the distance x, and either λ or the speed with f (or T).'},
+  phasex:{n:'the distance between two points with a given phase difference', f:['dphi','lam','v','f','T'], h:'Give Δφ, and either λ or the speed with f (or T). Pick the answer unit in the x box below.', extra:['x']},
+  dist:  {n:'the total distance moved by one particle in a time', f:['A','t','f','T','v','lam'], h:'Give A, the time t, and the period (or f, or v with λ).'},
+  inten: {n:'the intensity or power when the amplitude changes (I ∝ A²)', f:['A1','A2','ar'], h:'Intensity ∝ (amplitude)². If the beam area changes too, give area after ÷ area before.'},
+  ipa:   {n:'intensity = power / area', f:['P','S','r'], h:'Give the power and either the area or the distance r from a point source.'}
+};
+$('mode').innerHTML = Object.entries(MODES).map(([k, m]) => '<option value="' + k + '">' + m.n + '</option>').join('');
+const DEF = () => ({mode:'vfl', kind:'T', vals:{}, note:''});
+let st = Object.assign(DEF(), {vals:{v:{v:'340'}, f:{v:'500'}}});
+const unitOf = k => (st.vals[k] && st.vals[k].u) || Object.keys(Q[k].u)[0];
+const raw = k => (st.vals[k] && st.vals[k].v) || '';
+const si = k => { const v = num(raw(k)); return isFinite(v) ? v * Q[k].u[unitOf(k)] : NaN; };
+const has = k => isFinite(si(k));
+const inU = (k, x) => x / Q[k].u[unitOf(k)];                  // SI value shown in the unit chosen for k
+const LEN = {'m':1, 'cm':0.01, 'mm':1e-3};
+const showU = (k, x) => {
+  const main = sf(inU(k, x)) + ' ' + unitOf(k);
+  if (!(st.vals[k] && st.vals[k].u) && ['x','A','lam'].includes(k) && x > 0 && x < 1){ const u = x >= 0.01 ? 'cm' : 'mm'; return main + ' (= ' + sf(x/Q[k].u[u]) + ' ' + u + ')'; }
+  return main;
+};
+const given = k => { const r = raw(k).trim(); return (/e/i.test(r) ? sf(num(r), 2) : r) + ' ' + unitOf(k); };
+
+function renderFields(){
+  const m = MODES[st.mode], keys = m.f.concat(m.extra || []);
+  $('fields').innerHTML = keys.map(k => {
+    const q = Q[k], u = Object.keys(q.u);
+    return '<label for="in_' + k + '">' + q.l + '</label><div class="fld"><input id="in_' + k + '" data-k="' + k + '" inputmode="decimal" value="' + raw(k).replace(/"/g, '') + '" placeholder="' + (m.extra && m.extra.includes(k) ? 'answer unit →' : '') + '"' + (m.extra && m.extra.includes(k) ? ' disabled' : '') + '>' +
+      '<select data-u="' + k + '" aria-label="unit for ' + q.l + '"' + (u.length < 2 ? ' disabled' : '') + '>' + u.map(x => '<option' + (x === unitOf(k) ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></div>';
+  }).join('');
+  $('mhint').textContent = m.h;
+}
+
+// ---------------- the physics (every number on the page comes from here)
+let view = {lam:null, A:null, dphi:null, x:null};
+function solve(){
+  const W = [], m = st.mode;
+  const err = s => { W.push('<span class="err">' + s + '</span>'); };
+  view = {lam:null, A:null, dphi:null, x:null};
+  // period and frequency from whatever is given
+  const getF = () => has('f') ? si('f') : has('T') ? 1/si('T') : NaN;
+  const lamFrom = () => {                      // λ given, or from v and f/T, with working
+    if (has('lam')) return si('lam');
+    const f = getF();
+    if (has('v') && isFinite(f)){
+      if (!has('f')) W.push('f = <sup>1</sup>/<sub>T</sub> = 1 / ' + given('T') + ' = <b>' + sf(f) + ' Hz</b>');
+      const l = si('v')/f; W.push('λ = <sup>v</sup>/<sub>f</sub> = ' + given('v') + ' / ' + sf(f) + ' Hz = <b>' + sf(l) + ' m</b>'); return l;
+    }
+    return NaN;
+  };
+  if (m === 'vfl'){
+    let v = si('v'), f = getF(), l = si('lam');
+    const known = [isFinite(v), isFinite(f), isFinite(l)].filter(Boolean).length;
+    if (has('f') && has('T')) W.push('<span class="small">Both f and T were given; f is used.</span>');
+    if ((has('f') && !(si('f') > 0)) || (has('T') && !(si('T') > 0))){ err('f and T must be more than 0.'); return out(W); }
+    if (known < 2){ err('Give two of: v, λ, and f (or T).'); return out(W); }
+    if (known === 3){
+      W.push('<div class="st">Check</div>fλ = ' + sf(f*l) + ' m s⁻¹, compared with v = ' + sf(v) + ' m s⁻¹');
+      if (Math.abs(f*l - v) > 0.02*Math.abs(v)) err('These do not agree. One box may be left over from another question: empty the one you need to find.');
+      else W.push('They agree.');
+      return out(W);
+    }
+    if (!has('f') && has('T')) W.push('<div class="st">Frequency</div>f = <sup>1</sup>/<sub>T</sub> = 1 / ' + given('T') + ' = <b>' + sf(f) + ' Hz</b>');
+    W.push('<div class="st">Wave equation</div>v = fλ');
+    const ans = [];
+    if (!isFinite(v)){ v = f*l; W.push('v = ' + sf(f) + ' Hz × ' + sf(l) + ' m = <b>' + sf(v) + ' m s⁻¹</b>'); ans.push('v = ' + showU('v', v)); }
+    if (!isFinite(l)){ l = v/f; W.push('λ = <sup>v</sup>/<sub>f</sub> = ' + sf(v) + ' / ' + sf(f) + ' = <b>' + sf(l) + ' m</b>'); ans.push('λ = ' + showU('lam', l)); }
+    if (!isFinite(f)){ f = v/l; W.push('f = <sup>v</sup>/<sub>λ</sub> = ' + sf(v) + ' / ' + sf(l) + ' = <b>' + sf(f) + ' Hz</b>'); ans.push('f = ' + showU('f', f)); }
+    if (!has('T')){ W.push('T = <sup>1</sup>/<sub>f</sub> = 1 / ' + sf(f) + ' = <b>' + sf(1/f) + ' s</b>'); if (!has('f')) ans.push('T = ' + showU('T', 1/f)); }
+    if (!has('f') && !ans.some(a => a.startsWith('f'))) ans.push('f = ' + showU('f', f));
+    if (has('t')){ const D = v*si('t'); W.push('<div class="st">Distance travelled by the wave</div>distance = v t = ' + sf(v) + ' m s⁻¹ × ' + given('t') + ' = <b>' + sf(D) + ' m</b>'); ans.push('distance = ' + sf(D) + ' m'); }
+    W.push('<span class="ans">' + ans.join(';  ') + '</span>');
+    view.lam = l;
+  }
+  else if (m === 'phase' || m === 'phasex'){
+    W.push('<div class="st">Wavelength</div>');
+    const l = lamFrom();
+    if (!isFinite(l)){ err('Give λ, or the speed v with f (or T).'); return out(W); }
+    if (has('lam')) W.push('λ = <b>' + given('lam') + '</b>');
+    W.push('<div class="st">Phase difference</div>One wavelength is a whole cycle, 360°. So Δφ = <sup>x</sup>/<sub>λ</sub> × 360°');
+    if (m === 'phase'){
+      if (!has('x')){ err('Give the distance x between the two points.'); return out(W); }
+      const x = si('x'), d = x/l*360;
+      W.push('Δφ = ' + sf(x) + ' m / ' + sf(l) + ' m × 360° = <b>' + sf(d) + '°</b>');
+      const r = ((d % 360) + 360) % 360;
+      if (d >= 360) W.push('<span class="small">More than one whole cycle: the points move exactly as if ' + sf(r) + '° apart (take away whole 360°s), but the distance gives ' + sf(d) + '°.</span>');
+      W.push('<span class="ans">Δφ = ' + sf(d) + '°</span> <span class="small">(= ' + sf(d*Math.PI/180) + ' rad)</span>');
+      view.x = x;
+    } else {
+      if (!has('dphi')){ err('Give the phase difference Δφ.'); return out(W); }
+      let d = si('dphi');
+      if (d >= 360){ const dm = d % 360 || 360; W.push('<span class="small">' + sf(d) + '° is more than one whole cycle. Whole cycles repeat, so the minimum distance uses ' + sf(dm) + '°.</span>'); d = dm; }
+      const x = d/360*l;
+      W.push('x = <sup>Δφ</sup>/<sub>360°</sub> × λ = <sup>' + sf(d) + '</sup>/<sub>360</sub> × ' + sf(l) + ' m = <b>' + sf(x) + ' m</b>');
+      W.push('<span class="ans">x = ' + showU('x', x) + '</span> <span class="small">(the minimum distance; adding whole wavelengths gives the same phase)</span>');
+      view.x = x;
+    }
+    view.lam = l;
+  }
+  else if (m === 'dist'){
+    if (!has('A') || !has('t')){ err('Give the amplitude A and the time t.'); return out(W); }
+    let T = has('T') ? si('T') : has('f') ? 1/si('f') : (has('v') && has('lam')) ? si('lam')/si('v') : NaN;
+    W.push('<div class="st">Period</div>');
+    if (has('T')) W.push('T = <b>' + given('T') + '</b>');
+    else if (has('f')) W.push('T = <sup>1</sup>/<sub>f</sub> = 1 / ' + given('f') + ' = <b>' + sf(T) + ' s</b>');
+    else if (isFinite(T)) W.push('f = <sup>v</sup>/<sub>λ</sub> = ' + given('v') + ' / ' + given('lam') + ' = ' + sf(1/T) + ' Hz, so T = <sup>1</sup>/<sub>f</sub> = <b>' + sf(T) + ' s</b>');
+    else { err('Give the period T, or f, or v with λ.'); return out(W); }
+    const n = si('t')/T, A = si('A'), d = 4*A*n;
+    W.push('<div class="st">Number of oscillations</div>n = <sup>t</sup>/<sub>T</sub> = ' + given('t') + ' / ' + sf(T) + ' s = <b>' + sf(n) + '</b>');
+    W.push('<div class="st">Distance</div>In one oscillation the particle goes up A, down 2A and up A again: 4A. (It does not travel along with the wave.)');
+    W.push('distance = n × 4A = ' + sf(n) + ' × 4 × ' + given('A') + ' = <b>' + showU('A', d) + '</b>');
+    const whole = q => Math.abs(q - Math.round(q)) < 1e-6;
+    if (!whole(2*n)) W.push(whole(4*n) ? '<span class="small">t is a whole number of quarter periods but not of half periods: this is exact only if the particle starts at the middle (equilibrium) or at a peak or trough.</span>'
+      : '<span class="err">t is not a whole number of quarter periods: n × 4A is not exact, because the distance depends on where the particle starts. Check the question.</span>');
+    W.push('<span class="ans">distance = ' + showU('A', d) + '</span>');
+    view.A = A;
+  }
+  else if (m === 'inten'){
+    const a1 = num(raw('A1')), a2 = num(raw('A2')), k = num(raw('ar'));
+    if (!(a1 > 0) || !(a2 >= 0)){ err('Give both amplitudes (same unit).'); return out(W); }
+    const r = a2/a1, ri = r*r;
+    W.push('<div class="st">Intensity</div>I ∝ A², so I<sub>new</sub> / I = (A<sub>new</sub> / A)² = (' + sf(a2) + ' / ' + sf(a1) + ')² = ' + sf(r) + '² = <b>' + sf(ri) + '</b>');
+    if (isFinite(k) && k > 0){
+      W.push('<div class="st">Power</div>power = intensity × area, so P<sub>new</sub> / P = ' + sf(ri) + ' × ' + sf(k) + ' = <b>' + sf(ri*k) + '</b>');
+      W.push('<span class="ans">I<sub>new</sub> = ' + sf(ri) + ' I;  P<sub>new</sub> = ' + sf(ri*k) + ' P</span>');
+    } else W.push('<span class="ans">I<sub>new</sub> = ' + sf(ri) + ' I</span>');
+  }
+  else if (m === 'ipa'){
+    if (!has('P')){ err('Give the power P.'); return out(W); }
+    let S = si('S');
+    if (!isFinite(S) && has('r')){ S = 4*Math.PI*si('r')**2; W.push('<div class="st">Area</div>The power spreads over a sphere: area = 4πr² = 4π × (' + given('r') + ')² = <b>' + sf(S) + ' m²</b>'); }
+    if (!isFinite(S)){ err('Give the area, or the distance r from a point source.'); return out(W); }
+    const I = si('P')/S;
+    W.push('<div class="st">Intensity</div>I = <sup>P</sup>/<sub>area</sub> = ' + given('P') + ' / ' + sf(S) + ' m² = <b>' + sf(I) + ' W m⁻²</b>');
+    W.push('<span class="ans">I = ' + sf(I) + ' W m⁻²</span>');
+    if (has('r') && !has('S')) W.push('<span class="small">For a point source I ∝ 1/r², and because I ∝ A², the amplitude ∝ 1/r.</span>');
+  }
+  if (st.note) W.push('<span class="small">' + st.note + '</span>');
+  out(W);
+}
+const warnBox = L => L.length ? '<div class="warn"><b>Common mistakes</b><ul>' + L.map(x => '<li>' + x + '</li>').join('') + '</ul></div>' : '';
+const MIS = () => ({
+  vfl: ['Change units first: cm → m, kHz → Hz, ms → s.', 'T = 1/f. Do not mix up the period and the frequency.'],
+  phase: ['Use the distance between the two points along the wave, not the amplitude.', 'Whole wavelengths do not change the phase: 450° behaves like 90°.'],
+  phasex: ['Use the distance between the two points along the wave, not the amplitude.', 'λ is one whole cycle, 360°; half a wavelength is 180°.'],
+  dist: ['A particle does not travel along with the wave: in one period it moves 4A, not λ.', 'The wave speed and λ are only needed to find the period.'],
+  inten: ['Intensity ∝ (amplitude)²: double the amplitude gives 4 × the intensity, not 2 ×.', 'Power = intensity × area: if the area changes, multiply by the area ratio too.'],
+  ipa: ['For a point source the area is 4πr² (a sphere), not πr².', 'Change cm² or mm² into m² before dividing.']
+ })[st.mode] || [];
+function out(W){ $('work').innerHTML = W.join('<br>').replace(/<\/div><br>/g, '</div>') + warnBox(MIS()); cap(); }
+
+// ---------------- the moving picture
+const sc = $('scene'), tr = $('trace');
+function fit(c){ const r = c.getBoundingClientRect(), d = devicePixelRatio || 1, W = Math.round(r.width*d), H = Math.round(r.height*d); if (c.width !== W || c.height !== H){ c.width = W; c.height = H; } const g = c.getContext('2d'); g.setTransform(d,0,0,d,0,0); return [g, r.width, r.height]; }
+let t = 0, last = performance.now(), paused = false, hist = [];
+const TV = 2.4;                                   // seconds of screen time for one period (slowed down so it can be watched)
+const showFrac = f => f < 2.2 ? f : (f % 1) + 1;   // Q must fit on screen; whole wavelengths do not change the phase
+function geom(w){
+  const lamPx = (w - 60)/2.6, xP = 30 + lamPx*0.4;
+  let frac = view.x != null && view.lam ? view.x/view.lam : (st.mode === 'phase' || st.mode === 'phasex' ? 0.25 : 0.25);
+  return {lamPx, xP, xQ: xP + showFrac(frac)*lamPx, frac};
+}
+function disp(x, lamPx){ return Math.sin(2*Math.PI*(x/lamPx - t/TV)); }   // wave moving to the right
+function drawScene(){
+  const [g, w, h] = fit(sc); g.clearRect(0,0,w,h);
+  const G = geom(w), cy = h*0.5, Apx = Math.min(h*0.28, 70);
+  g.font = '600 13px Inter, Arial, sans-serif';
+  if (st.kind === 'T'){
+    g.strokeStyle = '#17415f'; g.setLineDash([4,5]); g.beginPath(); g.moveTo(20, cy); g.lineTo(w - 20, cy); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = '#5fd3e6'; g.lineWidth = 3; g.beginPath();
+    for (let x = 20; x <= w - 20; x += 2){ const y = cy - Apx*disp(x, G.lamPx); x === 20 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke();
+    for (let x = 30; x <= w - 20; x += G.lamPx/8){ g.fillStyle = 'rgba(242,247,250,.55)'; g.beginPath(); g.arc(x, cy - Apx*disp(x, G.lamPx), 3, 0, 7); g.fill(); }
+    // λ and A marks
+    let xc = ((G.lamPx*(0.25 + t/TV)) % G.lamPx + G.lamPx) % G.lamPx; if (xc < 20) xc += G.lamPx; if (xc + G.lamPx > w - 20) xc -= G.lamPx; if (xc < 20) xc += G.lamPx;   // crest to crest
+    arrowH(g, xc, xc + G.lamPx, cy - Apx - 18, '#ffb347', 'λ' + (view.lam ? ' = ' + sf(view.lam) + ' m' : ''));
+    arrowV(g, w - 34, cy, cy - Apx, '#ffb347', 'A' + (view.A ? ' = ' + sf(view.A) + ' m' : ''));
+    dot(g, G.xP, cy - Apx*disp(G.xP, G.lamPx), '#ffd166', 'P');
+    if (st.mode === 'phase' || st.mode === 'phasex') dot(g, G.xQ, cy - Apx*disp(G.xQ, G.lamPx), '#7dffaf', 'Q');
+  } else {
+    const rows = 7, top = cy - 60;
+    for (let x0 = 26; x0 <= w - 26; x0 += G.lamPx/18){
+      const x = x0 + 0.13*G.lamPx*disp(x0, G.lamPx);
+      g.strokeStyle = 'rgba(95,211,230,.85)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, top); g.lineTo(x, top + 120); g.stroke();
+    }
+    const mark = (x0, col, lab) => { const x = x0 + 0.13*G.lamPx*disp(x0, G.lamPx); g.strokeStyle = col; g.lineWidth = 4; g.beginPath(); g.moveTo(x, top - 6); g.lineTo(x, top + 126); g.stroke(); g.fillStyle = col; g.fillText(lab, x - 4, top - 12); g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 1; g.setLineDash([3,4]); g.beginPath(); g.moveTo(x0, top + 132); g.lineTo(x0, top + 146); g.stroke(); g.setLineDash([]); };
+    mark(G.xP, '#ffd166', 'P'); if (st.mode === 'phase' || st.mode === 'phasex') mark(G.xQ, '#7dffaf', 'Q');
+    g.fillStyle = '#a9c4d6'; g.font = '13px Inter, Arial, sans-serif'; g.fillText('close lines = compression,  spread lines = rarefaction', 20, h - 28); g.fillText('each coil moves left and right about its own dashed mark', 20, h - 10);
+  }
+  g.fillStyle = '#a9c4d6'; g.font = '13px Inter, Arial, sans-serif'; g.fillText('wave travels →', w - 120, 20);
+  // record P and Q displacement for the time graph
+  hist.push([t, disp(G.xP, G.lamPx), disp(G.xQ, G.lamPx)]); while (hist.length && t - hist[0][0] > TV*2.2) hist.shift();
+}
+function arrowH(g, x1, x2, y, col, lab){ g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 2; g.beginPath(); g.moveTo(x1, y); g.lineTo(x2, y); g.stroke(); [[x1, 1], [x2, -1]].forEach(([x, s]) => { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 8*s, y - 5); g.lineTo(x + 8*s, y + 5); g.fill(); }); g.fillText(lab, (x1 + x2)/2 - g.measureText(lab).width/2, y - 7); }
+function arrowV(g, x, y1, y2, col, lab){ g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y1); g.lineTo(x, y2); g.stroke(); g.beginPath(); g.moveTo(x, y2); g.lineTo(x - 5, y2 + 8); g.lineTo(x + 5, y2 + 8); g.fill(); g.fillText(lab, x - g.measureText(lab).width - 8, (y1 + y2)/2); }
+function dot(g, x, y, col, lab){ g.fillStyle = col; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); g.font = '600 14px Inter, Arial, sans-serif'; g.fillText(lab, x + 10, y - 8); }
+function drawTrace(){
+  const [g, w, h] = fit(tr); g.clearRect(0,0,w,h);
+  const X0 = 46, X1 = w - 12, cy = h/2 + 6, a = h*0.3, span = TV*2;
+  g.strokeStyle = '#3d6a88'; g.lineWidth = 1; g.beginPath(); g.moveTo(X0, 14); g.lineTo(X0, h - 8); g.moveTo(X0, cy); g.lineTo(X1, cy); g.stroke();
+  g.fillStyle = '#a9c4d6'; g.font = '12px Inter, Arial, sans-serif'; g.fillText('displacement', 6, 12); g.fillText('time →  (the last two periods)', X1 - 190, h - 8);
+  const both = st.mode === 'phase' || st.mode === 'phasex', sign = st.kind === 'T' ? 1 : 1;
+  [[1, '#ffd166'], [2, '#7dffaf']].forEach(([i, col]) => {
+    if (i === 2 && !both) return;
+    g.strokeStyle = col; g.lineWidth = 2.5; g.beginPath(); let first = true;
+    hist.forEach(p => { const X = X1 - (t - p[0])/span*(X1 - X0); if (X < X0) return; const Y = cy - a*p[i]*sign; first ? g.moveTo(X, Y) : g.lineTo(X, Y); first = false; });
+    g.stroke();
+  });
+  g.fillStyle = '#ffd166'; g.fillText('P', X0 + 6, 26); if (both){ g.fillStyle = '#7dffaf'; g.fillText('Q', X0 + 22, 26); }
+}
+function cap(){
+  const both = st.mode === 'phase' || st.mode === 'phasex';
+  let s = st.kind === 'T' ? 'Transverse: each particle moves up and down, at right angles to the direction the wave travels. ' : 'Longitudinal: each coil moves back and forth along the direction the wave travels (displacement to the right counts as positive). ';
+  s += 'The graph below is displacement against time for particle P' + (both ? ' and particle Q' : '') + (st.kind === 'T' ? '; the wave picture above is displacement against distance at one instant.' : '; the spring above shows where each coil is at one instant.');
+  if (both && view.lam && view.x != null){ const fr = view.x/view.lam, d = fr*360, sh = showFrac(fr);
+    s += ' P and Q are ' + sf(fr) + ' λ apart, so Q lags P by ' + sf(d) + '°';
+    if (d >= 360) s += ', which is the same motion as ' + sf(d % 360) + '° (whole cycles do not count)';
+    if (Math.abs(sh - fr) > 1e-9) s += '. Q is drawn ' + sf(sh) + ' λ from P so that it fits on the screen; the motion is the same';
+    s += '.'; }
+  $('cap').textContent = s;
+}
+function frame(now){ const dt = Math.min(.05, (now - last)/1000); last = now; if (!paused && !reduce) t += dt; drawScene(); drawTrace(); requestAnimationFrame(frame); }
+
+// ---------------- question reader (rules, no AI): it fills the boxes; you check them
+function readQuestion(rawText){
+  const notes = [];
+  let s = ' ' + rawText.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, c => ({'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-'})[c]).replace(/[–—−]/g, '-').replace(/\s+/g, ' ') + ' ';
+  s = s.replace(/(\d),(\d{3})\b/g, '$1$2').replace(/\^\s*(-?\d)/g, '$1');
+  s = s.replace(/(\d)\s*[×x]\s*10\s*\^?\s*(-?\d+)/g, (m, a, e) => a + 'e' + e);
+  const low = s.toLowerCase(), vals = {};
+  const put = (k, v, u, why) => { if (!vals[k]){ vals[k] = {v, u}; notes.push(Q[k].l + ': ' + v + ' ' + u + (why ? ' (' + why + ')' : '')); } };
+  const N = '(\\d+(?:\\.\\d+)?(?:e-?\\d+)?)';
+  for (const m of s.matchAll(new RegExp(N + '\\s*(cm\\s*s\\s*-\\s*1|m\\s*s\\s*-\\s*1|m\\s*\\/\\s*s)', 'gi'))) put('v', m[1], /cm/i.test(m[2]) ? 'cm s⁻¹' : 'm s⁻¹');
+  for (const m of s.matchAll(new RegExp(N + '\\s*(GHz|MHz|kHz|Hz)\\b', 'g'))) put('f', m[1], m[2]);
+  for (const m of s.matchAll(new RegExp(N + '\\s*(°|º|degrees?)', 'gi'))) put('dphi', m[1], '°');
+  for (const m of s.matchAll(new RegExp(N + '\\s*(ns|μs|µs|us|ms|s)\\b(?!\\s*-)', 'g'))){
+    const u = m[2].replace(/µ|us/, 'μ').replace(/^μ$/, 'μs'), before = low.slice(Math.max(0, low.lastIndexOf('. ', m.index) + 1, m.index - 90), m.index);
+    const after = low.slice(m.index, m.index + 60);
+    if (/period/.test(before) || /to (complete|make|do) (one|an|a single|each) (complete |full )?(oscillation|cycle|vibration)/.test(after)) put('T', m[1], u === 'us' ? 'μs' : u); else put('t', m[1], u === 'us' ? 'μs' : u, 'a time');
+  }
+  for (const m of s.matchAll(new RegExp(N + '\\s*(kW|mW|W)\\b', 'g'))) put('P', m[1], m[2]);
+  for (const m of s.matchAll(new RegExp(N + '\\s*(cm|mm|m)\\s*2\\b', 'g'))) put('S', m[1], m[2] + '²');
+  const amps = [];
+  for (const m of s.matchAll(new RegExp(N + '\\s*(nm|mm|cm|m)\\b(?!\\s*s\\b|\\s*-|\\s*\\/)', 'g'))){
+    const before = low.slice(Math.max(0, m.index - 60), m.index);
+    const k = /wavelength/.test(before.slice(-30)) ? 'lam' : /amplitude/.test(before.slice(-30)) ? 'A' : /(apart|between|separat|distance)/.test(low.slice(m.index, m.index + 30) + before.slice(-30)) ? 'x' : /wavelength/.test(before) ? 'lam' : /amplitude/.test(before) ? 'A' : 'x';
+    const b70 = before.slice(-70);
+    if (k !== 'A' && /(crest|peak)[^.]{0,25}(adjacent|next|nearest)\s*trough|trough[^.]{0,25}(adjacent|next|nearest)\s*(crest|peak)/.test(b70)){ put('lam', String(2*+m[1]), m[2], 'a peak to the next trough is half a wavelength, so λ = 2 × ' + m[1]); continue; }
+    if (k !== 'A' && /(crest|peak)[^.]{0,25}(adjacent|next|nearest|successive)\s*(crest|peak)|trough[^.]{0,25}(adjacent|next|nearest|successive)\s*trough|(adjacent|successive|neighbouring|consecutive) (crests|peaks|troughs|compressions|rarefactions)/.test(b70)){ put('lam', m[1], m[2], 'crest to the next crest is one wavelength'); continue; }
+    if (k === 'A') amps.push([m[1], m[2]]);
+    put(k, m[1], m[2]);
+  }
+  let mode = 'vfl';
+  const waveTravel = /(travel(l)?ed|moved?) by (the|a|this) wave|(the|a) wave travels|how far does (the|a|this) wave|distance (that |which )?(the|a) wave/.test(low);
+  if (!waveTravel && /(distance|how far)[^.?]{0,40}(travel(l)?ed|moved?) by (a |the |one |each )?(particle|point|ball|cork|float|bob|molecule|p\b|q\b)|total (vertical )?distance|how far does (the|a|one) (particle|point|ball|cork)[^?]*move/.test(low)) mode = 'dist';
+  else if (/(minimum )?distance between (two )?points[^.?]*phase difference|phase difference of \d/.test(low) && vals.dphi) mode = 'phasex';
+  else if (/phase difference/.test(low)) mode = 'phase';
+  else if (/power|intensity/.test(low) && /amplitude/.test(low)) mode = 'inten';
+  else if (/intensity/.test(low) && /(power|w\b)/.test(low)) mode = 'ipa';
+  if (mode === 'phase' || mode === 'phasex') delete vals.t;
+  if (mode === 'vfl' && vals.t && !waveTravel){ notes.push('ignored ' + vals.t.v + ' ' + vals.t.u + ' (not needed for v = fλ)'); delete vals.t; }
+  if (mode === 'inten' && amps.length >= 2){ const toM = ([v, u]) => +v * Q.A.u[u]; vals.A1 = {v: String(toM(amps[0]))}; vals.A2 = {v: String(toM(amps[1]))}; notes.push('amplitudes ' + amps[0].join(' ') + ' then ' + amps[1].join(' ') + ' (check which is before and after)'); }
+  if (mode === 'ipa' && vals.x){ vals.r = vals.x; delete vals.x; notes.push('distance from the source r: ' + vals.r.v + ' ' + vals.r.u); }
+  if (mode === 'dist' && vals.x){ notes.push('ignored ' + vals.x.v + ' ' + vals.x.u + ' (not needed for this kind of question)'); delete vals.x; }
+  notes.unshift('looks like: ' + MODES[mode].n);
+  return {mode, vals, notes};
+}
+
+// ---------------- past papers (each checked against the Cambridge key or mark scheme)
+const PP = [
+ {r:'March 2025 P12 Q25', q:'A progressive wave of frequency 300 Hz travels at 600 m s⁻¹. Phase difference between two points 0.50 m apart?', s:{mode:'phase', vals:{f:{v:'300'}, v:{v:'600'}, x:{v:'0.50'}}}, k:'B: 90°'},
+ {r:'June 2023 P13 Q20', q:'A wave of frequency 1.5 kHz travels at 340 m s⁻¹. Minimum distance between two points with a phase difference of 70°?', s:{mode:'phasex', vals:{f:{v:'1.5', u:'kHz'}, v:{v:'340'}, dphi:{v:'70'}, x:{v:'', u:'cm'}}}, k:'A: 4.4 cm'},
+ {r:'June 2023 P13 Q21', q:'From the graphs: period 0.40 s (displacement–time) and wavelength 120 cm (displacement–distance). Speed of the wave?', s:{mode:'vfl', vals:{T:{v:'0.40'}, lam:{v:'120', u:'cm'}, v:{v:'', u:'cm s⁻¹'}}}, k:'D: 300 cm s⁻¹'},
+ {r:'June 2026 P12 Q23', q:'From the graph the wavelength is 20 cm; the speed is 1.6 m s⁻¹. Frequency of the wave?', s:{mode:'vfl', vals:{lam:{v:'20', u:'cm'}, v:{v:'1.6'}}}, k:'D: 8.0 Hz'},
+ {r:'Nov 2022 P13 Q22', q:'An electromagnetic wave in a vacuum has a period of 1.0 ns. Frequency and wavelength? (speed 3.0 × 10⁸ m s⁻¹)', s:{mode:'vfl', vals:{T:{v:'1.0', u:'ns'}, v:{v:'3.0e8'}}}, k:'C: 1.0 × 10⁹ Hz and 0.30 m'},
+ {r:'June 2024 P13 Q23', q:'Wave on a string: wavelength 12 cm, amplitude 1.5 cm, speed 48 cm s⁻¹. Distance travelled by a point on the string in 2.0 s?', s:{mode:'dist', vals:{A:{v:'1.5', u:'cm'}, t:{v:'2.0'}, v:{v:'48', u:'cm s⁻¹'}, lam:{v:'12', u:'cm'}}}, k:'C: 48 cm'},
+ {r:'Nov 2024 P13 Q26', q:'Water wave: frequency 15 Hz, wavelength 0.12 m, amplitude 4.0 mm. Total vertical distance moved by a particle in 0.5 s?', s:{mode:'dist', vals:{A:{v:'4.0', u:'mm'}, t:{v:'0.5'}, f:{v:'15'}}}, k:'C: 120 mm'},
+ {r:'June 2022 P12 Q22', q:'Water wave: frequency 0.20 Hz, amplitude 0.70 m. Distance travelled by a floating ball in 20 s?', s:{mode:'dist', vals:{A:{v:'0.70'}, t:{v:'20'}, f:{v:'0.20'}}}, k:'C: 11.2 m'},
+ {r:'March 2024 P12 Q28', q:'A light beam of power P: the amplitude goes from X to 4X and the beam area from A to A/3. New power?', s:{mode:'inten', vals:{A1:{v:'1'}, A2:{v:'4'}, ar:{v:'1/3'}}}, k:'B: 5.3P'},
+ {r:'Nov 2025 P12 Q26', q:'From the graph wave X has amplitude 0.40 cm and wave Y 0.75 cm (same wavelength). Wave X has intensity I. Intensity of Y?', s:{mode:'inten', vals:{A1:{v:'0.40'}, A2:{v:'0.75'}}}, k:'D: 3.5I'}];
+$('pp').innerHTML = PP.map((p, i) => '<div class="pq"><div class="ref">' + p.r + '</div><p>' + p.q + '</p><div class="btns"><button class="hot" data-load="' + i + '">Load</button><button data-key="' + i + '">Show answer</button></div><p class="key" id="k' + i + '" hidden>' + p.k + '</p></div>').join('');
+
+// ---------------- events
+function load(s){ hist = []; st = Object.assign(DEF(), {kind: st.kind}, JSON.parse(JSON.stringify(s))); $('mode').value = st.mode; renderFields(); solve(); }
+$('pp').onclick = e => {
+  const L = e.target.closest('[data-load]'), K = e.target.closest('[data-key]');
+  if (L){ load(PP[+L.dataset.load].s); $('found').innerHTML = ''; scrollTo({top:0, behavior: reduce ? 'auto' : 'smooth'}); }
+  if (K){ $('k' + K.dataset.key).hidden = false; K.hidden = true; }
+};
+$('mode').onchange = () => { st.mode = $('mode').value; st.note = ''; renderFields(); solve(); };
+$('fields').addEventListener('input', e => { const k = e.target.dataset.k; if (k){ st.vals[k] = Object.assign({}, st.vals[k], {v: e.target.value}); st.note = ''; solve(); } });
+$('fields').addEventListener('change', e => { const k = e.target.dataset.u; if (k){ st.vals[k] = Object.assign({}, st.vals[k], {u: e.target.value}); solve(); } });
+const setKind = k => { st.kind = k; $('kT').classList.toggle('on', k === 'T'); $('kL').classList.toggle('on', k === 'L'); $('kT').setAttribute('aria-pressed', k === 'T'); $('kL').setAttribute('aria-pressed', k === 'L'); cap(); };
+$('kT').onclick = () => setKind('T'); $('kL').onclick = () => setKind('L');
+$('pause').onclick = () => { paused = !paused; $('pause').textContent = paused ? 'Play' : 'Pause'; $('pause').setAttribute('aria-pressed', paused); };
+$('read').onclick = () => {
+  const txt = $('qtext').value.trim(); if (!txt){ $('found').innerHTML = '<li>Paste a question first.</li>'; return; }
+  const r = readQuestion(txt); load({mode: r.mode, vals: r.vals});
+  $('found').innerHTML = '<li><b>I read:</b></li>' + r.notes.map(n => { const li = document.createElement('li'); li.textContent = n; return li.outerHTML; }).join('') + '<li><b>Check these boxes against the question and correct anything I got wrong. Values from a graph must be typed in.</b></li>';
+};
+$('clear').onclick = () => { $('qtext').value = ''; $('found').innerHTML = ''; };
+
+window.claude?.hot?.snapshot?.(() => ({st, q: $('qtext').value}));
+const start = d => { if (d && d.st) { st = d.st; $('qtext').value = d.q || ''; } $('mode').value = st.mode; renderFields(); solve(); setKind(st.kind); requestAnimationFrame(frame); };
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

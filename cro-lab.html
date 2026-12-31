@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oscilloscope (CRO) lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{color-scheme:light;background:#f3f5fc;color:#1a1f4d;font:16px/1.55 Inter,Arial,sans-serif;overflow-x:clip}
+main{max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,36px) max(3vw,14px)}
+h1{font:600 clamp(28px,4.5vw,42px)/1.05 Outfit,Inter,sans-serif;margin:0 0 4px}
+h2{font:600 21px/1.2 Outfit,Inter,sans-serif;margin:0 0 10px}
+h1,h2{color:#2A2A90}
+.brand{display:block;height:44px;width:auto;margin:0 0 12px}
+p{margin:0 0 8px;max-width:72ch}
+.sub{color:#55608f}
+.stage{background:#12205a;border-radius:16px;margin-top:14px;padding-bottom:10px}
+#scene{display:block;width:100%;height:clamp(280px,40vw,420px)}
+.cap{color:#a9c4d6;font-size:15px;padding:0 14px;margin:6px 0 0;max-width:none}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;margin-top:18px}
+@media(max-width:860px){.row2{grid-template-columns:minmax(0,1fr)}}
+.card{background:#fff;border:1px solid #d5dbf3;border-radius:16px;padding:16px}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input,select,textarea{width:100%;min-height:44px;font:16px Inter,Arial,sans-serif;border-radius:10px;border:1px solid #b9c2ea;background:#fff;color:#1a1f4d;padding:6px 10px}
+textarea{min-height:110px;resize:vertical}
+.fld{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:8px}
+button{min-height:44px;padding:0 16px;border-radius:10px;font:600 15px Inter,Arial,sans-serif;cursor:pointer;border:1px solid #b9c2ea;background:#fff;color:#2A2A90}
+button.hot{background:#2A2A90;border-color:#2A2A90;color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #3f51c8;outline-offset:2px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.hint{font-size:14px;color:#55608f;margin-top:8px}
+.work{line-height:2;font-size:17px}
+.work .st{font-weight:600;color:#3f51c8;margin-top:6px}
+.work b{font-family:Outfit,Inter,sans-serif;font-size:19px}
+.work .ans{font:600 22px Outfit,Inter,sans-serif;background:#e3e8fb;color:#1d2470;border-radius:8px;padding:2px 10px;display:inline-block;margin-top:6px}
+.work .small{font-size:14px;color:#55608f}
+.err{color:#b3121f;font-weight:600}
+.warn{background:#fdecee;border:1px solid #f3b6bc;border-radius:10px;padding:8px 12px;margin-top:12px;color:#5c0a12;font-size:15px;line-height:1.6}
+.warn b{color:#b3121f}
+.warn ul{margin:4px 0 0;padding-left:20px}
+.found{font-size:14px;color:#55608f;margin-top:8px}
+.pp{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:10px}
+.pq{background:#fff;border:1px solid #d5dbf3;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.pq .ref{font-weight:600;color:#3f51c8;font-size:14px}
+.pq p{font-size:15px;margin:0}
+.pq .key{color:#2A2A90;font-weight:600}
+.small{font-size:14px;color:#55608f}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+ <img class="brand" src="bright-minds-logo.png" alt="Bright Minds: Let's Make Learning Easy">
+ <h1>Oscilloscope (CRO) lab</h1>
+ <p class="sub">A cathode-ray oscilloscope draws voltage (up the screen) against time (across the screen). The spot sweeps from left to right at a steady speed set by the time-base. Set up any question below: the screen uses your settings, and the working is written out like a mark scheme.</p>
+
+ <div class="stage">
+  <canvas id="scene" aria-label="Oscilloscope screen with a grid of divisions and a wave trace"></canvas>
+  <p class="cap" id="cap"></p>
+ </div>
+
+ <div class="row2">
+  <div class="card">
+   <h2>Set up the question</h2>
+   <label for="mode">What do you need to find?</label>
+   <select id="mode"></select>
+   <div id="fields"></div>
+   <p class="hint" id="mhint"></p>
+   <h2 style="margin-top:22px">Or paste a question</h2>
+   <textarea id="qtext" placeholder="Paste or type the question, e.g. On a CRO screen one cycle of the wave covers 3.5 divisions. The time-base is set at 300 μs per division. What is the frequency?"></textarea>
+   <div class="btns"><button class="hot" id="read">Read the question</button><button id="clear">Clear</button></div>
+   <ul class="found" id="found"></ul>
+  </div>
+  <div class="card">
+   <h2>Working</h2>
+   <div class="work" id="work" aria-live="polite"></div>
+  </div>
+ </div>
+
+ <h2 style="margin-top:26px">Past-paper questions (Cambridge 9702)</h2>
+ <p class="sub">Press Load to set the question up, try it yourself, then compare with the working.</p>
+ <div class="pp" id="pp"></div>
+ <p class="small" style="margin-top:14px">The questions are summarised, not copied; see the original paper for the full wording and figure. Readings from the figures (in divisions or cm) are typed in for you. On a CRO screen, 1 cm usually means 1 division.</p>
+</main>
+<script>
+{
+const $ = i => document.getElementById(i);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SUP = {'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const sup = e => String(e).split('').map(c => SUP[c]).join('');
+function sf(x, n = 3){
+  if (!isFinite(x)) return '—'; if (x === 0) return '0';
+  const e = Math.floor(Math.log10(Math.abs(x)));
+  if (e >= 5 || e <= -4){ let m = +(x/10**e).toFixed(n-1), ee = e; if (Math.abs(m) >= 10){ m /= 10; ee++; } return m.toFixed(n-1) + ' × 10' + sup(ee); }
+  return x.toPrecision(n).replace(/e\+?(-?\d+)/, (_, p) => ' × 10' + sup(p));
+}
+function num(s){
+  if (s == null) return NaN; s = String(s).trim().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, c => ({'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-'})[c]);
+  s = s.replace(/[×x]\s*10\s*\^?\s*([−-]?\d+)/i, 'e$1').replace(/−/g, '-').replace(/\s+/g, '');
+  return s === '' ? NaN : +s;
+}
+
+// ---------------- quantities (value in SI = typed value × factor)
+const Q = {
+  P:   {l:'Divisions for one whole cycle (peak to next peak)', u:{'div':1}},
+  H:   {l:'Height from the centre line to a peak', u:{'div':1}},
+  tb:  {l:'Time-base setting', u:{'ms div⁻¹':1e-3, 'μs div⁻¹':1e-6, 's div⁻¹':1, 'ns div⁻¹':1e-9}},
+  yg:  {l:'Y-gain setting', u:{'V div⁻¹':1, 'mV div⁻¹':1e-3, 'μV div⁻¹':1e-6}},
+  f:   {l:'Frequency f', u:{'Hz':1, 'kHz':1e3, 'MHz':1e6}},
+  V0:  {l:'Peak voltage (amplitude) V₀', u:{'V':1, 'mV':1e-3, 'μV':1e-6}},
+  v:   {l:'Wave speed v (only if λ is asked)', u:{'m s⁻¹':1}},
+  ir:  {l:'Intensity after ÷ intensity before (e.g. 0.25 or 3)', u:{'×':1}}
+};
+const MODES = {
+  freq:  {n:'the period and frequency (and λ if v is given)', f:['P','tb','v','H','yg'], h:'Count the divisions for one whole cycle on the screen, and read the time-base. Fill the height and y-gain too only if the amplitude is also asked.'},
+  amp:   {n:'the amplitude (peak voltage)', f:['H','yg','P','tb'], h:'Measure from the centre line up to a peak, not from a trough to a peak. Fill the cycle and time-base too only if the frequency is also asked.'},
+  tb:    {n:'the time-base setting', f:['f','P'], h:'Give the frequency and how many divisions one cycle covers.'},
+  trace: {n:'how the trace looks for a given signal', f:['f','V0','tb','yg'], h:'Gives the divisions for one cycle and the height of a peak.'},
+  inten: {n:'the new height when the intensity changes (I ∝ A²)', f:['H','ir'], h:'The height on the screen is proportional to the amplitude.'}
+};
+$('mode').innerHTML = Object.entries(MODES).map(([k, m]) => '<option value="' + k + '">' + m.n + '</option>').join('');
+const DEF = () => ({mode:'freq', vals:{}, note:'', alert:''});
+let st = Object.assign(DEF(), {vals:{P:{v:'4.0'}, tb:{v:'0.50'}}});
+const unitOf = k => (st.vals[k] && st.vals[k].u) || Object.keys(Q[k].u)[0];
+const raw = k => (st.vals[k] && st.vals[k].v) || '';
+const si = k => { const v = num(raw(k)); return isFinite(v) ? v * Q[k].u[unitOf(k)] : NaN; };
+const has = k => isFinite(si(k));
+const given = k => { const r = raw(k).trim(); return (/[e×x^]/i.test(r) ? sf(num(r), 2) : r) + ' ' + unitOf(k); };
+function renderFields(){
+  const m = MODES[st.mode];
+  $('fields').innerHTML = m.f.map(k => {
+    const q = Q[k], u = Object.keys(q.u);
+    return '<label for="in_' + k + '">' + q.l + '</label><div class="fld"><input id="in_' + k + '" data-k="' + k + '" inputmode="decimal" value="' + raw(k).replace(/"/g, '') + '">' +
+      '<select data-u="' + k + '" aria-label="unit for ' + q.l + '"' + (u.length < 2 ? ' disabled' : '') + '>' + u.map(x => '<option' + (x === unitOf(k) ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></div>';
+  }).join('');
+  $('mhint').textContent = m.h;
+}
+const tUnit = T => T >= 1 ? [T, 's'] : T >= 1e-3 ? [T*1e3, 'ms'] : T >= 1e-6 ? [T*1e6, 'μs'] : [T, 's'];
+const showT = T => { const [x, u] = tUnit(T); return u === 's' && T < 1 ? sf(T) + ' s' : sf(x) + ' ' + u + (u !== 's' ? ' = ' + sf(T) + ' s' : ''); };
+
+// ---------------- the physics (every number on the page comes from here)
+let view = {};
+const fr = (a, b) => '<sup>' + a + '</sup>/<sub>' + b + '</sub>';
+const volts = x => Math.abs(x) < 1e-3 ? sf(x*1e6) + ' μV' : Math.abs(x) < 0.1 ? sf(x*1e3) + ' mV' : sf(x) + ' V';
+const pos = (ks, err) => { const bad = ks.filter(k => has(k) && !(si(k) > 0)); if (bad.length){ err(bad.map(k => Q[k].l).join('; ') + ': must be more than 0.'); return false; } return true; };
+const offH = (H, W) => { if (H > 4) W.push('<span class="err">A peak of ' + sf(H) + ' div is more than half the screen height (4 div), so the trace goes off the screen. Use a larger y-gain (more volts per division).</span>'); };
+function freqPart(W, ans){
+  const T = si('P')*si('tb'), f = 1/T;
+  W.push('<div class="st">Period</div>T = divisions for one cycle × time-base = ' + given('P') + ' × ' + given('tb') + ' = <b>' + showT(T) + '</b>');
+  W.push('<div class="st">Frequency</div>f = ' + fr('1', 'T') + ' = ' + fr('1', sf(T) + ' s') + ' = <b>' + sf(f) + ' Hz</b>');
+  ans.push('T = ' + showT(T).split(' = ')[0], 'f = ' + sf(f) + ' Hz');
+  if (has('v')){ const l = si('v')/f; W.push('<div class="st">Wavelength</div>λ = ' + fr('v', 'f') + ' = ' + fr(given('v'), sf(f) + ' Hz') + ' = <b>' + sf(l) + ' m</b>'); ans.push('λ = ' + sf(l) + ' m'); }
+  view.P = si('P'); view.tb = si('tb');
+}
+function ampPart(W, ans){
+  const V = si('H')*si('yg');
+  W.push('<div class="st">Amplitude</div>V₀ = height of a peak × y-gain = ' + given('H') + ' × ' + given('yg') + ' = <b>' + volts(V) + '</b>');
+  W.push('<span class="small">Peak-to-peak voltage = 2V₀ = ' + volts(2*V) + '</span>');
+  ans.push('V₀ = ' + volts(V)); view.H = si('H'); view.yg = si('yg'); view.showH = true;
+}
+function solve(){
+  const W = [], m = st.mode, ans = [], err = s => W.push('<span class="err">' + s + '</span>');
+  view = {P: null, H: null, tb: null, yg: null, old: null, showH: false, fakeP: false, fakeH: false};
+  if (st.alert) err(st.alert);
+  if (m === 'freq' || m === 'amp'){
+    const F = has('P') && has('tb'), A = has('H') && has('yg');
+    if (m === 'freq' && !F){ err('Give the divisions for one cycle and the time-base.'); return out(W); }
+    if (m === 'amp' && !A){ err('Give the height of a peak and the y-gain.'); return out(W); }
+    if (!pos(['P','tb','H','yg','v'], err)) return out(W);
+    if (m === 'amp'){ ampPart(W, ans); if (F) freqPart(W, ans); } else { freqPart(W, ans); if (A) ampPart(W, ans); }
+    W.push('<span class="ans">' + ans.join(';  ') + '</span>');
+    if (A) offH(si('H'), W);
+    if (!F){ view.P = 4; view.fakeP = true; }
+    if (!A){ view.H = 2.5; view.fakeH = true; }
+  }
+  else if (m === 'tb'){
+    if (!has('f') || !has('P')){ err('Give the frequency and the divisions for one cycle.'); return out(W); }
+    if (!pos(['f','P'], err)) return out(W);
+    const T = 1/si('f'), tb = T/si('P');
+    W.push('<div class="st">Period</div>T = ' + fr('1', 'f') + ' = ' + fr('1', given('f')) + ' = <b>' + sf(T) + ' s</b>');
+    W.push('<div class="st">Time-base</div>time-base = ' + fr('T', 'divisions for one cycle') + ' = ' + fr(sf(T) + ' s', given('P')) + ' = <b>' + sf(tb) + ' s div⁻¹</b>');
+    const [x, u] = tUnit(tb);
+    W.push('<span class="ans">time-base = ' + sf(tb) + ' s div⁻¹' + (u !== 's' ? ' (' + sf(x) + ' ' + u + ' div⁻¹)' : '') + '</span>');
+    view.P = si('P'); view.tb = tb; view.H = 2.5; view.fakeH = true;
+  }
+  else if (m === 'trace'){
+    if (!['f','V0','tb','yg'].every(has)){ err('Give f, V₀, the time-base and the y-gain.'); return out(W); }
+    if (!pos(['f','V0','tb','yg'], err)) return out(W);
+    const T = 1/si('f'), P = T/si('tb'), H = si('V0')/si('yg');
+    W.push('<div class="st">Across the screen</div>T = ' + fr('1', 'f') + ' = ' + sf(T) + ' s;  divisions for one cycle = ' + fr('T', 'time-base') + ' = ' + fr(sf(T) + ' s', given('tb')) + ' = <b>' + sf(P) + ' div</b>');
+    W.push('<div class="st">Up the screen</div>height of a peak = ' + fr('V₀', 'y-gain') + ' = ' + fr(given('V0'), given('yg')) + ' = <b>' + sf(H) + ' div</b>');
+    W.push('<span class="ans">one cycle = ' + sf(P) + ' div;  peak = ' + sf(H) + ' div above the centre</span>');
+    offH(H, W);
+    if (P > 10) W.push('<span class="small">Less than one cycle fits on a 10-division screen. A smaller time-base shows more cycles.</span>');
+    view.P = P; view.H = H; view.tb = si('tb'); view.yg = si('yg'); view.showH = true;
+  }
+  else if (m === 'inten'){
+    if (!has('H') || !has('ir')){ err('Give the height now and the intensity ratio.'); return out(W); }
+    if (!pos(['H'], err)) return out(W);
+    const r = si('ir'); if (!(r >= 0)){ err('The intensity ratio cannot be negative.'); return out(W); }
+    const k = Math.sqrt(r), H2 = si('H')*k;
+    W.push('<div class="st">Intensity and amplitude</div>I ∝ A², so A ∝ √I:  ' + fr('A<sub>new</sub>', 'A') + ' = √' + sf(r) + ' = <b>' + sf(k) + '</b>');
+    W.push('<div class="st">New height</div>height = ' + given('H') + ' × ' + sf(k) + ' = <b>' + sf(H2) + ' div</b>');
+    W.push('<span class="ans">new height = ' + sf(H2) + ' div</span> <span class="small">(the frequency, so the width of a cycle, does not change)</span>');
+    offH(H2, W);
+    view.P = 4; view.fakeP = true; view.H = H2; view.old = si('H'); view.showH = true;
+  }
+  if (st.note) W.push('<span class="small">' + st.note + '</span>');
+  out(W);
+}
+const warnBox = L => L.length ? '<div class="warn"><b>Common mistakes</b><ul>' + L.map(x => '<li>' + x + '</li>').join('') + '</ul></div>' : '';
+const MIS = () => ({
+  freq: ['Count the divisions for one whole cycle (peak to the next peak), not half a cycle. If two cycles cover 6 div, one cycle is 3 div.', 'Change ms or μs per division into seconds before using f = 1/T.'],
+  amp: ['Amplitude is from the centre line to a peak. Peak to trough is twice the amplitude.', 'The y-gain is volts per division (up the screen); the time-base is time per division (across).'],
+  tb: ['Time-base = time for one cycle ÷ the divisions it covers, not frequency ÷ divisions.'],
+  trace: ['Changing the time-base changes how many cycles fit across; it does not change the frequency of the signal.'],
+  inten: ['I ∝ A²: a quarter of the intensity means half the height, not a quarter. Three times the intensity means √3 = 1.73 times the height.']
+})[st.mode] || [];
+function out(W){ $('work').innerHTML = W.join('<br>').replace(/<\/div><br>/g, '</div>') + warnBox(MIS()); cap(); }
+
+// ---------------- the screen
+const sc = $('scene');
+function fit(c){ const r = c.getBoundingClientRect(), d = devicePixelRatio || 1, W = Math.round(r.width*d), H = Math.round(r.height*d); if (c.width !== W || c.height !== H){ c.width = W; c.height = H; } const g = c.getContext('2d'); g.setTransform(d,0,0,d,0,0); return [g, r.width, r.height]; }
+let t = 0, last = performance.now();
+function drawScene(){
+  const [g, w, h] = fit(sc); g.clearRect(0,0,w,h);
+  const top = 34, side = 14, div = Math.min((w - 2*side)/10, (h - top - 44)/8), X0 = (w - 10*div)/2, Y0 = top, cy = Y0 + 4*div;
+  g.fillStyle = '#0a1840'; g.fillRect(X0, Y0, 10*div, 8*div);
+  g.strokeStyle = 'rgba(169,196,214,.28)'; g.lineWidth = 1;
+  for (let i = 0; i <= 10; i++){ g.beginPath(); g.moveTo(X0 + i*div, Y0); g.lineTo(X0 + i*div, Y0 + 8*div); g.stroke(); }
+  for (let j = 0; j <= 8; j++){ g.beginPath(); g.moveTo(X0, Y0 + j*div); g.lineTo(X0 + 10*div, Y0 + j*div); g.stroke(); }
+  g.strokeStyle = 'rgba(169,196,214,.6)'; g.beginPath(); g.moveTo(X0, cy); g.lineTo(X0 + 10*div, cy); g.moveTo(X0 + 5*div, Y0); g.lineTo(X0 + 5*div, Y0 + 8*div); g.stroke();
+  g.font = '13px Inter, Arial, sans-serif'; g.fillStyle = '#a9c4d6';
+  if (view.P == null){ g.fillText('Set up a question to see the trace.', X0 + 10, cy - 10); return; }
+  const P = view.P, Hd = view.H;
+  const yAt = (x, Hh) => cy - Math.max(-4.3, Math.min(4.3, Hh*Math.sin(2*Math.PI*x/P)))*div;
+  g.save(); g.beginPath(); g.rect(X0, Y0, 10*div, 8*div); g.clip();
+  if (view.old != null){ g.strokeStyle = 'rgba(255,209,102,.7)'; g.setLineDash([5,5]); g.lineWidth = 2; g.beginPath(); for (let x = 0; x <= 10; x += 0.02){ const X = X0 + x*div, Y = yAt(x, view.old); x ? g.lineTo(X, Y) : g.moveTo(X, Y); } g.stroke(); g.setLineDash([]); }
+  // the spot sweeps across at the time-base speed (slowed down so it can be seen); the trace glows where it has been
+  const sweep = reduce ? 10 : (t % 2.2)/2*10;
+  g.strokeStyle = '#5fd3e6'; g.lineWidth = 2.6; g.beginPath();
+  for (let x = 0; x <= 10; x += 0.02){ const X = X0 + x*div, Y = yAt(x, Hd); x ? g.lineTo(X, Y) : g.moveTo(X, Y); } g.stroke();
+  if (sweep < 10){ g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X0 + sweep*div, yAt(sweep, Hd), 5, 0, 7); g.fill(); }
+  g.restore();
+  // one cycle marked from a peak to the next peak (or, if that does not fit, from one upward crossing to the next); only when the width comes from the question
+  const xp = P/4, nice = x => (x >= 100 && x < 1000) ? String(+x.toPrecision(3)) : Math.abs(+x.toPrecision(2) - x) > 1e-9*Math.abs(x) ? sf(x, 3) : sf(x, 2);
+  if (!view.fakeP && P <= 10.001){
+    const a = xp + P <= 10.001 ? xp : 0, yb = Y0 + 8*div + 16; g.strokeStyle = '#ffb347'; g.fillStyle = '#ffb347'; g.lineWidth = 2;
+    const x1 = X0 + a*div, x2 = X0 + (a + P)*div, lab = 'one cycle = ' + sf(P, 2) + ' div';
+    const onS = y => Math.max(Y0, Math.min(Y0 + 8*div, y));
+    g.setLineDash([3,4]); g.beginPath(); g.moveTo(x1, onS(yAt(a, Hd))); g.lineTo(x1, yb); g.moveTo(x2, onS(yAt(a + P, Hd))); g.lineTo(x2, yb); g.stroke(); g.setLineDash([]);
+    g.beginPath(); g.moveTo(x1, yb); g.lineTo(x2, yb); g.stroke(); g.font = '600 13px Inter, Arial, sans-serif';
+    const lw = g.measureText(lab).width; g.fillText(lab, Math.max(X0, Math.min(X0 + 10*div - lw, (x1 + x2)/2 - lw/2)), yb + 16);
+  }
+  if (view.showH && Hd > 0 && Hd <= 4 && xp <= 10){   // amplitude: centre line straight up to the first peak
+    const xa = X0 + xp*div, ya = yAt(xp, Hd); g.strokeStyle = '#7dffaf'; g.fillStyle = '#7dffaf'; g.lineWidth = 2.5;
+    g.beginPath(); g.moveTo(xa, cy); g.lineTo(xa, ya); g.stroke(); g.beginPath(); g.moveTo(xa, ya); g.lineTo(xa - 5, ya + 8); g.lineTo(xa + 5, ya + 8); g.fill();
+    g.font = '600 13px Inter, Arial, sans-serif'; const lab = 'peak = ' + sf(Hd, 2) + ' div', lw = g.measureText(lab).width, lx = Math.min(X0 + 10*div - lw - 6, xa + 8), ly = (cy + ya)/2 + 4;
+    g.fillStyle = '#0a1840'; g.fillRect(lx - 3, ly - 13, lw + 6, 18); g.fillStyle = '#7dffaf'; g.fillText(lab, lx, ly); }
+  g.font = '13px Inter, Arial, sans-serif'; g.fillStyle = '#a9c4d6';
+  const tbTxt = view.tb ? 'time-base ' + (() => { const [x, u] = tUnit(view.tb); return nice(x) + ' ' + u; })() + ' div⁻¹' : '';
+  const ygTxt = view.yg ? 'y-gain ' + (view.yg < 1e-3 ? nice(view.yg*1e6) + ' μV' : view.yg < 0.1 ? nice(view.yg*1e3) + ' mV' : nice(view.yg) + ' V') + ' div⁻¹' : '';
+  const both = g.measureText(tbTxt).width + g.measureText(ygTxt).width + 24;
+  if (tbTxt && ygTxt && both > 10*div){ g.fillText(tbTxt, X0, 13); g.fillText(ygTxt, X0, 28); }
+  else { if (tbTxt) g.fillText(tbTxt, X0, 22); if (ygTxt) g.fillText(ygTxt, X0 + 10*div - g.measureText(ygTxt).width, 22); }
+}
+function cap(){
+  let s = 'Across: time (each division = the time-base). Up: voltage (each division = the y-gain). The white spot sweeps left to right, slowed down here so you can follow it.';
+  if (view.fakeH) s += ' The height of the wave is not given in this question, so it is drawn at any height.';
+  if (view.fakeP) s += ' The width of a cycle is not given in this question, so it is drawn at any width and no cycle is marked.';
+  if (st.mode === 'inten' && view.old != null) s += ' Dashed yellow: the trace before; blue: after.';
+  $('cap').textContent = s;
+}
+function frame(now){ const dt = Math.min(.05, (now - last)/1000); last = now; t += dt; drawScene(); requestAnimationFrame(frame); }
+
+// ---------------- question reader (rules, no AI): it fills the boxes; you check them
+function readQuestion(rawText){
+  const notes = [], alerts = [];
+  let s = ' ' + rawText.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, c => ({'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-'})[c]).replace(/[–—−]/g, '-').replace(/µ/g, 'μ').replace(/\s+/g, ' ') + ' ';
+  s = s.replace(/(\d),(\d{3})\b/g, '$1$2').replace(/\^\s*(-?\d)/g, '$1').replace(/(\d)\s*[×x]\s*10\s*(-?\d+)/g, (m, a, e) => a + 'e' + e);
+  const low = s.toLowerCase(), vals = {}, seen = {};
+  const show = x => String(+(+x).toPrecision(4));
+  // keep the first value for each box; a different second value is reported, never used silently
+  const put = (k, v, u, why) => {
+    const val = +v * (Q[k].u[u || Object.keys(Q[k].u)[0]] || 1);
+    if (!vals[k]){ vals[k] = u ? {v: show(v), u} : {v: show(v)}; seen[k] = [[val, show(v) + (u ? ' ' + u : '')]]; notes.push(Q[k].l + ': ' + show(v) + (u ? ' ' + u : '') + (why ? ' (' + why + ')' : '')); }
+    else if (!seen[k].some(([x]) => Math.abs(x - val) <= 1e-9*Math.abs(val))){ seen[k].push([val, show(v) + (u ? ' ' + u : '')]); notes.push('also found ' + Q[k].l + ': ' + show(v) + (u ? ' ' + u : '') + ' (not used)'); }
+  };
+  const N = '(\\d+(?:\\.\\d+)?(?:e-?\\d+)?)', PERDIV = '\\s*(?:\\/\\s*(?:cm|div)|per\\s*(?:cm|div(?:ision)?)|(?:cm|div(?:ision)?)\\s*-\\s*1)';
+  for (const m of s.matchAll(new RegExp(N + '\\s*(ns|μs|us|ms|s)' + PERDIV, 'gi'))) put('tb', m[1], (m[2].replace('us', 'μs')) + ' div⁻¹');
+  for (const m of s.matchAll(new RegExp(N + '\\s*(μV|uV|mV|V)' + PERDIV, 'g'))) put('yg', m[1], m[2].replace('uV', 'μV') + ' div⁻¹');
+  for (const m of s.matchAll(new RegExp(N + '\\s*(MHz|kHz|Hz)\\b', 'g'))) put('f', m[1], m[2]);
+  for (const m of s.matchAll(new RegExp(N + '\\s*(m\\s*s\\s*-\\s*1|m\\s*\\/\\s*s)', 'gi'))) put('v', m[1], 'm s⁻¹');
+  for (const m of s.matchAll(new RegExp(N + '\\s*(μV|uV|mV|V)\\b(?!\\s*(\\/|per|cm|div))', 'g'))) put('V0', m[1], m[2].replace('uV', 'μV'));
+  // a length on the screen: decide from the words in its own part of the sentence
+  const sentence = i => { let a = 0, b = low.length; for (const x of low.matchAll(/[.?;!](?=\s)/g)){ if (x.index < i) a = x.index + 1; else { b = x.index; break; } } return [a, b]; };
+  const clause = i => { const [a, b] = sentence(i); let c0 = a, c1 = b; for (const x of low.slice(a, b).matchAll(/,| and | but | while | whereas /g)){ const j = a + x.index; if (j < i) c0 = j + x[0].length; else { c1 = j; break; } } return [c0, c1]; };
+  const VERT = /amplitude|height|\bhigh\b|\btall\b|vertical|above the (centre|center|middle)|below the (centre|center|middle)|peak voltage/g;
+  const PPV = /peak[- ]to[- ]peak|trough to (the )?(peak|crest)|(peak|crest) to (the )?trough|top to (the )?bottom/;
+  const HORZ = /cycle|\bwaves?\b|wavelength|period|oscillation|across|horizontal|\bwide\b|width|apart|adjacent|next (peak|crest|trough)|successive|consecutive|between (two )?(peaks|crests|troughs)/g;
+  const near = (re, txt, at) => { let d = Infinity; for (const x of txt.matchAll(re)) d = Math.min(d, Math.abs(x.index - at)); return d; };
+  for (const m of s.matchAll(new RegExp(N + '\\s*(cm|div(?:isions?)?|squares?)\\b(?!\\s*(-\\s*1|\\/))', 'gi'))){
+    let [a, b] = clause(m.index), txt = low.slice(a, b), at = m.index - a;
+    let dv = near(VERT, txt, at), dh = near(HORZ, txt, at);
+    if (dv === Infinity && dh === Infinity && !PPV.test(txt)){ [a, b] = sentence(m.index); txt = low.slice(a, b); at = m.index - a; dv = near(VERT, txt, at); dh = near(HORZ, txt, at); }
+    const x = +m[1];
+    if (PPV.test(txt) && (dv <= dh || dh === Infinity)){ put('H', x/2, 'div', 'half of the ' + m[1] + ' ' + m[2] + ' from peak to trough'); continue; }
+    if (dv === Infinity && dh === Infinity){ notes.push('ignored ' + m[1] + ' ' + m[2] + ' (not clearly a reading on the screen)'); continue; }
+    if (dv < dh){ put('H', x, 'div'); continue; }
+    const W = '(two|three|four|five|six|\\d+(?:\\.\\d+)?)\\s+(?:complete\\s+|whole\\s+|full\\s+)?(?:cycles|waves|oscillations|wavelengths)';
+    const many = txt.match(new RegExp(W)), WORD = {two: 2, three: 3, four: 4, five: 5, six: 6};
+    if (many){ const n = WORD[many[1]] || +many[1]; put('P', x/n, 'div', m[1] + ' ' + m[2] + ' ÷ ' + n + ' cycles'); }
+    else if (/half (a |of a |one )?(cycle|wave|wavelength|oscillation)/.test(txt)) put('P', x*2, 'div', 'half a cycle is ' + m[1] + ' ' + m[2]);
+    else if (/quarter (of )?(a |one )?(cycle|wave|wavelength|oscillation)/.test(txt)) put('P', x*4, 'div', 'a quarter of a cycle is ' + m[1] + ' ' + m[2]);
+    else put('P', x, 'div');
+  }
+  // intensity change, from the sentences that mention intensity
+  let k = NaN;
+  const iw = (low.match(/[^.?;!]*intensity[^.?;!]*/g) || []).join(' ');
+  if (iw){
+    let mm;
+    if ((mm = iw.match(/from (?:its )?(?:initial |original )?(?:value of )?(\d*\.?\d*)\s*i\b.*?to (?:a )?(?:new )?(?:value of )?(\d*\.?\d*)\s*i\b/))) k = (+mm[2] || 1)/(+mm[1] || 1);
+    else if ((mm = iw.match(/(increase|rise|go(?:es)? up|reduce|decrease|fall|drop|go(?:es)? down)\w*[^.]*?by a factor of (\d+(?:\.\d+)?)/))) k = /increase|rise|up/.test(mm[1]) ? +mm[2] : 1/+mm[2];
+    else if (/quarter/.test(iw)) k = 0.25; else if (/halved|\bhalf\b/.test(iw)) k = 0.5; else if (/third/.test(iw)) k = 1/3;
+    else if (/doubled|twice|double/.test(iw)) k = 2; else if (/tripled|treble|three times/.test(iw)) k = 3; else if (/quadrupled|four times/.test(iw)) k = 4;
+    else if ((mm = iw.match(/(\d+(?:\.\d+)?) times/))) k = +mm[1];
+    if (isFinite(k)) put('ir', k);
+  }
+  // what is asked
+  const ask = (low.match(/[^.?;!]*\?|(?:calculate|determine|find|deduce|state|show|sketch|what is|what are)[^.?;!]*/g) || []).join(' ');
+  const askF = /frequency|period|wavelength/.test(ask), askA = /amplitude|peak voltage|maximum voltage|peak value|voltage/.test(ask);
+  let mode = 'freq';
+  if (isFinite(k)) mode = 'inten';
+  else if (/time-?base/.test(ask) && !vals.tb && vals.f) mode = 'tb';
+  else if (!vals.tb && vals.f && vals.P && /time-?base/.test(low)) mode = 'tb';
+  else if (vals.f && vals.V0 && vals.tb && vals.yg) mode = 'trace';
+  else if ((askA && !askF) || (vals.H && vals.yg && !(vals.P && vals.tb))) mode = 'amp';
+  if (mode === 'tb' && !vals.f) notes.push('no frequency found: type it in');
+  // two settings in one question: say so, and work out the change
+  if (seen.tb && seen.tb.length > 1 && vals.P && !/half|quarter|÷/.test(notes.join(' '))){
+    const [t1, n1] = seen.tb[0], [t2, n2] = seen.tb[1], P1 = +vals.P.v;
+    alerts.push('This question gives two time-base settings (' + n1 + ' then ' + n2 + '). One cycle still takes the same time, so it now covers ' + show(P1) + ' div × ' + n1.split(' ')[0] + ' ÷ ' + n2.split(' ')[0] + ' = ' + sf(P1*t1/t2) + ' div. The working below uses the first setting.');
+  }
+  else if (seen.yg && seen.yg.length > 1 && vals.H){
+    const [y1, n1] = seen.yg[0], [y2, n2] = seen.yg[1], H1 = +vals.H.v;
+    alerts.push('This question gives two y-gain settings (' + n1 + ' then ' + n2 + '). The voltage is the same, so the peak is now ' + show(H1) + ' div × ' + n1.split(' ')[0] + ' ÷ ' + n2.split(' ')[0] + ' = ' + sf(H1*y1/y2) + ' div high. The working below uses the first setting.');
+  }
+  for (const key of Object.keys(seen)) if (seen[key].length > 1 && !(key === 'tb' && alerts.length) && !(key === 'yg' && alerts.length))
+    alerts.push('Two different values found for "' + Q[key].l + '": ' + seen[key].map(x => x[1]).join(' and ') + '. The working uses the first; check which one the question means.');
+  notes.unshift('looks like: ' + MODES[mode].n);
+  return {mode, vals, notes, alert: alerts.join(' ')};
+}
+
+// ---------------- past papers (each checked against the Cambridge key or mark scheme)
+const PP = [
+ {r:'March 2022 P12 Q21', q:'A CRO shows a sound wave; one cycle covers 2.8 divisions (from the figure). Time-base 5.0 ms div⁻¹. Best estimate of the frequency?', s:{mode:'freq', vals:{P:{v:'2.8'}, tb:{v:'5.0'}}}, k:'B: 71 Hz'},
+ {r:'June 2025 P13 Q26', q:'One cycle covers 3.5 divisions (from the figure). Time-base 300 μs div⁻¹. Frequency of the signal?', s:{mode:'freq', vals:{P:{v:'3.5'}, tb:{v:'300', u:'μs div⁻¹'}}}, k:'B: 950 Hz'},
+ {r:'March 2024 P12 Q25', q:'A 2.5 kHz signal: one cycle covers 4 cm (from the figure). What is the time-base setting?', s:{mode:'tb', vals:{f:{v:'2.5', u:'kHz'}, P:{v:'4'}}}, k:'A: 0.1 ms cm⁻¹'},
+ {r:'June 2024 P13 Q22', q:'The peak is 2 cm above the centre line (from the figure). Y-gain 3.5 mV cm⁻¹. Amplitude of the signal?', s:{mode:'amp', vals:{H:{v:'2', u:'div'}, yg:{v:'3.5', u:'mV div⁻¹'}}}, k:'C: 7.0 mV'},
+ {r:'March 2025 P22 5(a)', q:'Sound in air (330 m s⁻¹): one cycle covers 5.8 cm (from the figure); time-base 5.0 × 10⁻⁴ s cm⁻¹. Determine the wavelength.', s:{mode:'freq', vals:{P:{v:'5.8'}, tb:{v:'5.0e-4', u:'s div⁻¹'}, v:{v:'330'}}}, k:'0.96 m (mark scheme)'},
+ {r:'June 2023 P23 4(b)(i)', q:'One cycle covers 4.0 cm (from the figure); time-base 0.50 ms cm⁻¹. Frequency of the wave?', s:{mode:'freq', vals:{P:{v:'4.0'}, tb:{v:'0.50'}}}, k:'500 Hz (mark scheme)'},
+ {r:'June 2023 P23 4(b)(ii)', q:'The peak is 2.8 cm above the centre (from the figure); y-gain 0.20 V cm⁻¹. Amplitude?', s:{mode:'amp', vals:{H:{v:'2.8'}, yg:{v:'0.20'}}}, k:'0.56 V (mark scheme)'},
+ {r:'June 2023 P23 4(c)', q:'The intensity falls to a quarter of its value; the peak was 2.8 cm. New height of the trace?', s:{mode:'inten', vals:{H:{v:'2.8'}, ir:{v:'0.25'}}}, k:'1.4 cm (mark scheme)'},
+ {r:'March 2023 P22 5(a)(i)', q:'A 5000 Hz signal: one cycle covers 4.0 cm (from the figure). Calculate the time-base setting.', s:{mode:'tb', vals:{f:{v:'5000'}, P:{v:'4.0'}}}, k:'5.0 × 10⁻⁵ s cm⁻¹ (mark scheme)'},
+ {r:'March 2023 P22 5(a)(ii)', q:'The intensity increases from I to 3I; the peak was 1.0 cm. New peak height?', s:{mode:'inten', vals:{H:{v:'1.0'}, ir:{v:'3'}}}, k:'1.7 cm (mark scheme)'},
+ {r:'March 2024 P22 5(c)', q:'An electromagnetic wave: one cycle covers 6.0 cm (from the figure); time-base 5.0 × 10⁻¹⁵ s cm⁻¹. Wavelength? (Use c = 3.00 × 10⁸ m s⁻¹ from the data list.)', s:{mode:'freq', vals:{P:{v:'6.0'}, tb:{v:'5.0e-15', u:'s div⁻¹'}, v:{v:'3.0e8'}}}, k:'9.0 × 10⁻⁶ m (mark scheme)'}];
+$('pp').innerHTML = PP.map((p, i) => '<div class="pq"><div class="ref">' + p.r + '</div><p>' + p.q + '</p><div class="btns"><button class="hot" data-load="' + i + '">Load</button><button data-key="' + i + '">Show answer</button></div><p class="key" id="k' + i + '" hidden>' + p.k + '</p></div>').join('');
+
+// ---------------- events
+function load(s){ st = Object.assign(DEF(), JSON.parse(JSON.stringify(s))); $('mode').value = st.mode; renderFields(); solve(); }
+$('pp').onclick = e => {
+  const L = e.target.closest('[data-load]'), K = e.target.closest('[data-key]');
+  if (L){ load(PP[+L.dataset.load].s); $('found').innerHTML = ''; scrollTo({top:0, behavior: reduce ? 'auto' : 'smooth'}); }
+  if (K){ $('k' + K.dataset.key).hidden = false; K.hidden = true; }
+};
+$('mode').onchange = () => { st.mode = $('mode').value; st.note = ''; st.alert = ''; renderFields(); solve(); };
+$('fields').addEventListener('input', e => { const k = e.target.dataset.k; if (k){ st.vals[k] = Object.assign({}, st.vals[k], {v: e.target.value}); st.note = ''; st.alert = ''; solve(); } });
+$('fields').addEventListener('change', e => { const k = e.target.dataset.u; if (k){ st.vals[k] = Object.assign({}, st.vals[k], {u: e.target.value}); solve(); } });
+$('read').onclick = () => {
+  const txt = $('qtext').value.trim(); if (!txt){ $('found').innerHTML = '<li>Paste a question first.</li>'; return; }
+  const r = readQuestion(txt); load({mode: r.mode, vals: r.vals, alert: r.alert});
+  $('found').innerHTML = '<li><b>I read:</b></li>' + r.notes.map(n => { const li = document.createElement('li'); li.textContent = n; return li.outerHTML; }).join('') + '<li><b>Check these boxes against the question and correct anything I got wrong. Readings from a figure must be typed in.</b></li>';
+};
+$('clear').onclick = () => { $('qtext').value = ''; $('found').innerHTML = ''; };
+
+window.claude?.hot?.snapshot?.(() => ({st, q: $('qtext').value}));
+const start = d => { if (d && d.st) { st = d.st; $('qtext').value = d.q || ''; } $('mode').value = st.mode; renderFields(); solve(); requestAnimationFrame(frame); };
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

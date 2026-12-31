@@ -9,49 +9,55 @@
 <style>
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{color-scheme:dark;background:#0c3350;color:#f2f7fa;font:16px/1.55 Inter,Arial,sans-serif;overflow-x:clip}
+body{color-scheme:light;background:#f3f5fc;color:#1a1f4d;font:16px/1.55 Inter,Arial,sans-serif;overflow-x:clip}
 main{max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,36px) max(3vw,14px)}
 h1{font:600 clamp(28px,4.5vw,42px)/1.05 Outfit,Inter,sans-serif;margin:0 0 4px}
 h2{font:600 21px/1.2 Outfit,Inter,sans-serif;margin:0 0 10px}
 p{margin:0 0 8px;max-width:72ch}
-.sub{color:#a9c4d6}
-.stage{background:#0a2940;border-radius:16px;margin-top:14px}
+.sub{color:#55608f}
+.stage{background:#12205a;border-radius:16px;margin-top:14px}
 #scene{display:block;width:100%;height:clamp(250px,36vw,360px)}
 #ends{display:block;width:100%;height:150px;border-top:1px solid #17415f}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;margin-top:18px}
 @media(max-width:860px){.row2{grid-template-columns:minmax(0,1fr)}}
-.card{background:#0a2940;border-radius:16px;padding:16px}
-.light{background:#f2f7fa;color:#0c3350}
+.card{background:#fff;border:1px solid #d5dbf3;border-radius:16px;padding:16px}
+.light{background:#fff;color:#1a1f4d}
 label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
-input,select,textarea{width:100%;min-height:44px;font:16px Inter,Arial,sans-serif;border-radius:10px;border:1px solid #3d6a88;background:#0c3350;color:#f2f7fa;padding:6px 10px}
+input,select,textarea{width:100%;min-height:44px;font:16px Inter,Arial,sans-serif;border-radius:10px;border:1px solid #b9c2ea;background:#fff;color:#1a1f4d;padding:6px 10px}
 textarea{min-height:110px;resize:vertical}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .flt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:6px}
-.flt span{font-weight:600;font-size:14px;color:#ff8f73;width:70px}
-button{min-height:44px;padding:0 16px;border-radius:10px;font:600 15px Inter,Arial,sans-serif;cursor:pointer;border:1px solid #3d6a88;background:#0c3350;color:#f2f7fa}
-button.hot{background:#ff6b4a;border-color:#ff6b4a;color:#1b0d08}
+.flt span{font-weight:600;font-size:14px;color:#3f51c8;width:70px}
+button{min-height:44px;padding:0 16px;border-radius:10px;font:600 15px Inter,Arial,sans-serif;cursor:pointer;border:1px solid #b9c2ea;background:#fff;color:#1a1f4d}
+button.hot{background:#2A2A90;border-color:#2A2A90;color:#fff}
 button.x{min-height:40px;padding:0 12px}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #5fd3e6;outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #3f51c8;outline-offset:2px}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .work{line-height:2;font-size:17px}
-.work .st{font-weight:600;color:#c2401f;margin-top:6px}
+.work .st{font-weight:600;color:#3f51c8;margin-top:6px}
 .work b{font-family:Outfit,Inter,sans-serif;font-size:19px}
-.work .ans{font:600 22px Outfit,Inter,sans-serif;background:#ffe3da;border-radius:8px;padding:2px 10px;display:inline-block;margin-top:6px}
-.err{color:#c2401f;font-weight:600}
+.work .ans{font:600 22px Outfit,Inter,sans-serif;background:#e3e8fb;color:#1d2470;border-radius:8px;padding:2px 10px;display:inline-block;margin-top:6px}
+.err{color:#b3121f;font-weight:600}
 #graph{display:block;width:100%;height:170px;margin-top:10px}
-.found{font-size:14px;color:#a9c4d6;margin-top:8px}
+.found{font-size:14px;color:#55608f;margin-top:8px}
 .found li{margin:2px 0}
 .pp{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:10px}
-.pq{background:#0a2940;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
-.pq .ref{font-weight:600;color:#ff8f73;font-size:14px}
+.pq{background:#fff;border:1px solid #d5dbf3;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.pq .ref{font-weight:600;color:#3f51c8;font-size:14px}
 .pq p{font-size:15px;margin:0}
-.pq .key{color:#7dffaf;font-weight:600}
-.small{font-size:14px;color:#a9c4d6}
+.pq .key{color:#2A2A90;font-weight:600}
+.small{font-size:14px;color:#55608f}
 [hidden]{display:none!important}
+h1,h2{color:#2A2A90}
+.warn{background:#fdecee;border:1px solid #f3b6bc;border-radius:10px;padding:8px 12px;margin-top:12px;color:#5c0a12;font-size:15px;line-height:1.6}
+.warn b{color:#b3121f}
+.warn ul{margin:4px 0 0;padding-left:20px}
+.brand{display:block;height:44px;width:auto;margin:0 0 12px}
 </style>
 </head>
 <body>
 <main>
+ <img class="brand" src="bright-minds-logo.png" alt="Bright Minds: Let's Make Learning Easy">
  <h1>Malus's law lab</h1>
  <p class="sub">Set up any question below, or paste it in. The picture shows what happens to the light; the working is written out like a mark scheme.</p>
 
@@ -226,7 +232,11 @@ function solve(){
   axes.push(prev + th); fr.push(T);
   out(W, {plane, axes, fr, sym, solved:true});
 }
-function out(W, v){ $('work').innerHTML = W.join('<br>'); view = v; drawEnds(); drawGraph(); }
+const warnBox = L => L.length ? '<div class="warn"><b>Common mistakes</b><ul>' + L.map(x => '<li>' + x + '</li>').join('') + '</ul></div>' : '';
+const MIS = () => st.mode === 'ang' ? ['Square-root first: cos θ = √(I after ÷ I arriving at that filter), then cos⁻¹. Do not take cos⁻¹ of the intensity ratio itself.', 'The angle found is between this filter’s axis and the plane of the light arriving at it.']
+  : st.mode === 'num' ? ['Each filter gives a factor cos²(step angle). Multiply the factors; do not add them.', 'The step angle is between neighbouring filters, not from the first filter.']
+  : ['θ is the angle between this filter’s axis and the plane of the light arriving at it, not the angle from the first filter.', 'Square the cosine: I = I₀ cos²θ, not I₀ cos θ.', 'Unpolarised light through one filter: the intensity halves, whatever the angle.'].concat(st.ask === 'amp' ? ['Amplitude ∝ √intensity, so A = A₀ cos θ (no square).'] : []);
+function out(W, v){ $('work').innerHTML = W.join('<br>') + warnBox(MIS()); view = v; drawEnds(); drawGraph(); }
 
 // ---------------- moving picture: oblique 3D view, x along the beam, y up, z towards the viewer
 const sc = $('scene'), en = $('ends'), gr = $('graph');
@@ -259,8 +269,8 @@ function drawScene(){
       g.fillStyle = 'rgba(190,200,210,.16)'; g.strokeStyle = '#c8d2da'; g.lineWidth = 2; g.beginPath();
       for (let k = 0; k <= 60; k++){ const q = k/60*2*Math.PI, p = P(x, R*Math.cos(q), R*Math.sin(q)); k ? g.lineTo(...p) : g.moveTo(...p); }
       g.closePath(); g.fill(); g.stroke();
-      g.strokeStyle = '#ff8f73'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(...P(x, -R*Math.cos(a), -R*Math.sin(a))); g.lineTo(...P(x, R*Math.cos(a), R*Math.sin(a))); g.stroke();
-      g.fillStyle = '#ff8f73'; g.font = '600 13px Inter, Arial, sans-serif'; const l2 = 'filter ' + (s+1); g.fillText(l2, x - g.measureText(l2).width/2, h - 10);
+      g.strokeStyle = '#ffb347'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(...P(x, -R*Math.cos(a), -R*Math.sin(a))); g.lineTo(...P(x, R*Math.cos(a), R*Math.sin(a))); g.stroke();
+      g.fillStyle = '#ffb347'; g.font = '600 13px Inter, Arial, sans-serif'; const l2 = 'filter ' + (s+1); g.fillText(l2, x - g.measureText(l2).width/2, h - 10);
     }
   }
   g.fillStyle = '#a9c4d6'; g.font = '13px Inter, Arial, sans-serif'; g.fillText('light travels →', x1 - 100, h - 10);
@@ -274,7 +284,7 @@ function drawEnds(){
     g.strokeStyle = '#3d6a88'; g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke();
     g.setLineDash([3,4]); g.beginPath(); g.moveTo(cx, cy - r - 6); g.lineTo(cx, cy + r + 6); g.stroke(); g.setLineDash([]);
     const L = (ang0, col, lw, k) => { const q = rad(ang0); g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.moveTo(cx - Math.sin(q)*r*k, cy + Math.cos(q)*r*k); g.lineTo(cx + Math.sin(q)*r*k, cy - Math.cos(q)*r*k); g.stroke(); };
-    L(prev, '#5fd3e6', 2.5, 0.85); L(a, '#ff8f73', 3, 1);
+    L(prev, '#5fd3e6', 2.5, 0.85); L(a, '#ffb347', 3, 1);
     if (th > 0.5){                               // arc from the light's plane to the filter axis (shortest way)
       let d = ((a - prev) % 180 + 180) % 180; if (d > 90) d -= 180;
       g.strokeStyle = '#f2f7fa'; g.lineWidth = 1.5; g.beginPath(); const s0 = rad(prev) - Math.PI/2;
@@ -296,7 +306,7 @@ function drawGraph(){
   g.strokeStyle = '#0c3350'; g.lineWidth = 2.5; g.beginPath();
   for (let d = 0; d <= 360; d += 2){ const X = X0 + (X1-X0)*d/360, Y = Y0 - (Y0-Y1)*Math.cos(rad(d - prev))**2; d ? g.lineTo(X,Y) : g.moveTo(X,Y); } g.stroke();
   const dd = ((a % 360) + 360) % 360, X = X0 + (X1-X0)*dd/360, Y = Y0 - (Y0-Y1)*Math.cos(rad(dd - prev))**2;
-  g.fillStyle = '#ff6b4a'; g.beginPath(); g.arc(X, Y, 6, 0, 7); g.fill();
+  g.fillStyle = '#3f51c8'; g.beginPath(); g.arc(X, Y, 6, 0, 7); g.fill();
   $('gcap').textContent = 'Intensity after filter ' + n + ' as its axis is turned through 360° (angle from the vertical). The top of the curve is all the light arriving at filter ' + n + ' (axis along the light); zero when the axis is at 90° to the light. The dot is the setting above.';
 }
 function frame(now){ const dt = Math.min(.05, (now - last)/1000); last = now; if (!reduce) t += dt; drawScene(); requestAnimationFrame(frame); }
