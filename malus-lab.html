@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Malus's law lab</title>
+<meta name="claude:search" content="A Malus's law lab for A Level physics. A polarised light wave travels through one or more polarising filters in a moving 3D picture; type the angles and intensities from any question, or paste the question text, and the page draws the wave and writes out the working step by step like a mark scheme. It can find an intensity, an angle or a number of filters, and includes real past-paper questions to load.">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{color-scheme:dark;background:#0c3350;color:#f2f7fa;font:16px/1.55 Inter,Arial,sans-serif;overflow-x:clip}
+main{max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,36px) max(3vw,14px)}
+h1{font:600 clamp(28px,4.5vw,42px)/1.05 Outfit,Inter,sans-serif;margin:0 0 4px}
+h2{font:600 21px/1.2 Outfit,Inter,sans-serif;margin:0 0 10px}
+p{margin:0 0 8px;max-width:72ch}
+.sub{color:#a9c4d6}
+.stage{background:#0a2940;border-radius:16px;margin-top:14px}
+#scene{display:block;width:100%;height:clamp(250px,36vw,360px)}
+#ends{display:block;width:100%;height:150px;border-top:1px solid #17415f}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;margin-top:18px}
+@media(max-width:860px){.row2{grid-template-columns:minmax(0,1fr)}}
+.card{background:#0a2940;border-radius:16px;padding:16px}
+.light{background:#f2f7fa;color:#0c3350}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input,select,textarea{width:100%;min-height:44px;font:16px Inter,Arial,sans-serif;border-radius:10px;border:1px solid #3d6a88;background:#0c3350;color:#f2f7fa;padding:6px 10px}
+textarea{min-height:110px;resize:vertical}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.flt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:6px}
+.flt span{font-weight:600;font-size:14px;color:#ff8f73;width:70px}
+button{min-height:44px;padding:0 16px;border-radius:10px;font:600 15px Inter,Arial,sans-serif;cursor:pointer;border:1px solid #3d6a88;background:#0c3350;color:#f2f7fa}
+button.hot{background:#ff6b4a;border-color:#ff6b4a;color:#1b0d08}
+button.x{min-height:40px;padding:0 12px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #5fd3e6;outline-offset:2px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.work{line-height:2;font-size:17px}
+.work .st{font-weight:600;color:#c2401f;margin-top:6px}
+.work b{font-family:Outfit,Inter,sans-serif;font-size:19px}
+.work .ans{font:600 22px Outfit,Inter,sans-serif;background:#ffe3da;border-radius:8px;padding:2px 10px;display:inline-block;margin-top:6px}
+.err{color:#c2401f;font-weight:600}
+#graph{display:block;width:100%;height:170px;margin-top:10px}
+.found{font-size:14px;color:#a9c4d6;margin-top:8px}
+.found li{margin:2px 0}
+.pp{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:10px}
+.pq{background:#0a2940;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.pq .ref{font-weight:600;color:#ff8f73;font-size:14px}
+.pq p{font-size:15px;margin:0}
+.pq .key{color:#7dffaf;font-weight:600}
+.small{font-size:14px;color:#a9c4d6}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+ <h1>Malus's law lab</h1>
+ <p class="sub">Set up any question below, or paste it in. The picture shows what happens to the light; the working is written out like a mark scheme.</p>
+
+ <div class="stage">
+  <canvas id="scene" aria-label="A polarised light wave travelling through polarising filters, with its amplitude and plane changing at each filter"></canvas>
+  <canvas id="ends" aria-label="Each filter seen along the beam, with the angle θ between the light arriving and the filter axis"></canvas>
+ </div>
+
+ <div class="row2">
+  <div class="card">
+   <h2>Set up the question</h2>
+   <label for="mode">What do you need to find?</label>
+   <select id="mode">
+    <option value="int">the intensity after the filters</option>
+    <option value="ang">the angle of the last filter</option>
+    <option value="num">how many filters (each turned by the same angle)</option>
+   </select>
+   <div class="grid2">
+    <div><label for="i0">Intensity arriving, I₀ (leave empty for “I₀”)</label><input id="i0" inputmode="decimal" placeholder="I₀"></div>
+    <div><label for="unit">Unit</label><input id="unit" value="W m⁻²"></div>
+   </div>
+   <label for="plane">Plane of polarisation of the light arriving (angle from the vertical, °)</label>
+   <input id="plane" type="number" value="0">
+   <div id="fbox">
+    <label>Filters, in the order the light meets them (axis angle from the vertical, °)</label>
+    <div id="flist"></div>
+    <div class="btns"><button class="x" id="add">+ Add a filter</button></div>
+   </div>
+   <div id="tbox" hidden>
+    <label for="target">Intensity after the last filter: in the same unit as I₀, or as a fraction written with I₀ (such as 0.75 I₀ or I₀/3)</label>
+    <input id="target" inputmode="decimal">
+   </div>
+   <div id="nbox" hidden>
+    <div class="grid2">
+     <div><label for="step">Angle between each filter and the one before; the first is this angle from the light (°)</label><input id="step" type="number" value="30"></div>
+     <div><label for="ratio">Final intensity as a fraction of I₀</label><input id="ratio" inputmode="decimal" value="0.24"></div>
+    </div>
+   </div>
+   <h2 style="margin-top:22px">Or paste a question</h2>
+   <textarea id="qtext" placeholder="Paste or type the question here, e.g. A beam of vertically polarised light of intensity 8.0 W m⁻² is incident on a filter with its transmission axis at 50° to the vertical, then a second filter at 20° to the vertical. What is the intensity transmitted?"></textarea>
+   <div class="btns"><button class="hot" id="read">Read the question</button><button id="clear">Clear</button></div>
+   <ul class="found" id="found"></ul>
+  </div>
+  <div class="card light">
+   <h2>Working</h2>
+   <div class="work" id="work" aria-live="polite"></div>
+   <canvas id="graph" aria-label="Graph of the intensity after the last filter against the angle of that filter"></canvas>
+   <p class="small" id="gcap"></p>
+  </div>
+ </div>
+
+ <h2 style="margin-top:26px">Past-paper questions (Cambridge 9702)</h2>
+ <p class="sub">Press Load to set the question up, try it yourself, then compare with the working.</p>
+ <div class="pp" id="pp"></div>
+ <p class="small" style="margin-top:14px">The questions are summarised, not copied; see the original paper for the full wording and figure.</p>
+</main>
+<script>
+{
+const $ = i => document.getElementById(i);
+const rad = d => d*Math.PI/180, deg = r => r*180/Math.PI;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SUP = {'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+function sf(x, n=3){                          // n significant figures, keeps trailing zeros, × 10ⁿ for big/small
+  if (!isFinite(x)) return '—'; if (x === 0) return '0';
+  const e = Math.floor(Math.log10(Math.abs(x)));
+  if (e >= 5 || e <= -4){ let m = +(x/10**e).toFixed(n-1), ee = e; if (Math.abs(m) >= 10){ m /= 10; ee++; } return m.toFixed(n-1) + ' × 10' + String(ee).split('').map(c => SUP[c]).join(''); }
+  return x.toPrecision(n).replace(/e\+?(-?\d+)/, (_, p) => ' × 10' + p.split('').map(c => SUP[c]).join(''));
+}
+const ang = x => (+(+x).toFixed(1)).toString();
+function between(a, b){ let d = Math.abs(a - b) % 180; return d > 90 ? 180 - d : d; }   // acute angle between two lines
+function num(s){                               // "0.75", "1/3", "3.2e4", "3.2 x 10^4", "3.2 × 104"
+  if (s == null) return NaN; s = String(s).trim().replace(/[×x]\s*10\s*\^?\s*([−-]?\d+)/i, 'e$1').replace(/−/g, '-').replace(/\s+/g, '');
+  const f = s.match(/^(-?\d*\.?\d+)\/(\d*\.?\d+)$/); if (f) return +f[1] / +f[2];
+  return s === '' ? NaN : +s;
+}
+
+// ---------------- state
+const DEF = () => ({mode:'int', i0:'', unit:'W m⁻²', plane:0, filters:[0], target:'', step:30, ratio:'0.24', note:'', ask:'', ansText:''});
+let st = Object.assign(DEF(), {filters:[50, 20]});
+function renderFilters(){
+  $('flist').innerHTML = st.filters.map((a, i) => '<div class="flt"><span>filter ' + (i+1) + (st.mode === 'ang' && i === st.filters.length - 1 ? ' (?)' : '') + '</span>' +
+    '<input type="number" data-i="' + i + '" value="' + (st.mode === 'ang' && i === st.filters.length - 1 ? '' : a) + '"' + (st.mode === 'ang' && i === st.filters.length - 1 ? ' placeholder="to find" disabled' : '') + ' aria-label="filter ' + (i+1) + ' axis angle">' +
+    '<button class="x" data-del="' + i + '" aria-label="remove filter ' + (i+1) + '"' + (st.filters.length < 2 ? ' disabled' : '') + '>✕</button></div>').join('');
+}
+function toForm(){
+  $('mode').value = st.mode; $('i0').value = st.i0; $('unit').value = st.unit; $('plane').value = st.plane;
+  $('target').value = st.target; $('step').value = st.step; $('ratio').value = st.ratio;
+  $('fbox').hidden = st.mode === 'num'; $('tbox').hidden = st.mode !== 'ang'; $('nbox').hidden = st.mode !== 'num';
+  renderFilters(); solve();
+}
+function fromForm(){
+  st.mode = $('mode').value; st.i0 = $('i0').value; st.unit = $('unit').value; st.plane = +$('plane').value || 0;
+  st.target = $('target').value; st.step = +$('step').value; st.ratio = $('ratio').value;
+}
+
+// ---------------- the physics (all numbers come from here)
+let view = null;                                 // what the pictures draw: {plane, axes:[...], I:[I0, I1, ...] as fractions}
+function given(){ const v = String(st.i0).trim(); return /e/i.test(v) ? sf(num(v), 2) : v; }   // I₀ written as the question gives it
+function targetFrac(sym, I0){                    // target as a fraction of I₀: "0.75 I₀", "I₀/3", "1/3" are fractions; a plain number is in I₀'s unit
+  let r = String(st.target).trim(); if (!r) return NaN;
+  const isFrac = sym || /I|₀|\//.test(r);
+  r = r.replace(/I\s*[0₀]?\s*\/\s*(\d*\.?\d+)/i, '1/$1').replace(/I\s*[0₀]?/gi, '').trim();
+  const v = num(r === '' ? '1' : r);
+  return isFrac ? v : v / I0;
+}
+function solve(){
+  const W = []; const I0 = num(st.i0), sym = !isFinite(I0) || I0 <= 0, u = sym ? '' : ' ' + st.unit;
+  const show = f => f === 0 ? '0' : f === 1 ? (sym ? 'I₀' : given() + u) : sym ? sf(f) + ' I₀' : sf(f*I0) + u;
+  const show2 = f => sym ? sf(f, 2) + ' I₀' : sf(f*I0, 2) + u;
+  const cos2 = th => { const c = Math.cos(rad(th))**2; return c < 1e-12 ? 0 : c; };   // cos 90° is exactly 0
+  const plane = st.plane;
+  let axes = [], fr = [1];
+  if (st.mode === 'num'){
+    const s = st.step, R = num(st.ratio), c = cos2(s);
+    if (!(s > 0 && s < 90) || !(R > 0 && R < 1)){ W.push('<span class="err">Give an angle between 0° and 90° and a fraction between 0 and 1.</span>'); out(W, null); return; }
+    const nEst = Math.log(R)/Math.log(c), top = Math.min(500, Math.max(12, Math.ceil(nEst) + 2));
+    W.push('<div class="st">Each filter</div>θ = ' + ang(s) + '° to the plane of the light arriving at it, so each filter multiplies the intensity by cos²' + ang(s) + '° = ' + c.toFixed(3));
+    W.push('<div class="st">After n filters</div>I = I₀ (cos²' + ang(s) + '°)<sup>n</sup> = I₀ × ' + c.toFixed(3) + '<sup>n</sup>');
+    W.push('Set equal to ' + sf(R) + ' I₀: n = ln ' + sf(R) + ' / ln ' + c.toFixed(3) + ' = ' + nEst.toFixed(2));
+    let best = 1, rows = [];
+    for (let n = 1; n <= top; n++){ const v = c**n; rows.push('n = ' + n + ': ' + v.toFixed(3) + ' I₀'); if (Math.abs(v - R) < Math.abs(c**best - R)) best = n; }
+    W.push('<span class="small">' + rows.slice(Math.max(0, best - 3), best + 2).join(' &nbsp;·&nbsp; ') + '</span>');
+    W.push('<span class="ans">' + best + ' filters</span>');
+    const nd = Math.min(best, 12);
+    for (let n = 1; n <= nd; n++){ axes.push(plane + n*s); fr.push(fr[n-1]*c); }
+    if (best > 12) W.push('<span class="small">The picture shows the first 12 filters only.</span>');
+    out(W, {plane, axes, fr, sym}); return;
+  }
+  const F = st.filters.map(Number);
+  const known = st.mode === 'ang' ? F.slice(0, -1) : F;
+  let prev = plane;
+  known.forEach((a, i) => {
+    const th = between(a, prev), c = cos2(th), before = fr[i];
+    fr.push(before*c); axes.push(a);
+    W.push('<div class="st">Filter ' + (i+1) + '</div>θ = angle between its axis (' + ang(a) + '°) and the plane of the light arriving (' + ang(prev) + '°) = <b>' + ang(th) + '°</b>');
+    W.push('I<sub>' + (i+1) + '</sub> = I<sub>' + i + '</sub> cos²θ = ' + show(before) + ' × cos²' + ang(th) + '° = ' + show(before) + ' × ' + c.toFixed(3) + ' = <b>' + show(before*c) + '</b>');
+    if (c === 0 && before > 0) W.push('<span class="small">cos 90° = 0: this filter is crossed with the light arriving, so no light gets through.</span>');
+    prev = a;
+  });
+  if (st.mode === 'int'){
+    const f = fr[fr.length - 1];
+    if (!known.length){ W.push('Add a filter.'); out(W, {plane, axes, fr, sym}); return; }
+    if (st.ask === 'amp'){
+      W.push('<div class="st">Amplitude</div>I ∝ A², so A / A₀ = √(I / I₀) = √' + sf(f) + ' = <b>' + sf(Math.sqrt(f)) + '</b>');
+      W.push('<span class="ans">A = ' + sf(Math.sqrt(f)) + ' A₀</span> <span class="small">(' + sf(Math.sqrt(f), 2) + ' A₀ to 2 s.f.)</span>');
+    } else if (st.ansText){
+      W.push('<div class="st">What the question asks</div>' + st.note);
+      W.push('<span class="ans">' + st.ansText + '</span>');
+    } else {
+      W.push('<span class="ans">I = ' + show(f) + '</span> <span class="small">' + (f ? '(' + show2(f) + ' to 2 s.f.)' : '(no light gets through)') + '</span>');
+      W.push('<span class="small">ratio I / I₀ = ' + sf(f) + ' &nbsp;·&nbsp; amplitude ratio A / A₀ = √(I / I₀) = ' + sf(Math.sqrt(f)) + ' (because I ∝ A²)</span>');
+      if (st.note) W.push('<span class="small">' + st.note + '</span>');
+    }
+    out(W, {plane, axes, fr, sym}); return;
+  }
+  // find the angle of the last filter
+  const T = targetFrac(sym, I0), before = fr[fr.length - 1], n = known.length + 1;
+  if (!isFinite(T) || T < 0){ W.push('<span class="err">Type the intensity after the last filter.</span>'); out(W, {plane, axes, fr, sym}); return; }
+  if (before === 0){ W.push('<span class="err">No light reaches filter ' + n + ' (an earlier filter is crossed with the light), so no angle can give this intensity.</span>'); out(W, {plane, axes, fr, sym}); return; }
+  const r = T / before;
+  if (r > 1 + 1e-9){ W.push('<span class="err">That is more than the intensity arriving at the filter (' + show(before) + '): a filter cannot increase the intensity.</span>'); out(W, {plane, axes, fr, sym}); return; }
+  const th = deg(Math.acos(Math.sqrt(Math.min(1, r))));
+  W.push('<div class="st">Filter ' + n + '</div>I<sub>' + n + '</sub> = I<sub>' + (n-1) + '</sub> cos²θ');
+  W.push(show(T) + ' = ' + show(before) + ' × cos²θ');
+  W.push('cos²θ = ' + show(T) + ' / ' + show(before) + ' = ' + r.toFixed(3) + ' &nbsp;→&nbsp; cos θ = ' + Math.sqrt(r).toFixed(3) + ' &nbsp;→&nbsp; θ = <b>' + ang(th) + '°</b>');
+  if (known.length){
+    const side = v => ang(v) + '°' + (v < 0 ? ' (that is ' + ang(-v) + '° on the other side of the vertical)' : '');
+    W.push('The axis is ' + ang(th) + '° from the axis of the filter before it (' + ang(prev) + '°): <b>' + side(prev + th) + '</b> or <b>' + side(prev - th) + '</b> to the vertical. Use the one the question allows.');
+    W.push('<span class="ans">θ = ' + ang(th) + '°; axis at ' + ang(prev + th) + '° (or ' + ang(prev - th) + '°)</span>');
+  } else W.push('<span class="ans">θ = ' + ang(th) + '°</span> <span class="small">(' + sf(th, 2) + '° to 2 s.f.)</span>');
+  if (st.note) W.push('<span class="small">' + st.note + '</span>');
+  axes.push(prev + th); fr.push(T);
+  out(W, {plane, axes, fr, sym, solved:true});
+}
+function out(W, v){ $('work').innerHTML = W.join('<br>'); view = v; drawEnds(); drawGraph(); }
+
+// ---------------- moving picture: oblique 3D view, x along the beam, y up, z towards the viewer
+const sc = $('scene'), en = $('ends'), gr = $('graph');
+function fit(c){ const r = c.getBoundingClientRect(), d = devicePixelRatio || 1, W = Math.round(r.width*d), H = Math.round(r.height*d); if (c.width !== W || c.height !== H){ c.width = W; c.height = H; } const g = c.getContext('2d'); g.setTransform(d,0,0,d,0,0); return [g, r.width, r.height]; }
+let t = 0, last = performance.now();
+function drawScene(){
+  const [g, w, h] = fit(sc); g.clearRect(0,0,w,h);
+  if (!view){ return; }
+  const cy = h*0.52, x0 = 30, x1 = w - 30, n = view.axes.length, R = Math.min(h*0.33, (x1 - x0)/(n + 1)*0.55 + 20), A0 = R*0.75;
+  const P = (x, y, z) => [x + z*0.55, cy - y + z*0.32];   // z drawn down-right, so tilts match the end-on view below
+  const xs = view.axes.map((_, i) => x0 + (i + 1)*(x1 - x0)/(n + 1));
+  const edges = [x0, ...xs, x1];
+  g.strokeStyle = '#17415f'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(...P(x0,0,0)); g.lineTo(...P(x1,0,0)); g.stroke();
+  const lam = 70, ph = t*2*Math.PI*0.5;
+  for (let s = 0; s <= n; s++){
+    const A = A0*Math.sqrt(view.fr[s] ?? 0), phi = rad(s === 0 ? view.plane : view.axes[s-1]);
+    if (A > 0.5){
+      g.strokeStyle = 'rgba(95,211,230,.45)'; g.lineWidth = 1.2;
+      for (let x = edges[s] + 4; x < edges[s+1] - 2; x += 8){ const e = A*Math.sin(2*Math.PI*x/lam - ph); g.beginPath(); g.moveTo(...P(x,0,0)); g.lineTo(...P(x, e*Math.cos(phi), e*Math.sin(phi))); g.stroke(); }
+      g.strokeStyle = '#5fd3e6'; g.lineWidth = 2.5; g.beginPath();
+      for (let x = edges[s]; x <= edges[s+1]; x += 2){ const e = A*Math.sin(2*Math.PI*x/lam - ph), p = P(x, e*Math.cos(phi), e*Math.sin(phi)); x === edges[s] ? g.moveTo(...p) : g.lineTo(...p); }
+      g.stroke();
+    }
+    const mid = (edges[s] + edges[s+1])/2, f = view.fr[s] ?? 0;
+    const isn = !view.sym, lab = s === 0 ? (isn ? 'I₀ = ' + given() + ' ' + st.unit : 'I₀') : (isn ? sf(f*num(st.i0)) + ' ' + st.unit : sf(f) + ' I₀');
+    g.fillStyle = s === 0 ? '#f2f7fa' : '#7dffaf'; g.font = '600 14px Inter, Arial, sans-serif';
+    const lab2 = f === 0 && s > 0 ? '0' : lab, tw = g.measureText(lab2).width; g.fillText(lab2, mid - tw/2, 22);
+    if (s < n){                                  // filter at the end of this segment
+      const x = xs[s], a = rad(view.axes[s]);
+      g.fillStyle = 'rgba(190,200,210,.16)'; g.strokeStyle = '#c8d2da'; g.lineWidth = 2; g.beginPath();
+      for (let k = 0; k <= 60; k++){ const q = k/60*2*Math.PI, p = P(x, R*Math.cos(q), R*Math.sin(q)); k ? g.lineTo(...p) : g.moveTo(...p); }
+      g.closePath(); g.fill(); g.stroke();
+      g.strokeStyle = '#ff8f73'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(...P(x, -R*Math.cos(a), -R*Math.sin(a))); g.lineTo(...P(x, R*Math.cos(a), R*Math.sin(a))); g.stroke();
+      g.fillStyle = '#ff8f73'; g.font = '600 13px Inter, Arial, sans-serif'; const l2 = 'filter ' + (s+1); g.fillText(l2, x - g.measureText(l2).width/2, h - 10);
+    }
+  }
+  g.fillStyle = '#a9c4d6'; g.font = '13px Inter, Arial, sans-serif'; g.fillText('light travels →', x1 - 100, h - 10);
+}
+function drawEnds(){
+  const [g, w, h] = fit(en); g.clearRect(0,0,w,h);
+  if (!view || !view.axes.length) return;
+  const n = view.axes.length, x0 = 30, x1 = w - 30, r = Math.min(46, (x1 - x0)/(n + 1)*0.32);
+  view.axes.forEach((a, i) => {
+    const cx = x0 + (i + 1)*(x1 - x0)/(n + 1), cy = h*0.42, prev = i === 0 ? view.plane : view.axes[i-1], th = between(a, prev);
+    g.strokeStyle = '#3d6a88'; g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke();
+    g.setLineDash([3,4]); g.beginPath(); g.moveTo(cx, cy - r - 6); g.lineTo(cx, cy + r + 6); g.stroke(); g.setLineDash([]);
+    const L = (ang0, col, lw, k) => { const q = rad(ang0); g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.moveTo(cx - Math.sin(q)*r*k, cy + Math.cos(q)*r*k); g.lineTo(cx + Math.sin(q)*r*k, cy - Math.cos(q)*r*k); g.stroke(); };
+    L(prev, '#5fd3e6', 2.5, 0.85); L(a, '#ff8f73', 3, 1);
+    if (th > 0.5){                               // arc from the light's plane to the filter axis (shortest way)
+      let d = ((a - prev) % 180 + 180) % 180; if (d > 90) d -= 180;
+      g.strokeStyle = '#f2f7fa'; g.lineWidth = 1.5; g.beginPath(); const s0 = rad(prev) - Math.PI/2;
+      g.arc(cx, cy, r*0.45, Math.min(s0, s0 + rad(d)), Math.max(s0, s0 + rad(d))); g.stroke();
+    }
+    g.fillStyle = '#f2f7fa'; g.font = '600 13px Inter, Arial, sans-serif'; const lab = 'θ = ' + ang(th) + '°'; g.fillText(lab, cx - g.measureText(lab).width/2, h - 12);
+  });
+  g.fillStyle = '#a9c4d6'; g.font = '12px Inter, Arial, sans-serif'; g.fillText('looking along the beam (the way the light travels):  blue = light arriving,  orange = filter axis', 10, 14);
+}
+function drawGraph(){
+  const [g, w, h] = fit(gr); g.clearRect(0,0,w,h);
+  if (!view || !view.axes.length){ $('gcap').textContent = ''; return; }
+  const n = view.axes.length, prev = n === 1 ? view.plane : view.axes[n-2], Ib = view.fr[n-1], a = view.axes[n-1];
+  const X0 = 40, X1 = w - 10, Y0 = h - 24, Y1 = 10;
+  g.strokeStyle = '#7a8d99'; g.lineWidth = 1; g.beginPath(); g.moveTo(X0,Y1); g.lineTo(X0,Y0); g.lineTo(X1,Y0); g.stroke();
+  g.fillStyle = '#3d5a6e'; g.font = '12px Inter, Arial, sans-serif';
+  [0,90,180,270,360].forEach(d => g.fillText(d + '°', X0 + (X1-X0)*d/360 - 10, Y0 + 16));
+  g.fillText('I', 24, Y1 + 10);
+  g.strokeStyle = '#0c3350'; g.lineWidth = 2.5; g.beginPath();
+  for (let d = 0; d <= 360; d += 2){ const X = X0 + (X1-X0)*d/360, Y = Y0 - (Y0-Y1)*Math.cos(rad(d - prev))**2; d ? g.lineTo(X,Y) : g.moveTo(X,Y); } g.stroke();
+  const dd = ((a % 360) + 360) % 360, X = X0 + (X1-X0)*dd/360, Y = Y0 - (Y0-Y1)*Math.cos(rad(dd - prev))**2;
+  g.fillStyle = '#ff6b4a'; g.beginPath(); g.arc(X, Y, 6, 0, 7); g.fill();
+  $('gcap').textContent = 'Intensity after filter ' + n + ' as its axis is turned through 360° (angle from the vertical). The top of the curve is all the light arriving at filter ' + n + ' (axis along the light); zero when the axis is at 90° to the light. The dot is the setting above.';
+}
+function frame(now){ const dt = Math.min(.05, (now - last)/1000); last = now; if (!reduce) t += dt; drawScene(); requestAnimationFrame(frame); }
+const ro = new ResizeObserver(() => { drawEnds(); drawGraph(); }); ro.observe(en);
+
+// ---------------- question reader (rules, no AI): picks out numbers; you check the boxes
+function readQuestion(raw){
+  const notes = [];
+  const SUPN = {'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-','₀':'0'};
+  let s = ' ' + raw.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻₀]/g, c => SUPN[c]).replace(/[–—−]/g, '-').replace(/\s+/g, ' ') + ' ';
+  s = s.replace(/(\d)\s*[×x]\s*10\s*\^?\s*(-?\d+)/g, (m, a, e) => a + 'e' + e);       // 3.2 × 10^4, 3.2 × 10⁴ or a pasted 3.2 × 104
+  const lower = s.toLowerCase();
+  const ints = [];
+  for (const m of s.matchAll(/(\d+(?:\.\d+)?(?:e-?\d+)?)\s*(kW\s*m\s*-?\s*2|W\s*m\s*-?\s*2|W\s*\/\s*m|mW|V\b)/gi)){
+    const k = m[2].toLowerCase(), u = k.startsWith('kw') ? 'kW m⁻²' : k.startsWith('mw') ? 'mW' : k.startsWith('v') ? 'V' : 'W m⁻²';
+    ints.push({v: +m[1], raw: m[1], u, at: m.index});
+  }
+  const fracs = [];
+  for (const m of s.matchAll(/(\d+(?:\.\d+)?)\s*\/\s*(\d+)\s*I\s*0?(?![a-z])|I\s*0?\s*\/\s*(\d+(?:\.\d+)?)|(\d*\.\d+|\d+)\s*I\s*0?(?![a-z\d])|(\d+(?:\.\d+)?)\s*%|(\d*\.\d+)\s+of\s+(?:the\s+|its\s+)?(?:max|init|orig|incident)/gi)){
+    let v, r;
+    if (m[1]){ v = m[1]/m[2]; r = m[1] + '/' + m[2]; }
+    else if (m[3]){ v = 1/m[3]; r = '1/' + m[3]; }
+    else if (m[4]){ v = +m[4]; r = m[4]; }
+    else if (m[5]){ v = m[5]/100; r = String(v); }
+    else { v = +m[6]; r = m[6]; }
+    if (v > 0 && v < 1) fracs.push({v, raw: r, at: m.index});
+  }
+  let plane = /horizontally polari|polari[sz]ed horizontally|plane of polari[sz]ation is horizontal|polari[sz]ed in the horizontal/.test(lower) ? 90 : 0;
+  let planeNote = plane ? 'horizontally polarised (90°)' : 'taken as vertically polarised (0°)';
+  const angles = [];
+  for (const m of s.matchAll(/(\d+(?:\.\d+)?)\s*(?:°|º|degrees?)/gi)){
+    const v = +m[1], before = lower.slice(Math.max(0, m.index - 80), m.index), after = lower.slice(m.index, m.index + 90);
+    const sentence = lower.slice(lower.lastIndexOf('. ', m.index - 1) + 1, m.index);
+    if (/polari[sz]ed (at|in a plane at)\s*(an angle of\s*)?$/.test(before)){ plane = v; planeNote = 'polarised at ' + v + '° to the vertical'; continue; }
+    if (v === 360 || /(from|between)\s*$/.test(before) || /\d\s*(°|º|degrees?)\s*(to|and)\s*$/.test(before) || /^\d+(\.\d+)?\s*(°|º|degrees?)\s*(to|and)\s*\d/.test(after)){ notes.push('skipped ' + v + '° (part of a range, not a filter setting)'); continue; }
+    if (/angle between/.test(sentence)){
+      if (/polari[sz]ation|polari[sz]ed light/.test(sentence) && !/two|filters|axes/.test(sentence)){ angles.push({v, absPlane: true, at: m.index}); continue; }
+      notes.push('skipped ' + v + '° (the angle between the two filter axes, already given by the others)'); continue;
+    }
+    angles.push({v, further: /further|another|again/.test(before.slice(-30)),
+      rel: /^\d+(?:\.\d+)?\s*(?:°|º|degrees?)\s*(?:to|from|with)\s+(?:the\s+)?(?:(?:transmission\s+)?axis\s+of\s+(?:the\s+)?)?(?:first|previous|preceding)\b/.test(after) || /each successive/.test(before), at: m.index});
+  }
+  const hm = lower.match(/(second|last|final|other) (polarising )?filter[^.]{0,80}?(horizontal|perpendicular to the vertical)/);
+  if (hm && !angles.some(a => a.v === 90)) angles.push({v: 90, at: hm.index + hm[0].length});
+  angles.sort((a, b) => a.at - b.at);
+  notes.unshift('light arriving: ' + planeNote);
+  let mode = 'int';
+  const am = lower.match(/(what is|calculate|determine|find)[^.?]{0,40}(θ|α|angle)|what is (θ|α)\b|angle of rotation|through what angle/);
+  if (/how many/.test(lower)) mode = 'num';
+  else if (am && !/intensity/.test(am[0])) mode = 'ang';
+  if (mode === 'ang' && /(calculate|determine|find|what is)( the)?( new| transmitted| final| resulting)? intensity/.test(lower)) mode = 'int';
+  const set = {mode, plane, unit: ints[0] ? ints[0].u : 'W m⁻²', i0: ints[0] ? ints[0].raw : '', note: '', ansText: ''};
+  if (mode === 'num'){
+    set.step = angles[0] ? angles[0].v : 30; set.ratio = fracs.length ? fracs[fracs.length - 1].raw : '';
+    notes.push('angle between neighbouring filters: ' + set.step + '°', 'final fraction: ' + (set.ratio || '(not found: type it)'));
+    return {set, notes};
+  }
+  let filters = [], cur = plane;
+  const rotated = /rotat|turned/.test(lower);
+  const startPerp = rotated && angles.length === 1 && /(initially|starts?|at first|begins?)[^.]{0,60}(perpendicular|crossed|at 90)/.test(lower);
+  if (startPerp){
+    filters = [plane + 90 - angles[0].v];
+    notes.push('the filter starts at 90° to the light and is turned ' + angles[0].v + '°, so θ = ' + (90 - angles[0].v) + '°');
+  } else {
+    angles.forEach(a => { const v = a.absPlane ? plane + a.v : a.further ? cur + a.v : (a.rel && filters.length ? filters[filters.length - 1] + a.v : a.v); if (rotated && filters.length && a.further) filters[filters.length - 1] = v; else filters.push(v); cur = v; });
+    if (rotated && angles.length > 1 && angles.slice(1).every(a => a.further)){
+      const first = angles[0].v, c1 = Math.cos(first*Math.PI/180)**2, c2 = Math.cos(cur*Math.PI/180)**2;
+      filters = [cur]; notes.push('one filter, turned to ' + first + '° and then to ' + cur + '°');
+      set.note = 'After the first turn (' + first + '°): I = I₀ cos²' + first + '° = ' + c1.toFixed(3) + ' I₀. After the further turn (' + cur + '°): I = I₀ cos²' + cur + '° = ' + c2.toFixed(3) + ' I₀. New ÷ old = ' + c2.toFixed(3) + ' / ' + c1.toFixed(3) + ' = ' + (c2/c1).toFixed(2) + '.';
+      set.ansText = 'new intensity = ' + (c2/c1).toFixed(2) + ' × the intensity after the first turn';
+    } else if (rotated && angles.length === 1) notes.push('one filter, turned to ' + cur + '°');
+    if (mode === 'int' && /(intensity[^.]{0,50}\b(is|of|was) (0|zero)(?![.\d])|crossed|no light (passes|is transmitted|gets through|emerges))/.test(lower)){
+      const rel = angles.length ? angles[angles.length - 1].v : 45;
+      const ins = /between the source and|between them|between the two|before (it|the first)|in front of|placed before/.test(lower);
+      filters = ins ? [plane + 90 - rel, plane + 90] : [plane + 90, plane + 90 + rel];
+      notes.push('crossed filter found: one filter has its axis at 90° to the light (on its own nothing gets through)', 'the other filter is ' + rel + '° from it' + (ins ? ', placed before it' : ', placed after it'));
+    }
+  }
+  if (mode === 'ang'){
+    filters.push(0);
+    const T = ints.length > 1 ? ints[ints.length - 1].raw : fracs.length ? fracs[fracs.length - 1].raw + ' I₀' : '';
+    set.target = T; notes.push('intensity after the last filter: ' + (T || '(not found: type it)'));
+  }
+  if (!filters.length){ filters = [0]; notes.push('no filter angle found: type it in'); }
+  set.filters = filters;
+  notes.push('intensity arriving: ' + (set.i0 ? set.i0 + ' ' + set.unit : 'I₀ (no number)'), 'filters: ' + filters.map((f, i) => mode === 'ang' && i === filters.length - 1 ? '?' : f + '°').join(', '));
+  return {set, notes};
+}
+
+// ---------------- past papers (answers checked against the Cambridge keys and mark schemes)
+const PP = [
+ {r:'June 2022 P12 Q26 (also Nov 2025 P11/P13 Q26)', q:'Vertically polarised light, 8.0 W m⁻². Filter 1 axis at 50° to the vertical, filter 2 at 20°. Intensity transmitted?', s:{mode:'int', i0:'8.0', unit:'W m⁻²', plane:0, filters:[50,20]}, k:'B: 2.5 W m⁻²'},
+ {r:'March 2026 P12 Q27', q:'Vertically polarised light, I₀. Filter 1 at 60° to the vertical, filter 2 perpendicular to the vertical. Ratio I_T / I₀?', s:{mode:'int', i0:'', plane:0, filters:[60,90]}, k:'B: 0.19'},
+ {r:'June 2023 P12 Q24', q:'Vertically polarised light, I₀. Filter 1 at 45°, filter 2 horizontal. Intensity after both?', s:{mode:'int', i0:'', plane:0, filters:[45,90]}, k:'B: ¼ I₀'},
+ {r:'Nov 2023 P13 Q24 and Nov 2022 P22 5(c)', q:'Vertically polarised light, I₀. Filter 1 at 30°, filter 2 at 90° to the vertical. Intensity after each?', s:{mode:'int', i0:'', plane:0, filters:[30,90]}, k:'I₁ = 0.75 I₀; I₂ = 0.19 I₀ (Nov 2023 P13: C)'},
+ {r:'Nov 2023 P12 Q24', q:'Polarised light meets a filter crossed with it (nothing gets through). A second filter is put before it, at 45° to the first filter’s axis. Intensity now?', s:{mode:'int', i0:'', plane:0, filters:[45,90]}, k:'C: ¼ I₀'},
+ {r:'March 2023 P12 Q24', q:'A filter starts with its axis vertical, along the polarised light. It is turned 30° (intensity I₃₀), then a further 30°. New intensity in terms of I₃₀?', s:{mode:'int', i0:'', plane:0, filters:[60], note:'At 30°: I₃₀ = I₀ cos²30° = 0.750 I₀. At 60°: I = I₀ cos²60° = 0.250 I₀. So I / I₃₀ = 0.250 / 0.750 = 0.33.', ansText:'new intensity = 0.33 I₃₀'}, k:'B: 0.33 I₃₀'},
+ {r:'March 2022 P22 5(c)(i)', q:'Vertically polarised light; filter axis at 20° to the vertical. Find the ratio of the amplitudes, transmitted / incident.', s:{mode:'int', i0:'', plane:0, filters:[20], ask:'amp'}, k:'0.94 (amplitude ratio = cos 20°)'},
+ {r:'June 2025 P23 5(b)(ii)', q:'Filter axis starts perpendicular to the plane of polarisation, then is turned 20°. Find the amplitude in terms of A₀.', s:{mode:'int', i0:'', plane:0, filters:[70], ask:'amp'}, k:'0.34 A₀ (θ = 70°)'},
+ {r:'March 2025 P12 Q26', q:'A filter is turned from the position of maximum intensity until the intensity is 0.75 of the maximum. Through what angle?', s:{mode:'ang', i0:'', plane:0, filters:[0], target:'0.75'}, k:'A: 30°'},
+ {r:'June 2025 P12 Q27', q:'Vertically polarised light, I₀; the transmitted intensity is I₀/3. Angle between the axis and the plane of polarisation?', s:{mode:'ang', i0:'', plane:0, filters:[0], target:'1/3'}, k:'B: 55°'},
+ {r:'June 2026 P11 Q23', q:'A vertically polarised wave of 3.2 × 10⁴ W m⁻² is transmitted with 2.5 × 10⁴ W m⁻². Angle of the axis to the vertical?', s:{mode:'ang', i0:'3.2e4', unit:'W m⁻²', plane:0, filters:[0], target:'2.5e4'}, k:'A: 28°'},
+ {r:'June 2024 P13 Q26', q:'Vertically polarised microwaves; a metal grille. Voltmeter (∝ intensity) reads 3.50 V with the axis vertical and 2.20 V after turning. Angle turned?', s:{mode:'ang', i0:'3.50', unit:'V', plane:0, filters:[0], target:'2.20'}, k:'A: 37.5°'},
+ {r:'Nov 2023 P22 5(a)(ii)', q:'Vertically polarised light of 7.6 W m⁻² is transmitted with 4.2 W m⁻². Angle of the filter axis?', s:{mode:'ang', i0:'7.6', unit:'W m⁻²', plane:0, filters:[0], target:'4.2'}, k:'42°'},
+ {r:'June 2023 P22 5(c)', q:'Vertically polarised light, 8.5 W m⁻². Filter 1 at 35° to the vertical; filter 2 at α (between 35° and 90°) gives 5.2 W m⁻². Find I₁ and α.', s:{mode:'ang', i0:'8.5', unit:'W m⁻²', plane:0, filters:[35,0], target:'5.2'}, k:'I₁ = 5.7 W m⁻²; α = 52°'},
+ {r:'June 2026 P13 Q25', q:'Polarised light, I. Each filter’s axis is 30° from the one before (the first is 30° from the plane of polarisation). The light leaving is 0.24I. How many filters?', s:{mode:'num', i0:'', plane:0, step:30, ratio:'0.24'}, k:'B: 5'}];
+$('pp').innerHTML = PP.map((p, i) => '<div class="pq"><div class="ref">' + p.r + '</div><p>' + p.q + '</p><div class="btns"><button class="hot" data-load="' + i + '">Load</button><button data-key="' + i + '">Show answer</button></div><p class="key" id="k' + i + '" hidden>' + p.k + '</p></div>').join('');
+
+// ---------------- events
+$('pp').onclick = e => {
+  const L = e.target.closest('[data-load]'), K = e.target.closest('[data-key]');
+  if (L){ const p = PP[+L.dataset.load]; st = Object.assign(DEF(), JSON.parse(JSON.stringify(p.s))); toForm(); $('found').innerHTML = ''; scrollTo({top:0, behavior: reduce ? 'auto' : 'smooth'}); }
+  if (K){ $('k' + K.dataset.key).hidden = false; K.hidden = true; }
+};
+$('flist').addEventListener('input', e => { const i = e.target.dataset.i; if (i != null){ st.filters[+i] = +e.target.value || 0; st.ansText = ''; st.note = ''; solve(); } });
+$('flist').addEventListener('click', e => { const d = e.target.closest('[data-del]'); if (d){ st.filters.splice(+d.dataset.del, 1); renderFilters(); solve(); } });
+$('add').onclick = () => { if (st.filters.length < 10){ if (st.mode === 'ang') st.filters.splice(st.filters.length - 1, 0, 90); else st.filters.push(90); st.ansText = ''; st.note = ''; renderFilters(); solve(); } };
+['mode','i0','unit','plane','target','step','ratio'].forEach(id => $(id).addEventListener('input', () => { const m = st.mode; fromForm(); st.note = ''; st.ansText = ''; if (m !== st.mode){ if (st.mode === 'ang' && st.filters.length < 1) st.filters = [0]; toForm(); } else solve(); }));
+$('read').onclick = () => {
+  const txt = $('qtext').value.trim(); if (!txt){ $('found').innerHTML = '<li>Paste a question first.</li>'; return; }
+  const {set, notes} = readQuestion(txt);
+  st = Object.assign(DEF(), set);
+  toForm();
+  $('found').innerHTML = '<li><b>I read:</b></li>' + notes.map(n => { const li = document.createElement('li'); li.textContent = n; return li.outerHTML; }).join('') + '<li><b>Check these boxes against the question and correct anything I got wrong.</b></li>';
+};
+$('clear').onclick = () => { $('qtext').value = ''; $('found').innerHTML = ''; };
+
+window.claude?.hot?.snapshot?.(() => ({st, q: $('qtext').value}));
+const start = d => { if (d && d.st) { st = d.st; $('qtext').value = d.q || ''; } toForm(); requestAnimationFrame(frame); };
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Malus's law step by step</title>
+<meta name="claude:search" content="A step-by-step lesson on polarisation and Malus's law. Each step shows one idea with a large picture: polarised light, a polarising filter, turning the filter, why the light dims, then the formula I = I0 cos² θ with worked numbers, two filters, and check-yourself questions. A guided physics simulation for A Level waves.">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{color-scheme:dark;background:#0c3350;color:#f2f7fa;font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:980px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,16px)}
+h1{font:600 clamp(28px,4.5vw,40px)/1.05 Outfit,Inter,sans-serif;margin:0}
+h2{font:600 clamp(22px,3vw,28px)/1.15 Outfit,Inter,sans-serif;margin:0 0 6px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.dots{display:flex;gap:6px}
+.dots i{width:12px;height:12px;border-radius:50%;background:#2b5677}
+.dots i.on{background:#ff6b4a}
+.stage{background:#0a2940;border-radius:16px}
+canvas{display:block;width:100%;height:clamp(260px,42vw,380px)}
+.say{margin:16px 0 0;min-height:4.8em}
+.say p{margin:0;max-width:62ch;font-size:clamp(17px,2vw,19px)}
+.ctl{margin-top:12px}
+.ctl label{display:flex;justify-content:space-between;font-weight:600}
+.ctl label span{color:#5fd3e6}
+input[type=range]{width:100%;height:44px;accent-color:#ff6b4a}
+.box{background:#f2f7fa;color:#0c3350;border-radius:14px;padding:14px 18px;margin-top:12px;line-height:2.1;font-size:18px}
+.box b{font-family:Outfit,Inter,sans-serif;font-size:20px}
+.box .big{font:600 26px Outfit,Inter,sans-serif}
+.nav{display:flex;gap:10px;margin-top:18px}
+.nav button,.reveal{min-height:48px;padding:0 22px;border-radius:12px;font:600 16px Inter,sans-serif;cursor:pointer;border:1px solid #3d6a88;background:#0a2940;color:#f2f7fa}
+.nav button#next{background:#ff6b4a;border-color:#ff6b4a;color:#1b0d08;margin-left:auto}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #5fd3e6;outline-offset:2px}
+.qs{margin:12px 0 0;padding-left:22px}
+.qs li{margin-bottom:12px}
+.ans{color:#7dffaf;font-weight:600}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+ <div class="head"><h1>Malus's law</h1><div class="dots" id="dots" aria-hidden="true"></div></div>
+ <div class="stage"><canvas id="c" aria-label="Picture for this step"></canvas></div>
+ <div class="say" aria-live="polite"><h2 id="sh"></h2><p id="st"></p></div>
+ <div class="ctl" id="c1"><label for="t1">Filter axis: angle from the vertical <span id="t1o"></span></label><input type="range" id="t1" min="0" max="90" step="5" value="30"></div>
+ <div class="ctl" id="c2"><label for="t2">Second filter axis: angle from the vertical <span id="t2o"></span></label><input type="range" id="t2" min="0" max="90" step="5" value="90"></div>
+ <div class="box" id="fx"></div>
+ <ol class="qs" id="qs" hidden></ol>
+ <div class="nav"><button id="back">Back</button><button id="next">Next</button></div>
+</main>
+<script>
+{
+const $ = i => document.getElementById(i);
+const rad = d => d*Math.PI/180, fmt = (x, d=2) => (+x.toFixed(d)).toString();
+const S = [
+ {h:'1. Polarised light', t:'Light is a transverse wave. In plane-polarised light the electric field vibrates in one direction only, at right angles to the direction the light travels. Here the light is coming towards you and the vibration is up and down.', show:'arrive'},
+ {h:'2. A polarising filter', t:'A polarising filter only lets through the part of the vibration that is along its axis. The lines drawn on the filter show its axis (they are not wires). Here the axis is also up and down, so all the light gets through.', show:'one', fixed:0},
+ {h:'3. Turn the filter', t:'Turn the filter. θ is the angle between the light’s vibration and the filter’s axis. As θ grows, less light gets through. At 90° no light gets through at all.', show:'one', s1:true},
+ {h:'4. Why it gets dimmer', t:'Split the amplitude A₀ into two parts, as you would split a vector. The part along the filter’s axis, A₀ cos θ, gets through. The part across the axis, A₀ sin θ, is blocked.', show:'split', s1:true},
+ {h:'5. The formula', t:'The amplitude that gets through is A₀ cos θ (step 4). Intensity ∝ (amplitude)², so the intensity that gets through is I₀ cos²θ. This is Malus’s law.', show:'one', s1:true, fx:'law'},
+ {h:'6. Two filters', t:'Use Malus’s law once for each filter. For the second filter, θ is the angle between the two filters, because the light leaving filter 1 vibrates along filter 1’s axis.', show:'two', s1:true, s2:true, fx:'two'},
+ {h:'7. Check yourself', t:'Work each one out, then tap to see the answer.', show:'none', qs:true}];
+const Q = [
+ ['Polarised light of intensity 80 W m⁻² meets a filter whose axis is at 60° to the plane of polarisation. What intensity gets through?', '80 × cos²60° = 80 × 0.25 = 20 W m⁻²'],
+ ['Polarised light meets a filter. At what angle θ does half the intensity get through?', 'cos²θ = 0.5, so cos θ = 0.707 and θ = 45°'],
+ ['Why must you square the cosine?', 'The filter passes A₀ cos θ of the amplitude, and intensity ∝ (amplitude)², so I = I₀ cos²θ.'],
+ ['Vertically polarised light passes filter 1 (axis at 30° to the vertical) and then filter 2 (axis at 90° to the vertical). What fraction of I₀ gets through?', 'cos²30° × cos²60° = 0.75 × 0.25 = 0.1875 (about 0.19)'],
+ ['Can sound in air be polarised?', 'No. Sound in air is longitudinal; only transverse waves can be polarised.']];
+$('dots').innerHTML = S.map(() => '<i></i>').join('');
+$('qs').innerHTML = Q.map(([q, a], i) => '<li>' + q + '<br><button class="reveal" data-i="' + i + '">Show answer</button> <span class="ans" id="a' + i + '" hidden>' + a + '</span></li>').join('');
+$('qs').onclick = e => { const b = e.target.closest('.reveal'); if (b){ $('a' + b.dataset.i).hidden = false; b.hidden = true; } };
+let k = 0;
+const c = $('c'); let g, W, H;
+function size(){ const r = c.getBoundingClientRect(), d = devicePixelRatio || 1; c.width = r.width*d; c.height = r.height*d; g = c.getContext('2d'); g.setTransform(d,0,0,d,0,0); W = r.width; H = r.height; draw(); }
+
+function arrowLine(x, y, L, ang, col, lw){            // double-headed arrow through (x,y), ang measured from vertical
+  const dx = Math.sin(rad(ang))*L, dy = -Math.cos(rad(ang))*L;
+  g.strokeStyle = col; g.fillStyle = col; g.lineWidth = lw; g.beginPath(); g.moveTo(x-dx, y-dy); g.lineTo(x+dx, y+dy); g.stroke();
+  if (L < 3) return; const hd = Math.min(13, L*0.6);
+  [[x+dx, y+dy, 1], [x-dx, y-dy, -1]].forEach(([px, py, s]) => { const a = Math.atan2(dy*s, dx*s); g.beginPath(); g.moveTo(px, py);
+    g.lineTo(px - hd*Math.cos(a-.45), py - hd*Math.sin(a-.45)); g.lineTo(px - hd*Math.cos(a+.45), py - hd*Math.sin(a+.45)); g.fill(); });
+}
+function disc(x, y, R, bright){ g.fillStyle = 'rgba(255,236,150,' + (0.6*bright) + ')'; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); g.strokeStyle = 'rgba(255,236,150,.35)'; g.lineWidth = 1.5; g.stroke(); }
+function filter(x, y, R, ang){
+  g.fillStyle = 'rgba(160,170,180,.18)'; g.strokeStyle = '#c8d2da'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); g.stroke();
+  g.save(); g.beginPath(); g.arc(x, y, R, 0, 7); g.clip(); g.translate(x, y); g.rotate(rad(ang)); g.strokeStyle = 'rgba(200,210,218,.7)'; g.lineWidth = 2;
+  for (let i = -4; i <= 4; i++){ g.beginPath(); g.moveTo(i*R/5, -R); g.lineTo(i*R/5, R); g.stroke(); } g.restore();
+}
+function label(x, y, l, col){ g.fillStyle = col || '#f2f7fa'; g.font = '600 15px Inter, Arial, sans-serif'; const w = g.measureText(l).width; g.fillText(l, Math.max(4, Math.min(W - w - 4, x - w/2)), y); }
+function beam(x1, x2, y, bright){ g.fillStyle = 'rgba(255,236,150,' + (0.4*bright) + ')'; g.fillRect(x1, y - 10, x2 - x1, 20); }
+
+function draw(){
+  if (!g) return;
+  const s = S[k], a = s.fixed ?? +$('t1').value, b = +$('t2').value, y = H*0.46, R = Math.min(H*0.27, W*0.12);
+  g.clearRect(0, 0, W, H);
+  if (s.show === 'none'){ label(W/2, H/2, 'Questions below', '#a9c4d6'); return; }
+  if (s.show === 'split'){ split(a); return; }
+  const I1 = Math.cos(rad(a))**2, I2 = I1*Math.cos(rad(b - a))**2;
+  const xs = s.show === 'arrive' ? [W/2] : s.show === 'one' ? [W*0.17, W*0.5, W*0.83] : [W*0.1, W*0.3, W*0.5, W*0.7, W*0.9];
+  const RR = s.show === 'two' ? Math.min(R, W*0.085) : R;
+  if (s.show !== 'arrive'){ beam(0, xs[1], y, 1); beam(xs[1], s.show === 'two' ? xs[3] : W, y, I1); if (s.show === 'two') beam(xs[3], W, y, I2); }
+  disc(xs[0], y, RR, 1); arrowLine(xs[0], y, RR*0.8, 0, '#5fd3e6', 4);
+  label(xs[0], y + RR + 28, 'light arriving'); if (s.show !== 'two') label(xs[0], y + RR + 48, 'intensity I₀ = 100%', '#a9c4d6');
+  if (s.show === 'arrive'){ label(W/2, 30, 'looking along the beam', '#a9c4d6'); return; }
+  filter(xs[1], y, RR*1.1, a); label(xs[1], y + RR + 28, s.show === 'two' ? 'filter 1' : 'filter'); label(xs[1], y + RR + 48, s.show === 'two' ? 'axis ' + a + '° from vertical' : 'θ = ' + a + '°', '#ff8f73');
+  disc(xs[2], y, RR, I1); arrowLine(xs[2], y, RR*0.8*Math.cos(rad(a)), a, '#5fd3e6', 4);
+  label(xs[2], y + RR + 28, s.show === 'two' ? 'after filter 1' : 'light leaving'); label(xs[2], y + RR + 48, fmt(I1*100, 1) + '% of I₀', '#7dffaf');
+  if (s.show === 'two'){
+    filter(xs[3], y, RR*1.1, b); label(xs[3], y + RR + 28, 'filter 2'); label(xs[3], y + RR + 48, 'axis ' + b + '° from vertical', '#ff8f73');
+    disc(xs[4], y, RR, I2); arrowLine(xs[4], y, RR*0.8*Math.cos(rad(a))*Math.abs(Math.cos(rad(b - a))), b, '#5fd3e6', 4);
+    label(xs[4], y + RR + 28, 'after filter 2'); label(xs[4], y + RR + 48, fmt(I2*100, 1) + '% of I₀', '#7dffaf');
+  }
+}
+function split(a){
+  const ox = W*0.5, oy = H*0.86, L = H*0.66, th = rad(a), ax = [Math.sin(th), -Math.cos(th)], pp = [-Math.cos(th), -Math.sin(th)], c0 = Math.cos(th), s0 = Math.sin(th);
+  g.strokeStyle = '#ff8f73'; g.lineWidth = 2; g.setLineDash([8,6]); g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + ax[0]*L*1.15, oy + ax[1]*L*1.15); g.stroke(); g.setLineDash([]);
+  label(ox + ax[0]*L*1.15 + 46, oy + ax[1]*L*1.15 + 4, 'filter axis', '#ff8f73');
+  const px = ox + ax[0]*L*c0, py = oy + ax[1]*L*c0, qx = ox + pp[0]*L*s0, qy = oy + pp[1]*L*s0;
+  g.strokeStyle = 'rgba(242,247,250,.35)'; g.lineWidth = 1.5; g.setLineDash([4,5]);
+  g.beginPath(); g.moveTo(px, py); g.lineTo(ox, oy - L); g.lineTo(qx, qy); g.stroke(); g.setLineDash([]);
+  one(ox, oy, ox, oy - L, '#f2f7fa', 4); g.font = '600 15px Inter, Arial, sans-serif'; g.fillStyle = '#f2f7fa'; g.fillText('A₀ (arriving)', ox + 12, oy - L + 6);
+  one(ox, oy, px, py, '#7dffaf', 6);
+  if (a > 0 && a < 90) one(ox, oy, qx, qy, '#8fa3b1', 4);
+  if (a === 90) one(ox, oy, ox, oy - L, '#8fa3b1', 4);
+  g.font = '600 16px Inter, Arial, sans-serif';
+  g.fillStyle = '#7dffaf'; g.fillText(a === 90 ? 'gets through: 0' : 'gets through: A₀ cos θ', px + 12, py + 22);
+  if (a > 0){ const t = a === 90 ? 'blocked: all of A₀' : 'blocked: A₀ sin θ'; g.fillStyle = '#a9c4d6'; g.fillText(t, Math.max(4, qx - g.measureText(t).width - 10), qy + 4); }
+  if (a > 0){ g.strokeStyle = '#f2f7fa'; g.lineWidth = 2; g.beginPath(); g.arc(ox, oy, 46, -Math.PI/2, -Math.PI/2 + th); g.stroke();
+    g.fillStyle = '#f2f7fa'; g.fillText('θ', ox + 10 + 50*Math.sin(th/2), oy - 52*Math.cos(th/2) + 6); }
+}
+function one(x1, y1, x2, y2, col, lw){ const a = Math.atan2(y2-y1, x2-x1); g.strokeStyle = col; g.fillStyle = col; g.lineWidth = lw; g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2,y2); g.stroke();
+  if (Math.hypot(x2-x1, y2-y1) < 8) return; g.beginPath(); g.moveTo(x2,y2); g.lineTo(x2 - 15*Math.cos(a-.4), y2 - 15*Math.sin(a-.4)); g.lineTo(x2 - 15*Math.cos(a+.4), y2 - 15*Math.sin(a+.4)); g.fill(); }
+
+function fx(){
+  const s = S[k], a = +$('t1').value, b = +$('t2').value, c1 = Math.cos(rad(a))**2, d = Math.abs(b - a), c2 = Math.cos(rad(d))**2;
+  if (s.fx === 'law') $('fx').innerHTML = '<span class="big">I = I₀ cos²θ</span><br>I = 100% × cos²' + a + '° = 100% × ' + c1.toFixed(3) + ' = <b>' + (c1*100).toFixed(1) + '% of I₀</b>';
+  else if (s.fx === 'two') $('fx').innerHTML = 'filter 1: θ = ' + a + '°<br>I₁ = I₀ cos²' + a + '° = 100% × ' + c1.toFixed(3) + ' = <b>' + (c1*100).toFixed(1) + '% of I₀</b><br>filter 2: θ = angle between the filters = ' + Math.max(a,b) + '° − ' + Math.min(a,b) + '° = ' + d + '°<br>I₂ = I₁ cos²' + d + '° = ' + (c1*100).toFixed(1) + '% × ' + c2.toFixed(3) + ' = <b>' + (c1*c2*100).toFixed(1) + '% of I₀</b>';
+}
+function show(){
+  const s = S[k];
+  $('sh').textContent = s.h; $('st').textContent = s.t;
+  $('c1').hidden = !s.s1; $('c2').hidden = !s.s2; $('fx').hidden = !s.fx; $('qs').hidden = !s.qs;
+  $('back').disabled = k === 0; $('next').disabled = k === S.length - 1;
+  [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i <= k));
+  $('t1o').textContent = $('t1').value + '°'; $('t2o').textContent = $('t2').value + '°';
+  fx(); draw();
+}
+$('back').onclick = () => { if (k > 0){ k--; show(); } };
+$('next').onclick = () => { if (k < S.length - 1){ k++; show(); } };
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (e.key === 'ArrowRight') $('next').click(); if (e.key === 'ArrowLeft') $('back').click(); });
+['t1','t2'].forEach(i => $(i).addEventListener('input', show));
+const ro = new ResizeObserver(size); ro.observe(c);
+window.claude?.hot?.snapshot?.(() => ({k, t1: $('t1').value, t2: $('t2').value}));
+const start = d => { if (d && d.k != null){ k = d.k; $('t1').value = d.t1; $('t2').value = d.t2; } show(); };
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
