@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diffraction lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{color-scheme:light;background:#f3f5fc;color:#1a1f4d;font:16px/1.55 Inter,Arial,sans-serif;overflow-x:clip}
+main{max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,36px) max(3vw,14px)}
+h1{font:600 clamp(28px,4.5vw,42px)/1.05 Outfit,Inter,sans-serif;margin:0 0 4px}
+h2{font:600 21px/1.2 Outfit,Inter,sans-serif;margin:0 0 10px}
+p{margin:0 0 8px;max-width:72ch}
+.sub{color:#55608f}
+.stage{background:#12205a;border-radius:16px;margin-top:14px;padding-bottom:10px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;margin-top:18px}
+@media(max-width:860px){.row2{grid-template-columns:minmax(0,1fr)}}
+.card{background:#fff;border:1px solid #d5dbf3;border-radius:16px;padding:16px}
+.light{background:#fff;color:#1a1f4d}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input,select,textarea{width:100%;min-height:44px;font:16px Inter,Arial,sans-serif;border-radius:10px;border:1px solid #b9c2ea;background:#fff;color:#1a1f4d;padding:6px 10px}
+textarea{min-height:110px;resize:vertical}
+.fld{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px}
+button{min-height:44px;padding:0 16px;border-radius:10px;font:600 15px Inter,Arial,sans-serif;cursor:pointer;border:1px solid #b9c2ea;background:#fff;color:#1a1f4d}
+button.hot{background:#2A2A90;border-color:#2A2A90;color:#fff}
+button.on{background:#dfe5fb;border-color:#2A2A90;color:#2A2A90}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #3f51c8;outline-offset:2px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.hint{font-size:14px;color:#55608f;margin-top:8px}
+.work{line-height:2;font-size:17px}
+.work .st{font-weight:600;color:#3f51c8;margin-top:6px}
+.work b{font-family:Outfit,Inter,sans-serif;font-size:19px}
+.work .ans{font:600 22px Outfit,Inter,sans-serif;background:#e3e8fb;color:#1d2470;border-radius:8px;padding:2px 10px;display:inline-block;margin-top:6px}
+.work .small{font-size:14px;color:#55608f}
+.err{color:#b3121f;font-weight:600}
+.found{font-size:14px;color:#55608f;margin-top:8px}
+.pp{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:10px}
+.pq{background:#fff;border:1px solid #d5dbf3;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.pq .ref{font-weight:600;color:#3f51c8;font-size:14px}
+.pq p{font-size:15px;margin:0}
+.pq .key{color:#2A2A90;font-weight:600}
+.small{font-size:14px;color:#55608f}
+[hidden]{display:none!important}
+h1,h2{color:#2A2A90}
+.warn{background:#fdecee;border:1px solid #f3b6bc;border-radius:10px;padding:8px 12px;margin-top:12px;color:#5c0a12;font-size:15px;line-height:1.6}
+.warn b{color:#b3121f}
+.warn ul{margin:4px 0 0;padding-left:20px}
+.brand{display:block;height:44px;width:auto;margin:0 0 12px}
+.stage{padding-bottom:16px}
+#scene{display:block;width:100%;height:clamp(300px,40vw,420px)}
+.say{padding:0 16px;color:#eef2ff;min-height:7.2em}
+.say h2{color:#fff;margin:8px 0 4px}
+.say p{color:#dbe3ff;font-size:16.5px;max-width:none;margin:0}
+.dots{display:flex;gap:6px;padding:10px 16px 0;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:#3a4c9c}
+.dots i.on{background:#fff}
+.ctl{padding:4px 16px 0;color:#eef2ff}
+.ctl label{display:flex;justify-content:space-between;gap:10px;margin:6px 0 0}
+.ctl input[type=range]{width:100%;height:44px;min-height:44px;padding:0;border:0;background:transparent;accent-color:#9db4ff}
+.ctl .btns{margin-top:4px}
+.fx{margin:10px 16px 0;background:#fff;color:#1a1f4d;border-radius:12px;padding:10px 14px;line-height:1.9;font-size:17px}
+.fx b{font-family:Outfit,Inter,sans-serif;font-size:19px;color:#2A2A90}
+.fx .big{font:600 24px Outfit,Inter,sans-serif;color:#2A2A90}
+button:disabled{opacity:.4;cursor:default}
+.pq .pc{font-size:13px;color:#55608f}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:3px 2px;white-space:nowrap}
+.fr span{padding:0 4px}
+.fr span+span{border-top:1.6px solid currentColor}
+.warn li b{font:inherit;font-weight:700}
+#scene{height:clamp(320px,40vw,420px)}
+.learn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px;margin:12px 16px 0}
+.learn section{background:#fff;color:#1a1f4d;border-radius:12px;padding:12px 14px}
+.learn h3{font:600 16px Outfit,Inter,sans-serif;color:#3f51c8;margin:0 0 4px}
+.learn ul{margin:0;padding-left:20px;font-size:15.5px}
+.learn p{font-size:15.5px;margin:0}
+.learn details{margin-top:8px}
+.learn summary{min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #2A2A90;border-radius:10px;font-weight:600;color:#2A2A90;cursor:pointer;list-style:none}
+.learn summary::-webkit-details-marker{display:none}
+.learn summary:focus-visible{outline:3px solid #3f51c8;outline-offset:2px}
+.learn details p{margin-top:8px;background:#e3e8fb;border-radius:8px;padding:8px 10px}
+</style>
+</head>
+<body>
+<main>
+ <img class="brand" src="bright-minds-logo.png" alt="Bright Minds: Let's Make Learning Easy">
+ <h1>Diffraction lab</h1>
+ <p class="sub">Watch water waves pass through a gap and spread out. Change the gap, then the wavelength, and see what makes the wave spread more. Then type your own numbers below and see the working step by step.</p>
+
+ <div class="stage">
+  <div class="btns" style="padding:10px 12px 10px;margin:0">
+   <button id="pause" aria-pressed="false">Pause</button>
+   <button id="slow" aria-pressed="false">Slow motion</button>
+   <button id="back">◀ Back</button>
+   <button id="next" class="hot" style="border-color:#9db4ff">Next ▶</button>
+   <button id="auto" aria-pressed="false">Watch all steps</button>
+  </div>
+  <canvas id="scene" aria-label="Top view of a ripple tank: waves pass through a gap in a barrier and spread out"></canvas>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <div class="say" aria-live="polite"><h2 id="sh"></h2><p id="st"></p></div>
+  <div class="ctl" id="ctl" hidden></div>
+  <div class="fx" id="fx" hidden></div>
+  <div class="learn" id="learn" hidden></div>
+ </div>
+
+ <div class="row2">
+  <div class="card">
+   <h2>Solve your numerical</h2>
+   <label for="mode">What do you need to find?</label>
+   <select id="mode"></select>
+   <div id="fields"></div>
+   <p class="hint" id="mhint"></p>
+   <h2 style="margin-top:22px">Or paste a question</h2>
+   <textarea id="qtext" placeholder="Paste or type the question, e.g. Sound of frequency 430 Hz travels at 340 m s⁻¹ through a doorway of width 0.80 m. Will it diffract?"></textarea>
+   <div class="btns"><button class="hot" id="read">Read the question</button><button id="clear">Clear</button></div>
+   <ul class="found" id="found"></ul>
+  </div>
+  <div class="card light">
+   <h2>Working</h2>
+   <div class="work" id="work" aria-live="polite"></div>
+   <div class="btns"><button id="see">See it in the picture</button></div>
+  </div>
+ </div>
+
+ <h2 style="margin-top:26px">Past-paper questions (Cambridge 9702)</h2>
+ <p class="sub">Press Load to set the question up, try it yourself, then compare with the working.</p>
+ <div class="pp" id="pp"></div>
+ <p class="small" style="margin-top:14px">The questions are summarised, not copied; see the original paper for the full wording and figure. Where the paper gives a diagram, the values read from it are typed in for you.</p>
+</main>
+<script>
+{
+const $ = i => document.getElementById(i);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SUP = {'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const sup = e => String(e).split('').map(c => SUP[c]).join('');
+function sf(x, n = 3){
+  if (!isFinite(x)) return '—'; if (x === 0) return '0';
+  const e = Math.floor(Math.log10(Math.abs(x)));
+  if (e >= 5 || e <= -4){ let m = +(x/10**e).toFixed(n-1), ee = e; if (Math.abs(m) >= 10){ m /= 10; ee++; } return m.toFixed(n-1) + ' × 10' + sup(ee); }
+  if (e >= n) return String(+x.toPrecision(n));
+  return x.toPrecision(n).replace(/e\+?(-?\d+)/, (_, p) => ' × 10' + sup(p));
+}
+function num(s){
+  if (s == null) return NaN; s = String(s).trim().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, c => ({'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-'})[c]);
+  s = s.replace(/[×x]\s*10\s*\^?\s*([−-]?\d+)/i, 'e$1').replace(/−/g, '-').replace(/\s+/g, '').replace(/(\d),(?=\d{3}(\D|$))/g, '$1');
+  const f = s.match(/^(-?\d*\.?\d+)\/(\d*\.?\d+)$/); if (f) return +f[1] / +f[2];
+  return s === '' ? NaN : +s;
+}
+const fr = (a, b) => '<span class="fr"><span>' + a + '</span><span>' + b + '</span></span>';
+const LENU = {'m':1, 'cm':0.01, 'mm':1e-3, 'μm':1e-6, 'nm':1e-9}, FU = {'Hz':1, 'kHz':1e3, 'MHz':1e6, 'GHz':1e9, 'THz':1e12}, VU = {'m s⁻¹':1, 'cm s⁻¹':0.01}, TU = {'s':1, 'ms':1e-3, 'μs':1e-6};
+// ---------------- drawing helpers (logo blues only)
+const C = {pale:'#dbe3ff', soft:'#a9bbff', line:'#7f9bff', mid:'#5573ee', dim:'#8290cc', grid:'#34479b', white:'#ffffff'};
+const F = (g, s = 13, b = 600) => { g.font = b + ' ' + s + 'px Inter, Arial, sans-serif'; };
+function txt(g, s, x, y, col = C.pale, size = 13, al = 'left', W = 1e9){ F(g, size); g.fillStyle = col; const w = g.measureText(s).width; let X = al === 'center' ? x - w/2 : al === 'right' ? x - w : x; X = Math.max(4, Math.min(W - w - 4, X)); g.fillText(s, X, y); return w; }
+function seg(g, x1, y1, x2, y2, col = C.pale, lw = 2, dash){ g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash || []); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.setLineDash([]); }
+function arr(g, x1, y1, x2, y2, col = C.white, lw = 2, hd = 9){ seg(g, x1, y1, x2, y2, col, lw); const a = Math.atan2(y2 - y1, x2 - x1); g.fillStyle = col; g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - hd*Math.cos(a - .42), y2 - hd*Math.sin(a - .42)); g.lineTo(x2 - hd*Math.cos(a + .42), y2 - hd*Math.sin(a + .42)); g.fill(); }
+function both(g, x1, y1, x2, y2, col = C.white, lw = 1.6){ const mx = (x1 + x2)/2, my = (y1 + y2)/2; arr(g, mx, my, x1, y1, col, lw, 7); arr(g, mx, my, x2, y2, col, lw, 7); }
+function dimH(g, x1, x2, y, lab, W, below){ both(g, x1, y, x2, y); txt(g, lab, (x1 + x2)/2, below ? y + 16 : y - 6, C.white, 13, 'center', W); }
+function curve(g, x0, x1, fn, col, lw = 3, dash){ g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash || []); g.beginPath(); for (let x = x0; x <= x1 + .01; x += 2){ const y = fn(x); x === x0 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); g.setLineDash([]); }
+function dot(g, x, y, r = 6, col = C.white){ g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+// ---------------- state of the solver
+let st = {mode:'', vals:{}, note:''};
+const unitOf = k => (st.vals[k] && st.vals[k].u) || Object.keys(Q[k].u || {'':1})[0];
+const raw = k => (st.vals[k] && st.vals[k].v) || '';
+const si = k => { const v = num(raw(k)); return isFinite(v) ? v * (Q[k].u ? Q[k].u[unitOf(k)] : 1) : NaN; };
+const has = k => isFinite(si(k));
+const given = k => { const r = raw(k).trim(), u = unitOf(k); return (/e/i.test(r) ? sf(num(r), 2) : r) + (u && u !== '°' ? ' ' + u : u); };
+function best(x, U){                                   // a length or frequency in a friendly unit
+  const L = Object.entries(U).filter(([u]) => u !== 'cm' || (x >= .01 && x < 1)).sort((a, b) => b[1] - a[1]);
+  const p = L.find(([u, f]) => Math.abs(x)/f >= 0.9999) || L[L.length - 1]; return sf(x/p[1]) + ' ' + p[0];
+}
+const ansU = (k, x) => { const a = sf(x/Q[k].u[unitOf(k)]) + ' ' + unitOf(k); if (st.vals[k] && st.vals[k].u) return a; const b = best(x, Q[k].u); return a === b ? a : a + ' (= ' + b + ')'; };
+// ---------------- a wave field on a grid: re + i·im at every cell, animated as Re(U e^(−iωt)); values from adding wavelets, not drawn by hand
+function field(nx, ny, fn){ const a = new Float32Array(nx*ny), b = new Float32Array(nx*ny); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++){ const u = fn((i + .5)/nx, (j + .5)/ny); a[j*nx + i] = u[0]; b[j*nx + i] = u[1]; } const c = document.createElement('canvas'); c.width = nx; c.height = ny; return {nx, ny, a, b, c, im:c.getContext('2d').createImageData(nx, ny)}; }
+function showField(g, f, x, y, w, h, ph, gain = 1, keep = 1){ const C0 = Math.cos(ph), S0 = Math.sin(ph), d = f.im.data; for (let i = 0; i < f.a.length; i++){ let v = gain*(f.a[i]*C0 + f.b[i]*S0); v = Math.max(-1, Math.min(1, v))*.5 + .5; d[4*i] = 18 + v*190; d[4*i + 1] = 32 + v*185; d[4*i + 2] = 90 + v*165; d[4*i + 3] = 255; } f.c.getContext('2d').putImageData(f.im, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(f.c, x, y, w, h); }
+const cache = {}; const memo = (key, make) => { if (!cache[key]){ const K = Object.keys(cache); if (K.length > 14) delete cache[K[0]]; cache[key] = make(); } return cache[key]; };
+let view = {};
+const Q = {
+  lam:{l:'Wavelength λ', u:{'m':1,'cm':.01,'mm':1e-3,'μm':1e-6,'nm':1e-9}},
+  f:  {l:'Or: frequency f', u:{'Hz':1,'kHz':1e3,'MHz':1e6,'GHz':1e9}},
+  v:  {l:'and wave speed v', u:{'m s⁻¹':1,'cm s⁻¹':.01}},
+  gap:{l:'Width of the gap', u:{'m':1,'cm':.01,'mm':1e-3,'μm':1e-6}},
+  lf: {l:'Wavelength: multiplied by (type 2 for doubled, 0.5 for halved, 1 for no change)'},
+  ff: {l:'Or: frequency multiplied by'},
+  gf: {l:'Gap width: multiplied by'}
+};
+const getL = o => { if (has('lam')) return si('lam'); if (has('f') && has('v') && si('f') > 0){ const l = si('v')/si('f'); o.head('Wavelength'); o.say('λ = ' + fr('v', 'f') + ' = ' + given('v') + ' / ' + given('f') + ' = <b>' + sf(l) + ' m</b>'); return l; } return NaN; };
+const getF = o => { const a = num(raw('lf')), b = num(raw('ff')); if (a > 0 && b > 0 && Math.abs(a*b - 1) > .01){ o.err('The wavelength and frequency boxes do not agree. At the same speed, twice the frequency means half the wavelength. Empty one of them.'); return NaN; } if (a > 0) return a; if (b > 0){ o.head('Wavelength'); o.say('The speed does not change, so λ = ' + fr('v', 'f') + ': frequency × ' + sf(b) + ' means wavelength ÷ ' + sf(b) + ' = × <b>' + sf(1/b) + '</b>'); return 1/b; } return NaN; };
+const verdict = r => r >= 20 ? 'The gap is many wavelengths wide: the wave goes almost straight on, with hardly any spreading.' : r >= 3 ? 'The gap is a few wavelengths wide: the wave spreads a little at the edges.' : r > 1.6 ? 'The gap is not much wider than one wavelength: the wave spreads clearly.' : r >= .8 ? 'The gap is about one wavelength: the wave spreads a lot. This is the best size for showing diffraction.' : r >= .3 ? 'The gap is smaller than one wavelength: the wave spreads widely, but less of it gets through. In a choice of values, the one with gap ≈ λ is better than this.' : 'The gap is much smaller than the wavelength: what gets through spreads all round, but very little of the wave gets through.';
+const MODES = {
+  ratio:{n:'how much the wave spreads (compare the gap with λ)', f:['lam','f','v','gap'], h:'Give λ, or both f and v. Then give the gap width.', mis:['Compare the gap with the <b>wavelength</b>. The amplitude makes no difference to the spreading.', 'Change both lengths to the same unit first.'],
+    go(o){ const l = getL(o), g = si('gap'); if (!(l > 0)){ o.err('Give λ, or both f and v.'); return; } if (!(g > 0)){ o.err('Give the width of the gap.'); return; } const r = g/l; o.head('Compare'); o.say('gap ÷ λ = ' + given('gap') + ' ÷ ' + (has('lam') ? given('lam') : sf(l) + ' m') + ' = <b>' + sf(r) + '</b>'); o.ans('gap = ' + sf(r) + ' λ'); o.say(verdict(r)); view = {r}; }},
+  change:{n:'whether a change gives more or less diffraction', f:['lf','ff','gf'], h:'Type what each quantity is multiplied by. Use the wavelength box or the frequency box, not both.', mis:['Higher frequency means <b>shorter</b> wavelength (same speed), so <b>less</b> diffraction.', 'A wider gap gives <b>less</b> diffraction, not more.'],
+    go(o){ const l = getF(o), g = num(raw('gf')); if (!(l > 0) || !(g > 0)){ o.err('Give the change in wavelength (or frequency) and the change in gap width. Type 1 for no change.'); return; } const q = g/l; o.head('Compare the gap with the wavelength'); o.say('(gap ÷ λ) is multiplied by ' + fr(sf(g), sf(l)) + ' = <b>' + sf(q) + '</b>');
+      o.say(Math.abs(q - 1) < 1e-9 ? 'gap ÷ λ has not changed.' : q < 1 ? 'The gap is now fewer wavelengths wide, so the wave spreads more.' : 'The gap is now more wavelengths wide, so the wave spreads less.'); o.ans(Math.abs(q - 1) < 1e-9 ? 'same amount of diffraction' : q < 1 ? 'more diffraction' : 'less diffraction'); o.small('This works for the usual question, where the gap is not smaller than the wavelength.'); view = {r:3, r2:3*q, l2:l}; }},
+  same:{n:'the new gap for the same amount of diffraction', f:['lf','ff','gap'], h:'Give the change in wavelength or frequency. The first gap width is optional.', mis:['The same diffraction needs the same <b>gap ÷ λ</b>, so the gap must change by the same factor as λ.'],
+    go(o){ const l = getF(o); if (!(l > 0)){ o.err('Give what the wavelength (or frequency) is multiplied by.'); return; } o.head('Keep gap ÷ λ the same'); o.say('λ is multiplied by ' + sf(l) + ', so the gap must also be multiplied by <b>' + sf(l) + '</b>'); if (has('gap')){ const x = si('gap')*l; o.say('new gap = ' + sf(l) + ' × ' + given('gap') + ' = <b>' + sf(x) + ' m</b>'); o.ans('new gap = ' + ansU('gap', x)); } else o.ans('new gap = ' + sf(l) + ' × the old gap'); view = {r:2.5, r2:2.5, l2:l}; }}
+};
+const START = {mode:'ratio', vals:{f:{v:'430'}, v:{v:'340'}, gap:{v:'0.80'}}};
+
+// ---------------- the ripple tank: plane waves on the left; on the right, wavelets from every part of the gap are added (Huygens)
+function tank(W, H, lam, gap, xb){                       // all in px; returns the field for a W × H picture
+  const nx = Math.round(Math.min(230, W/3)), ny = Math.round(nx*H/W), k = 2*Math.PI/lam, m = Math.max(5, Math.ceil(gap/(lam/9))), dy = gap/m, c0 = dy/Math.sqrt(lam), cy = H/2, ys = Array.from({length:m}, (_, i) => cy - gap/2 + (i + .5)*dy);
+  return field(nx, ny, (a, b) => { const x = a*W - xb, y = b*H; if (x < 0) return [Math.cos(k*x), Math.sin(k*x)]; let R = 0, I = 0; for (const q of ys){ const r = Math.hypot(x, y - q) + .6, A = c0*(1 + x/r)/2/Math.sqrt(r), p = k*r - Math.PI/4; R += A*Math.cos(p); I += A*Math.sin(p); } return [R, I]; });
+}
+const OM = 2.6;
+function drawTank(g, x, y, W, H, lam, gap, t, o = {}){
+  const xb = W*(o.xb || .27), f = memo([W, H, lam, gap, xb].map(q => q.toFixed(1)).join(), () => tank(W, H, lam, gap, xb)); showField(g, f, x, y, W, H, OM*t, 1);
+  g.fillStyle = C.white; g.fillRect(x + xb - 4, y, 8, H/2 - gap/2); g.fillRect(x + xb - 4, y + H/2 + gap/2, 8, H/2 - gap/2);
+  if (o.shadow) [-1, 1].forEach(s => seg(g, x + xb, y + H/2 + s*gap/2, x + W, y + H/2 + s*gap/2, C.white, 1.5, [6, 6]));
+  return f;
+}
+// positions (px) of the crests along the middle row, read from the calculated field
+function crests(f, W, t){ const r = Math.floor(f.ny/2)*f.nx, c = Math.cos(OM*t), s = Math.sin(OM*t), v = i => f.a[r + i]*c + f.b[r + i]*s, P = []; for (let i = 1; i < f.nx - 1; i++){ const a = v(i - 1), b = v(i), d = v(i + 1); if (b >= a && b > d && b > .15) P.push((i + .5 + (a - d)/(2*(a - 2*b + d)))*W/f.nx); } return P; }
+// one straight edge (no second side): the exact half-plane solution (Sommerfeld), with Fresnel integrals
+function fres(z){ const q = Math.abs(z), f = (1 + .926*q)/(2 + 1.792*q + 3.104*q*q), p = 1/(2 + 4.142*q + 3.492*q*q + 6.67*q*q*q), a = Math.PI*q*q/2, c = .5 + f*Math.sin(a) - p*Math.cos(a), s = .5 - f*Math.cos(a) - p*Math.sin(a); return z < 0 ? [-c, -s] : [c, s]; }
+function edgeField(W, H, lam, xb, ye){ const nx = Math.round(Math.min(230, W/3)), ny = Math.round(nx*H/W), k = 2*Math.PI/lam; return field(nx, ny, (a, b) => { const x = a*W - xb, y = b*H - ye, c0 = Math.cos(k*x), s0 = Math.sin(k*x); if (x < 0) return [c0, s0]; const r = Math.hypot(x, y), [C1, S1] = fres(Math.sign(y)*Math.sqrt(4*(r - x)/lam)), p = C1 + .5, q = S1 + .5, R = (p + q)/2, I = (q - p)/2; return [R*c0 - I*s0, R*s0 + I*c0]; }); }
+const tag = (g, s, x, y, W, al = 'center') => { F(g, 13); const w = g.measureText(s).width + 14, X = Math.max(2, Math.min(W - w - 2, al === 'center' ? x - w/2 : x)); g.fillStyle = 'rgba(18,32,90,.88)'; g.fillRect(X, y - 15, w, 21); g.fillStyle = C.white; g.fillText(s, X + 7, y); };
+const S = [
+ {h:'Waves reach a wide gap', t:'This is a <b>ripple tank</b>, seen from above. The lines are water waves. Light bands are crests, dark bands are troughs. Here the gap is 8 wavelengths wide. Most of the wave goes straight on, and only the edges bend a little.',
+  draw(g, w, h, {t}){ const l = h/12; drawTank(g, 0, 0, w, h, l, 8*l, t); tag(g, 'barrier', w*.27, 20, w); }},
+ {h:'Now a narrow gap', t:'The wave spreads out into the region behind the barrier, outside the dashed lines. This is <b>diffraction</b>: the <b>spreading of a wave</b> when it passes through a gap or round the edge of an obstacle.',
+  draw(g, w, h, {t}){ const l = h/12; drawTank(g, 0, 0, w, h, l, 1.5*l, t, {shadow:true}); tag(g, 'spreads in here', w*.45, h*.16, w); tag(g, 'and in here', w*.45, h*.9, w); }},
+ {h:'Round one edge', t:'There is no gap here, only <b>one edge</b>, like the end of a harbour wall or the top of a hill. Below the dashed line the wave goes straight on. Above it, the wave still <b>bends round</b> into the sheltered region, and gets weaker further in.',
+  draw(g, w, h, {t}){ const l = h/11, xb = w*.27, ye = h*.5, f = memo('edge' + w + 'x' + h, () => edgeField(w, h, l, xb, ye)); showField(g, f, 0, 0, w, h, OM*t, 1); g.fillStyle = C.white; g.fillRect(xb - 4, 0, 8, ye); seg(g, xb, ye, w, ye, C.white, 1.5, [6, 6]); tag(g, 'wave bends in here', w*.62, h*.3, w); tag(g, 'edge', xb - 36, ye + 5, w); }},
+ {h:'Change the gap', t:'The wavelength stays the same. Make the gap <b>narrower</b>: the wave spreads <b>more</b>. Diffraction is greatest when the gap is <b>about one wavelength</b> wide.',
+  s:{l:'Gap width ', a:1, z:8, d:.5, v:5, f:v => v.toFixed(1) + ' λ'}, draw(g, w, h, {t, v}){ const l = h/12; drawTank(g, 0, 0, w, h, l, v*l, t); tag(g, 'gap = ' + v.toFixed(1) + ' λ', w*.27, h/2 + v*l/2 + 24 > h - 6 ? h - 8 : h/2 + v*l/2 + 24, w); }},
+ {h:'Change the wavelength', t:'Now the gap stays the same. Make the wavelength <b>longer</b>: the wave spreads <b>more</b>. A lower frequency gives a longer wavelength, because the speed is the same and λ = v/f. Diffraction is greatest when λ is <b>about equal to the gap</b>. If λ is much longer than the gap, very little of the wave gets through.',
+  s:{l:'Wavelength ', a:.15, z:1, d:.05, v:.25, f:v => v.toFixed(2) + ' × the gap'}, fx:({v}) => 'What matters is <b>gap ÷ λ</b> = ' + fr(1, v.toFixed(2)) + ' = <b>' + sf(1/v) + '</b> &nbsp; (closer to 1: more spreading)',
+  draw(g, w, h, {t, v}){ const gap = h*.3; drawTank(g, 0, 0, w, h, v*gap, gap, t); }},
+ {h:'What does not change', t:'Diffraction changes the <b>direction</b> in which the wave travels and its shape. It does not change the <b>wavelength, frequency or speed</b>: the crests are the same distance apart before and after the gap.',
+  draw(g, w, h, {t}){ const l = h/8, xb = w*.34, f = drawTank(g, 0, 0, w, h, l, 1.5*l, t, {xb:.34}); seg(g, xb, 0, xb, 0);
+   const P = crests(f, w, t), a = P.filter(x => x < xb - 14), b = P.filter(x => x > xb + 1.6*l), bar = (x1, x2, y) => { g.fillStyle = 'rgba(18,32,90,.9)'; g.fillRect(x1 - 3, y - 15, x2 - x1 + 6, 44); [x1, x2].forEach(x => seg(g, x, y - 13, x, y + 11, C.white, 2)); both(g, x1, y, x2, y); txt(g, 'λ', (x1 + x2)/2, y + 24, C.white, 14, 'center', w); };
+   if (a.length > 1) bar(a[a.length - 2], a[a.length - 1], h*.5); if (b.length > 1) bar(b[0], b[1], h*.5); }},
+ {h:'Sound goes round corners, light does not', t:'Speech has wavelengths of about 1 m, close to the width of a door, so it spreads and you hear it round the corner. Light has a wavelength of about 5 × 10⁻⁷ m. A door is more than a million of these wide, so light goes straight on.',
+  draw(g, w, h, {t}){ const W = (w - 12)/2, l = h/7; drawTank(g, 0, 0, W, h, l, l, t, {xb:.3}); const x0 = W + 12, xb = x0 + W*.3, gp = h/7; g.fillStyle = '#1b2c74'; g.fillRect(x0, 0, W, h); g.fillStyle = '#b9c8ff'; g.fillRect(x0, 0, W*.3, h); g.fillRect(xb, h/2 - gp/2, W*.7, gp); g.fillStyle = C.white; g.fillRect(xb - 4, 0, 8, h/2 - gp/2); g.fillRect(xb - 4, h/2 + gp/2, 8, h/2 - gp/2); tag(g, 'sound: gap ≈ λ', W/2, 20, W); tag(g, w < 520 ? 'light: gap ≫ λ' : 'light: gap ≈ 1 600 000 λ', x0 + W/2, 20, w); }},
+ {q:true, h:'Your question', t:() => !view.r ? 'Fill in the boxes below to see your own gap here.' : view.r2 ? 'Left: before. Right: after your change. Both are drawn to the same scale. The picture starts with a gap of ' + view.r + ' λ as an example.' : view.r > 12 ? 'Your gap is ' + sf(view.r) + ' λ wide. That is too many to draw, so the picture shows 12 λ: it is already almost straight on.' : view.r < .4 ? 'Your gap is ' + sf(view.r) + ' λ wide. The picture shows 0.4 λ.' : 'Your gap is ' + sf(view.r) + ' λ wide, drawn to scale.',
+  draw(g, w, h, {t}){ const V = view; if (!V.r){ txt(g, 'waiting for your numbers', w/2, h/2, C.pale, 15, 'center', w); return; } const cl = r => Math.max(.4, Math.min(12, r));
+   if (V.r2){ const W = (w - 12)/2, r = cl(V.r2), b = V.l2 || 1, L = Math.min(h/8/Math.max(1, b), h*.8/Math.max(V.r, r*b)); drawTank(g, 0, 0, W, h, L, V.r*L, t, {xb:.3}); g.save(); g.translate(W + 12, 0); const L2 = Math.max(6, L*b); drawTank(g, 0, 0, W, h, L2, r*L2, t, {xb:.3}); g.restore(); tag(g, 'before', W/2, 20, W); tag(g, 'after', W + 12 + W/2, 20, w); return; }
+   const r = cl(V.r), l = Math.min(h/8, h*.78/r); drawTank(g, 0, 0, w, h, l, r*l, t); tag(g, 'gap = ' + sf(V.r) + ' λ', w*.27, h - 10, w); }}
+];
+const LEARN = [
+ {u:['Many wavelengths fit in the gap, so there is little spreading.', 'Only the two ends of each crest curve.'], q:'Waves pass through a gap much wider than the wavelength. Describe what is seen.', a:'The waves go almost straight on. Only the edges of the wavefronts curve a little.'},
+ {u:['Diffraction means <b>spreading</b>.', 'It happens to all waves: water, sound, light, microwaves.'], q:'State what is meant by the diffraction of a wave. [2]', a:'The wave passes through a gap (aperture) or past an edge [1] and spreads into the region behind it [1].'},
+ {u:['Diffraction does not need a gap. An <b>edge</b> is enough.', 'A longer wavelength bends further round the edge.'], q:'An aerial behind a hill receives radio waves (λ = 1.5 km) but not microwaves (λ = 1.5 cm). Why?', a:'The radio waves have a long wavelength, so they diffract round the hill. The wavelength of the microwaves is far too short.'},
+ {u:['Narrower gap: more spreading.', 'The best size is a gap of <b>about one wavelength</b>.'], q:'How can the spreading be increased without changing the wave?', a:'Make the gap narrower, so that its width is closer to the wavelength.'},
+ {u:['Longer wavelength: more spreading.', 'Diffraction is greatest when <b>gap ≈ λ</b>. In a choice of values, pick the one closest to this.'], q:'The frequency of a wave is doubled. What happens to the diffraction at the same gap?', a:'The speed is the same, so the wavelength halves. The gap is now more wavelengths wide, so there is less diffraction.'},
+ {u:['Only the direction and the shape change.', 'λ, f and v stay the same. (Refraction is different: v and λ change.)'], q:'What happens to the frequency and the speed of a wave when it is diffracted?', a:'Neither changes.'},
+ {u:['Sound: λ is about the size of a door. Light: λ is more than a million times smaller.'], q:'You can hear a person round a corner but not see them. Explain why.', a:'The wavelength of sound is about the same as the width of the doorway, so sound diffracts a lot. The wavelength of light is much smaller than the doorway, so light hardly diffracts.'}
+];
+function readQ({low, T}){
+  const vals = {}, put = (k, x) => { if (x) vals[k] = {v:x.v, u:x.u}; }, len = T.filter(x => x.kind === 'len'); put('f', T.find(x => x.kind === 'f')); put('v', T.find(x => x.kind === 'v'));
+  const lam = len.find(x => /wavelength[^.]{0,20}$/.test(x.b)), gap = len.find(x => x !== lam && /(width|wide|gap|door|slit|opening)/.test(x.b.slice(-45) + x.a.slice(0, 25))); if (lam){ put('lam', lam); delete vals.f; delete vals.v; } put('gap', gap);
+  if (/same (amount|extent)/.test(low)) return {mode:'same', vals:{lf:{v:/doubled/.test(low) ? '2' : /halved/.test(low) ? '0.5' : ''}, ...(vals.gap ? {gap:vals.gap} : {})}};
+  const changes = low.match(/halv\w*|doubled|doubling|double the/g) || [];
+  if (!Object.keys(vals).length || (!vals.gap && changes.length)){ const E = {lf:{v:''}, ff:{v:''}, gf:{v:''}}; if (changes.length !== 1) return {mode:'change', vals:E, note:changes.length ? 'The question gives several changes. Type one choice at a time.' : 'I could not read a change in this question. Type what each quantity is multiplied by, or answer from the steps above.'};
+    const half = /halv/.test(changes[0]) ? '0.5' : '2', k = low.indexOf(changes[0]), near = low.slice(Math.max(0, k - 45), k + 30), q = /frequency/.test(near) ? 'ff' : /wavelength/.test(near) ? 'lf' : /gap|width/.test(near) ? 'gf' : ''; if (!q) return {mode:'change', vals:E, note:'I could not tell which quantity changes. Type it in.'};
+    E[q].v = half; if (q === 'gf') E.lf.v = '1'; else E.gf.v = '1'; return {mode:'change', vals:E}; }
+  return {mode:'ratio', vals};
+}
+const V = (v, u) => u ? {v, u} : {v};
+const PP = [
+ {r:'Nov 2023 P22 Q5(b)', q:'State what is meant by the diffraction of a wave. [2]', k:'The wave passes through a gap (aperture) or past an edge [1], and the wave spreads (into the geometrical shadow) [1].'},
+ {r:'June 2024 P12 Q22', q:'Music passes through a doorway 0.80 m wide. Speed of sound 340 m s⁻¹. Which frequency diffracts the most: 2.4 × 10⁻³, 0.80, 270 or 430 Hz?', s:{mode:'ratio', vals:{f:V('430'), v:V('340'), gap:V('0.80')}, note:'430 Hz gives a wavelength closest to the width of the doorway.'}, k:'D: 430 Hz'},
+ {r:'June 2024 P13 Q28', q:'A water wave goes straight towards a gap 8 m wide in a harbour wall. Which wavelength diffracts the most: 1, 2, 4 or 8 m?', s:{mode:'ratio', vals:{lam:V('8'), gap:V('8')}}, k:'D: 8 m'},
+ {r:'June 2026 P12 Q26', q:'Water waves pass through a gap. Which gives the greatest diffraction (wavelength, gap): 0.1 m, 1 m; 0.1 m, 0.01 m; 1 m, 1 m; or 1 m, 100 m?', s:{mode:'ratio', vals:{lam:V('1'), gap:V('1')}}, k:'C: wavelength 1 m, gap 1 m'},
+ {r:'June 2023 P13 Q27', q:'Water waves pass through a gap of width w. The wavelength is doubled. New gap width for the same amount of diffraction?', s:{mode:'same', vals:{lf:V('2')}}, k:'C: 2w'},
+ {r:'March 2022 P12 Q26', q:'A gap of width d is wider than the wavelength λ. Which change gives the largest decrease in diffraction: ½d with ½λ, ½d with 2λ, 2d with ½λ, or 2d with 2λ?', s:{mode:'change', vals:{lf:V('0.5'), gf:V('2')}, note:'This loads 2d with ½λ. Try the other three pairs too.'}, k:'C: 2d and ½λ'},
+ {r:'June 2022 P12 Q28', q:'A bar vibrates at frequency f to make water waves that pass through a gap of width x. The frequency becomes ½f or 2f and the gap ½x or 2x. Which pair gives the smallest angle of diffraction?', s:{mode:'change', vals:{ff:V('2'), gf:V('2')}, note:'This loads 2f with 2x. Try the other pairs of ½ and 2.'}, k:'D: frequency 2f, gap 2x'},
+ {r:'June 2023 P11 Q27', q:'The wavelength of ripples is five times smaller than the gap. Which change increases diffraction: double the amplitude, double the gap, halve the frequency, or halve the wavelength?', s:{mode:'change', vals:{ff:V('0.5'), gf:V('1')}}, k:'C: halve the frequency'},
+ {r:'March 2025 P12 Q28', q:'A water wave has a wavelength much smaller than the gap it passes through. The wavelength and the gap each change by a small amount. Which changes must increase the spreading?', s:{mode:'change', vals:{lf:V('1.1'), gf:V('0.9')}, note:'1.1 and 0.9 are examples of a small increase and a small decrease.'}, k:'C: wavelength increases, gap decreases'},
+ {r:'Nov 2022 P13 Q27', q:'Sound of wavelength 0.50 m passes through a doorway 1.0 m wide. Which change increases the diffraction: double the amplitude, double the width, halve the frequency, or halve the period?', s:{mode:'change', vals:{ff:V('0.5'), gf:V('1')}}, k:'C: halve the frequency'},
+ {r:'Nov 2022 P11 Q28', q:'A water wave passes through a gap and is diffracted. What happens when the frequency is halved?', s:{mode:'change', vals:{ff:V('0.5'), gf:V('1')}}, k:'B: more diffraction'},
+ {r:'Nov 2024 P13 Q30', q:'Waves of wavelength 5.0 cm pass through a gap 20 cm wide. Which change increases the diffraction: bar closer to the gap, lower frequency, larger amplitude, or wider gap?', s:{mode:'ratio', vals:{lam:V('5.0','cm'), gap:V('20','cm')}, note:'To make gap ÷ λ smaller you need a longer wavelength, so a lower frequency.'}, k:'B: decreasing the frequency'},
+ {r:'March 2023 P12 Q27', q:'A mast sends out microwaves of wavelength 1.5 cm and radio waves of wavelength 1.5 km. An aerial behind a mountain receives only the radio waves. Why?', k:'B: the radio waves are diffracted around the mountain but the microwaves are not (their wavelength is far too short).'},
+ {r:'Nov 2025 P12 Q28', q:'Light passes through a single slit and is diffracted. What happens to its frequency and speed?', k:'D: no change in frequency, no change in speed'}
+];
+// ---------------- the solver frame
+$('mode').innerHTML = Object.entries(MODES).map(([k, m]) => '<option value="' + k + '">' + m.n + '</option>').join('');
+function renderFields(){
+  const m = MODES[st.mode];
+  $('fields').innerHTML = m.f.map(k => {
+    const q = Q[k];
+    if (q.opt) return '<label for="in_' + k + '">' + q.l + '</label><select id="in_' + k + '" data-k="' + k + '">' + q.opt.map(([v, l]) => '<option value="' + v + '"' + (raw(k) === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>';
+    const u = Object.keys(q.u || {'':1});
+    return '<label for="in_' + k + '">' + q.l + '</label><div class="fld"' + (u[0] === '' ? ' style="grid-template-columns:minmax(0,1fr)"' : '') + '><input id="in_' + k + '" data-k="' + k + '" inputmode="decimal" autocomplete="off" value="' + raw(k).replace(/"/g, '') + '">' +
+      (u[0] === '' ? '' : '<select data-u="' + k + '" aria-label="unit for ' + q.l.replace(/<[^>]+>/g, '') + '"' + (u.length < 2 ? ' disabled' : '') + '>' + u.map(x => '<option' + (x === unitOf(k) ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>') + '</div>';
+  }).join('');
+  $('mhint').innerHTML = m.h;
+}
+const warnBox = L => L && L.length ? '<div class="warn"><b>Common mistakes</b><ul>' + L.map(x => '<li>' + x + '</li>').join('') + '</ul></div>' : '';
+function solve(){
+  const W = []; view = {};
+  const say = s => W.push(s), err = s => W.push('<span class="err">' + s + '</span>'), head = s => W.push('<div class="st">' + s + '</div>'), ans = s => W.push('<span class="ans">' + s + '</span>'), small = s => W.push('<span class="small">' + s + '</span>');
+  MODES[st.mode].go({say, err, head, ans, small});
+  if (st.note) small(st.note);
+  $('work').innerHTML = W.join('<br>').replace(/<\/div><br>/g, '</div>') + warnBox(MODES[st.mode].mis);
+  if (S[k].q) ui();
+}
+// ---------------- the step player
+const sc = $('scene');
+let rate = 1, k = 0, t = 0, tk = 0, paused = reduce, auto = false, last = performance.now(), val = {}, pick = {};
+function fit(c){ const r = c.getBoundingClientRect(), d = devicePixelRatio || 1, W = Math.round(r.width*d), H = Math.round(r.height*d); if (c.width !== W || c.height !== H){ c.width = W; c.height = H; } const g = c.getContext('2d'); g.setTransform(d,0,0,d,0,0); return [g, r.width, r.height]; }
+$('dots').innerHTML = S.map(() => '<i></i>').join('');
+const ctx = () => ({t, tk, v: val[k] ?? (S[k].s ? S[k].s.v : 0), b: pick[k] ?? (S[k].b ? S[k].b[0][0] : '')});
+function ui(){
+  const s = S[k], c = ctx();
+  $('sh').textContent = (k + 1) + '. ' + s.h; $('st').innerHTML = typeof s.t === 'function' ? s.t(c) : s.t;
+  [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i <= k));
+  $('back').disabled = k === 0; $('next').disabled = k === S.length - 1;
+  $('pause').textContent = paused ? 'Play' : 'Pause'; $('pause').setAttribute('aria-pressed', paused);
+  $('auto').textContent = auto ? 'Stop watching' : 'Watch all steps'; $('auto').classList.toggle('on', auto); $('auto').setAttribute('aria-pressed', auto);
+  $('slow').textContent = rate === 1 ? 'Slow motion' : rate === .5 ? 'Slow: ½ speed' : 'Slow: ¼ speed'; $('slow').classList.toggle('on', rate < 1); $('slow').setAttribute('aria-pressed', rate < 1);
+  const L = s.q ? null : LEARN[k]; $('learn').hidden = !L;
+  if (L && $('learn').dataset.k !== String(k)){ $('learn').dataset.k = k; $('learn').innerHTML = '<section><h3>What to understand</h3><ul>' + L.u.map(x => '<li>' + x + '</li>').join('') + '</ul></section><section><h3>What questions usually ask</h3><p>' + L.q + '</p><details><summary>Show answer</summary><p>' + L.a + '</p></details></section>'; }
+  let h = '';
+  if (s.b) h += '<div class="btns">' + s.b.map(([v, l]) => '<button data-b="' + v + '" aria-pressed="' + (c.b === v) + '"' + (c.b === v ? ' class="on"' : '') + '>' + l + '</button>').join('') + '</div>';
+  if (s.s) h += '<label for="sl">' + s.s.l + '<span id="slo"></span></label><input type="range" id="sl" min="' + s.s.a + '" max="' + s.s.z + '" step="' + s.s.d + '" value="' + c.v + '">';
+  $('ctl').innerHTML = h; $('ctl').hidden = !h; if (s.s) $('slo').textContent = s.s.f(c.v);
+  live();
+}
+function live(){ const s = S[k], f = s.fx ? s.fx(ctx()) : ''; $('fx').hidden = !f; if ($('fx').innerHTML !== f) $('fx').innerHTML = f; if (typeof s.t === 'function') $('st').innerHTML = s.t(ctx()); }
+function go(i){ k = Math.max(0, Math.min(S.length - 1, i)); t = S[k].t0 || 0; tk = 0; ui(); }
+$('ctl').addEventListener('input', e => { if (e.target.id !== 'sl') return; val[k] = +e.target.value; auto = false; if (S[k].s.on){ S[k].s.on(val[k]); } $('slo').textContent = S[k].s.f(val[k]); $('auto').textContent = 'Watch all steps'; $('auto').classList.remove('on'); $('pause').textContent = paused ? 'Play' : 'Pause'; live(); });
+$('ctl').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (b){ pick[k] = b.dataset.b; auto = false; ui(); } });
+$('back').onclick = () => { auto = false; go(k - 1); }; $('next').onclick = () => { auto = false; go(k + 1); };
+$('pause').onclick = () => { paused = !paused; if (paused) auto = false; ui(); };
+$('slow').onclick = () => { rate = rate === 1 ? .5 : rate === .5 ? .25 : 1; ui(); };
+$('auto').onclick = () => { auto = !auto; if (auto){ paused = false; go(k >= S.length - 2 ? 0 : k); } else ui(); };
+function frame(now){
+  const dt = Math.min(.05, (now - last)/1000); last = now;
+  if (!paused){ t += dt*rate; tk += dt*rate; if (auto && tk > (S[k].dur || 15)){ if (k < S.length - 2) go(k + 1); else { auto = false; ui(); } } }
+  paint(); requestAnimationFrame(frame);
+}
+function paint(){ const [g, w, h] = fit(sc); g.clearRect(0, 0, w, h); S[k].draw(g, w, h, ctx()); }
+addEventListener('labdraw', e => { t = tk = e.detail; paint(); });      // used by the test run only
+// ---------------- question reader (rules, no AI): it fills the boxes; you check them
+function tokens(rawText){
+  let s = ' ' + rawText.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, c => ({'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-'})[c]).replace(/[–—−]/g, '-').replace(/µ/g, 'μ').replace(/\s+/g, ' ') + ' ';
+  s = s.replace(/(\d),(\d{3})\b/g, '$1$2').replace(/(\d)\s*[×x]\s*10\s*\^?\s*(-?\d+)/g, (m, a, e) => a + 'e' + e).replace(/\^\s*(-?\d)/g, '$1');
+  const low = s.toLowerCase(), T = [], N = '(\\d+(?:\\.\\d+)?(?:e-?\\d+)?)\\s*';
+  const add = (re, kind, unit) => { for (const m of s.matchAll(new RegExp(N + re, 'g'))){ if (T.some(x => m.index >= x.i && m.index < x.e)) continue; T.push({v:m[1], u:unit(m), kind, i:m.index, e:m.index + m[0].length, b:low.slice(Math.max(0, m.index - 70), m.index), a:low.slice(m.index + m[0].length, m.index + m[0].length + 60)}); } };
+  add('(?:lines|slits)?\\s*(?:per|\\/)\\s*(mm|millimetres?|cm|centimetres?|m|metres?)\\b', 'lines', m => /^mm|^milli/.test(m[2]) ? 'per mm' : /^c/.test(m[2]) ? 'per cm' : 'per m');
+  add('(?:lines|slits)?\\s*(mm|cm|m)\\s*-1\\b', 'lines', m => 'per ' + m[2]);
+  add('(cm\\s*s\\s*-\\s*1|m\\s*s\\s*-\\s*1|m\\/s)', 'v', m => /cm/.test(m[2]) ? 'cm s⁻¹' : 'm s⁻¹');
+  add('(THz|GHz|MHz|kHz|Hz)\\b', 'f', m => m[2]); add('(°|º|degrees?)', 'ang', () => '°');
+  add('(μs|ms|s)\\b', 'T', m => m[2]); add('(nm|μm|mm|cm|m)\\b', 'len', m => m[2]);
+  return {s, low, T: T.sort((a, b) => a.i - b.i)};
+}
+$('pp').innerHTML = PP.map((p, i) => '<div class="pq"><div class="ref">' + p.r + '</div><p>' + p.q + '</p><div class="btns">' + (p.s ? '<button class="hot" data-load="' + i + '">Load</button>' : '') + '<button data-key="' + i + '">Show answer</button></div><p class="key" id="k' + i + '" hidden>' + p.k + '</p></div>').join('');
+function load(s, show){ st = Object.assign({mode:'', vals:{}, note:''}, JSON.parse(JSON.stringify(s))); $('mode').value = st.mode; renderFields(); if (show){ auto = false; k = S.length - 1; t = 0; tk = 0; } solve(); ui(); }
+$('pp').onclick = e => {
+  const L = e.target.closest('[data-load]'), K = e.target.closest('[data-key]');
+  if (L){ load(PP[+L.dataset.load].s, true); $('found').innerHTML = ''; scrollTo({top:0, behavior: reduce ? 'auto' : 'smooth'}); }
+  if (K){ $('k' + K.dataset.key).hidden = false; K.hidden = true; }
+};
+$('mode').onchange = () => { st.mode = $('mode').value; st.note = ''; renderFields(); solve(); };
+$('fields').addEventListener('input', e => { const q = e.target.dataset.k; if (q){ st.vals[q] = Object.assign({}, st.vals[q], {v: e.target.value}); st.note = ''; solve(); } });
+$('fields').addEventListener('change', e => { const q = e.target.dataset.u; if (q){ st.vals[q] = Object.assign({}, st.vals[q], {u: e.target.value}); solve(); } });
+$('see').onclick = () => { auto = false; go(S.length - 1); scrollTo({top:0, behavior: reduce ? 'auto' : 'smooth'}); };
+$('read').onclick = () => {
+  const x = $('qtext').value.trim(); if (!x){ $('found').innerHTML = '<li>Paste a question first.</li>'; return; }
+  const r = readQ(tokens(x)); load({mode: r.mode, vals: r.vals}, false);
+  const notes = ['looks like: ' + MODES[r.mode].n].concat(Object.entries(r.vals).map(([q, o]) => Q[q].l.replace(/<[^>]+>/g, '') + ': ' + (Q[q].opt ? (Q[q].opt.find(z => z[0] === o.v) || ['', o.v])[1] : o.v + ' ' + (o.u || ''))));
+  $('found').innerHTML = '<li><b>I read:</b></li>' + notes.map(n => { const li = document.createElement('li'); li.textContent = n; return li.outerHTML; }).join('') + (r.note ? '<li class="err">' + r.note + '</li>' : '') + '<li><b>Check these boxes against the question and correct anything I got wrong. Values from a diagram must be typed in.</b></li>';
+};
+$('clear').onclick = () => { $('qtext').value = ''; $('found').innerHTML = ''; };
+addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === 'ArrowRight') $('next').click(); if (e.key === 'ArrowLeft') $('back').click(); });
+load(START, false); go(0); requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

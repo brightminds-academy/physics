@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two-source interference and double slit lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{color-scheme:light;background:#f3f5fc;color:#1a1f4d;font:16px/1.55 Inter,Arial,sans-serif;overflow-x:clip}
+main{max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,36px) max(3vw,14px)}
+h1{font:600 clamp(28px,4.5vw,42px)/1.05 Outfit,Inter,sans-serif;margin:0 0 4px}
+h2{font:600 21px/1.2 Outfit,Inter,sans-serif;margin:0 0 10px}
+p{margin:0 0 8px;max-width:72ch}
+.sub{color:#55608f}
+.stage{background:#12205a;border-radius:16px;margin-top:14px;padding-bottom:10px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;margin-top:18px}
+@media(max-width:860px){.row2{grid-template-columns:minmax(0,1fr)}}
+.card{background:#fff;border:1px solid #d5dbf3;border-radius:16px;padding:16px}
+.light{background:#fff;color:#1a1f4d}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input,select,textarea{width:100%;min-height:44px;font:16px Inter,Arial,sans-serif;border-radius:10px;border:1px solid #b9c2ea;background:#fff;color:#1a1f4d;padding:6px 10px}
+textarea{min-height:110px;resize:vertical}
+.fld{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px}
+button{min-height:44px;padding:0 16px;border-radius:10px;font:600 15px Inter,Arial,sans-serif;cursor:pointer;border:1px solid #b9c2ea;background:#fff;color:#1a1f4d}
+button.hot{background:#2A2A90;border-color:#2A2A90;color:#fff}
+button.on{background:#dfe5fb;border-color:#2A2A90;color:#2A2A90}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #3f51c8;outline-offset:2px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.hint{font-size:14px;color:#55608f;margin-top:8px}
+.work{line-height:2;font-size:17px}
+.work .st{font-weight:600;color:#3f51c8;margin-top:6px}
+.work b{font-family:Outfit,Inter,sans-serif;font-size:19px}
+.work .ans{font:600 22px Outfit,Inter,sans-serif;background:#e3e8fb;color:#1d2470;border-radius:8px;padding:2px 10px;display:inline-block;margin-top:6px}
+.work .small{font-size:14px;color:#55608f}
+.err{color:#b3121f;font-weight:600}
+.found{font-size:14px;color:#55608f;margin-top:8px}
+.pp{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:10px}
+.pq{background:#fff;border:1px solid #d5dbf3;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.pq .ref{font-weight:600;color:#3f51c8;font-size:14px}
+.pq p{font-size:15px;margin:0}
+.pq .key{color:#2A2A90;font-weight:600}
+.small{font-size:14px;color:#55608f}
+[hidden]{display:none!important}
+h1,h2{color:#2A2A90}
+.warn{background:#fdecee;border:1px solid #f3b6bc;border-radius:10px;padding:8px 12px;margin-top:12px;color:#5c0a12;font-size:15px;line-height:1.6}
+.warn b{color:#b3121f}
+.warn ul{margin:4px 0 0;padding-left:20px}
+.brand{display:block;height:44px;width:auto;margin:0 0 12px}
+.stage{padding-bottom:16px}
+#scene{display:block;width:100%;height:clamp(300px,40vw,420px)}
+.say{padding:0 16px;color:#eef2ff;min-height:7.2em}
+.say h2{color:#fff;margin:8px 0 4px}
+.say p{color:#dbe3ff;font-size:16.5px;max-width:none;margin:0}
+.dots{display:flex;gap:6px;padding:10px 16px 0;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:#3a4c9c}
+.dots i.on{background:#fff}
+.ctl{padding:4px 16px 0;color:#eef2ff}
+.ctl label{display:flex;justify-content:space-between;gap:10px;margin:6px 0 0}
+.ctl input[type=range]{width:100%;height:44px;min-height:44px;padding:0;border:0;background:transparent;accent-color:#9db4ff}
+.ctl .btns{margin-top:4px}
+.fx{margin:10px 16px 0;background:#fff;color:#1a1f4d;border-radius:12px;padding:10px 14px;line-height:1.9;font-size:17px}
+.fx b{font-family:Outfit,Inter,sans-serif;font-size:19px;color:#2A2A90}
+.fx .big{font:600 24px Outfit,Inter,sans-serif;color:#2A2A90}
+button:disabled{opacity:.4;cursor:default}
+.pq .pc{font-size:13px;color:#55608f}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:3px 2px;white-space:nowrap}
+.fr span{padding:0 4px}
+.fr span+span{border-top:1.6px solid currentColor}
+.warn li b{font:inherit;font-weight:700}
+#scene{height:clamp(320px,40vw,420px)}
+.learn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px;margin:12px 16px 0}
+.learn section{background:#fff;color:#1a1f4d;border-radius:12px;padding:12px 14px}
+.learn h3{font:600 16px Outfit,Inter,sans-serif;color:#3f51c8;margin:0 0 4px}
+.learn ul{margin:0;padding-left:20px;font-size:15.5px}
+.learn p{font-size:15.5px;margin:0}
+.learn details{margin-top:8px}
+.learn summary{min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #2A2A90;border-radius:10px;font-weight:600;color:#2A2A90;cursor:pointer;list-style:none}
+.learn summary::-webkit-details-marker{display:none}
+.learn summary:focus-visible{outline:3px solid #3f51c8;outline-offset:2px}
+.learn details p{margin-top:8px;background:#e3e8fb;border-radius:8px;padding:8px 10px}
+</style>
+</head>
+<body>
+<main>
+ <img class="brand" src="bright-minds-logo.png" alt="Bright Minds: Let's Make Learning Easy">
+ <h1>Two-source interference and double slit lab</h1>
+ <p class="sub">Watch waves from two sources add up and cancel. Move a point along the screen to see why some places are bright and some are dark. Then use λ = ax/D with your own numbers and see the working step by step.</p>
+
+ <div class="stage">
+  <div class="btns" style="padding:10px 12px 10px;margin:0">
+   <button id="pause" aria-pressed="false">Pause</button>
+   <button id="slow" aria-pressed="false">Slow motion</button>
+   <button id="back">◀ Back</button>
+   <button id="next" class="hot" style="border-color:#9db4ff">Next ▶</button>
+   <button id="auto" aria-pressed="false">Watch all steps</button>
+  </div>
+  <canvas id="scene" aria-label="Moving picture of two sources or two slits making an interference pattern"></canvas>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <div class="say" aria-live="polite"><h2 id="sh"></h2><p id="st"></p></div>
+  <div class="ctl" id="ctl" hidden></div>
+  <div class="fx" id="fx" hidden></div>
+  <div class="learn" id="learn" hidden></div>
+ </div>
+
+ <div class="row2">
+  <div class="card">
+   <h2>Solve your numerical</h2>
+   <label for="mode">What do you need to find?</label>
+   <select id="mode"></select>
+   <div id="fields"></div>
+   <p class="hint" id="mhint"></p>
+   <h2 style="margin-top:22px">Or paste a question</h2>
+   <textarea id="qtext" placeholder="Paste or type the question, e.g. Light of wavelength 650 nm is incident on two slits 0.12 mm apart. The bright fringes on the screen are 7.5 cm apart. What is the distance from the slits to the screen?"></textarea>
+   <div class="btns"><button class="hot" id="read">Read the question</button><button id="clear">Clear</button></div>
+   <ul class="found" id="found"></ul>
+  </div>
+  <div class="card light">
+   <h2>Working</h2>
+   <div class="work" id="work" aria-live="polite"></div>
+   <div class="btns"><button id="see">See it in the picture</button></div>
+  </div>
+ </div>
+
+ <h2 style="margin-top:26px">Past-paper questions (Cambridge 9702)</h2>
+ <p class="sub">Press Load to set the question up, try it yourself, then compare with the working.</p>
+ <div class="pp" id="pp"></div>
+ <p class="small" style="margin-top:14px">The questions are summarised, not copied; see the original paper for the full wording and figure. Where the paper gives a diagram, the values read from it are typed in for you.</p>
+</main>
+<script>
+{
+const $ = i => document.getElementById(i);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SUP = {'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const sup = e => String(e).split('').map(c => SUP[c]).join('');
+function sf(x, n = 3){
+  if (!isFinite(x)) return '—'; if (x === 0) return '0';
+  const e = Math.floor(Math.log10(Math.abs(x)));
+  if (e >= 5 || e <= -4){ let m = +(x/10**e).toFixed(n-1), ee = e; if (Math.abs(m) >= 10){ m /= 10; ee++; } return m.toFixed(n-1) + ' × 10' + sup(ee); }
+  if (e >= n) return String(+x.toPrecision(n));
+  return x.toPrecision(n).replace(/e\+?(-?\d+)/, (_, p) => ' × 10' + sup(p));
+}
+function num(s){
+  if (s == null) return NaN; s = String(s).trim().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, c => ({'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-'})[c]);
+  s = s.replace(/[×x]\s*10\s*\^?\s*([−-]?\d+)/i, 'e$1').replace(/−/g, '-').replace(/\s+/g, '').replace(/(\d),(?=\d{3}(\D|$))/g, '$1');
+  const f = s.match(/^(-?\d*\.?\d+)\/(\d*\.?\d+)$/); if (f) return +f[1] / +f[2];
+  return s === '' ? NaN : +s;
+}
+const fr = (a, b) => '<span class="fr"><span>' + a + '</span><span>' + b + '</span></span>';
+const LENU = {'m':1, 'cm':0.01, 'mm':1e-3, 'μm':1e-6, 'nm':1e-9}, FU = {'Hz':1, 'kHz':1e3, 'MHz':1e6, 'GHz':1e9, 'THz':1e12}, VU = {'m s⁻¹':1, 'cm s⁻¹':0.01}, TU = {'s':1, 'ms':1e-3, 'μs':1e-6};
+// ---------------- drawing helpers (logo blues only)
+const C = {pale:'#dbe3ff', soft:'#a9bbff', line:'#7f9bff', mid:'#5573ee', dim:'#8290cc', grid:'#34479b', white:'#ffffff'};
+const F = (g, s = 13, b = 600) => { g.font = b + ' ' + s + 'px Inter, Arial, sans-serif'; };
+function txt(g, s, x, y, col = C.pale, size = 13, al = 'left', W = 1e9){ F(g, size); g.fillStyle = col; const w = g.measureText(s).width; let X = al === 'center' ? x - w/2 : al === 'right' ? x - w : x; X = Math.max(4, Math.min(W - w - 4, X)); g.fillText(s, X, y); return w; }
+function seg(g, x1, y1, x2, y2, col = C.pale, lw = 2, dash){ g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash || []); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.setLineDash([]); }
+function arr(g, x1, y1, x2, y2, col = C.white, lw = 2, hd = 9){ seg(g, x1, y1, x2, y2, col, lw); const a = Math.atan2(y2 - y1, x2 - x1); g.fillStyle = col; g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - hd*Math.cos(a - .42), y2 - hd*Math.sin(a - .42)); g.lineTo(x2 - hd*Math.cos(a + .42), y2 - hd*Math.sin(a + .42)); g.fill(); }
+function both(g, x1, y1, x2, y2, col = C.white, lw = 1.6){ const mx = (x1 + x2)/2, my = (y1 + y2)/2; arr(g, mx, my, x1, y1, col, lw, 7); arr(g, mx, my, x2, y2, col, lw, 7); }
+function dimH(g, x1, x2, y, lab, W, below){ both(g, x1, y, x2, y); txt(g, lab, (x1 + x2)/2, below ? y + 16 : y - 6, C.white, 13, 'center', W); }
+function curve(g, x0, x1, fn, col, lw = 3, dash){ g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash || []); g.beginPath(); for (let x = x0; x <= x1 + .01; x += 2){ const y = fn(x); x === x0 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); g.setLineDash([]); }
+function dot(g, x, y, r = 6, col = C.white){ g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+// ---------------- state of the solver
+let st = {mode:'', vals:{}, note:''};
+const unitOf = k => (st.vals[k] && st.vals[k].u) || Object.keys(Q[k].u || {'':1})[0];
+const raw = k => (st.vals[k] && st.vals[k].v) || '';
+const si = k => { const v = num(raw(k)); return isFinite(v) ? v * (Q[k].u ? Q[k].u[unitOf(k)] : 1) : NaN; };
+const has = k => isFinite(si(k));
+const given = k => { const r = raw(k).trim(), u = unitOf(k); return (/e/i.test(r) ? sf(num(r), 2) : r) + (u && u !== '°' ? ' ' + u : u); };
+function best(x, U){                                   // a length or frequency in a friendly unit
+  const L = Object.entries(U).filter(([u]) => u !== 'cm' || (x >= .01 && x < 1)).sort((a, b) => b[1] - a[1]);
+  const p = L.find(([u, f]) => Math.abs(x)/f >= 0.9999) || L[L.length - 1]; return sf(x/p[1]) + ' ' + p[0];
+}
+const ansU = (k, x) => { const a = sf(x/Q[k].u[unitOf(k)]) + ' ' + unitOf(k); if (st.vals[k] && st.vals[k].u) return a; const b = best(x, Q[k].u); return a === b ? a : a + ' (= ' + b + ')'; };
+// ---------------- a wave field on a grid: re + i·im at every cell, animated as Re(U e^(−iωt)); values from adding wavelets, not drawn by hand
+function field(nx, ny, fn){ const a = new Float32Array(nx*ny), b = new Float32Array(nx*ny); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++){ const u = fn((i + .5)/nx, (j + .5)/ny); a[j*nx + i] = u[0]; b[j*nx + i] = u[1]; } const c = document.createElement('canvas'); c.width = nx; c.height = ny; return {nx, ny, a, b, c, im:c.getContext('2d').createImageData(nx, ny)}; }
+function showField(g, f, x, y, w, h, ph, gain = 1, keep = 1){ const C0 = Math.cos(ph), S0 = Math.sin(ph), d = f.im.data; for (let i = 0; i < f.a.length; i++){ let v = gain*(f.a[i]*C0 + f.b[i]*S0); v = Math.max(-1, Math.min(1, v))*.5 + .5; d[4*i] = 18 + v*190; d[4*i + 1] = 32 + v*185; d[4*i + 2] = 90 + v*165; d[4*i + 3] = 255; } f.c.getContext('2d').putImageData(f.im, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(f.c, x, y, w, h); }
+const cache = {}; const memo = (key, make) => { if (!cache[key]){ const K = Object.keys(cache); if (K.length > 14) delete cache[K[0]]; cache[key] = make(); } return cache[key]; };
+let view = {};
+const Q = {
+  lam:{l:'Wavelength λ', u:{'nm':1e-9,'m':1,'cm':.01,'mm':1e-3,'μm':1e-6}},
+  f:  {l:'Or: frequency f (light or microwaves, c = 3.00 × 10⁸ m s⁻¹)', u:{'Hz':1,'GHz':1e9,'THz':1e12}},
+  a:  {l:'Slit separation a', u:{'mm':1e-3,'m':1,'cm':.01,'μm':1e-6}},
+  D:  {l:'Distance from slits to screen D', u:{'m':1,'cm':.01}},
+  w:  {l:'Distance measured across the fringes', u:{'mm':1e-3,'m':1,'cm':.01}},
+  N:  {l:'Number of fringe spacings in that distance (type 1 for one spacing)'},
+  m:  {l:'Optional: how far is this fringe from the centre? (bright: 1, 2, 3 …; dark: 0.5, 1.5, 2.5 …)'},
+  pd: {l:'Path difference', u:{'nm':1e-9,'m':1,'cm':.01,'mm':1e-3}},
+  ord:{l:'Or: the path difference in wavelengths (bright: 0, 1, 2 …; dark: 0.5, 1.5 …)'},
+  src:{l:'The sources are', opt:[['0','in phase'],['180','in antiphase (180° apart)']]},
+  kl: {l:'Wavelength is multiplied by'}, ka:{l:'Slit separation a is multiplied by'}, kD:{l:'Distance D is multiplied by'}, kx:{l:'Fringe spacing x is multiplied by'},
+  A1: {l:'Amplitude of wave 1'}, A2:{l:'Amplitude of wave 2 (same unit)'}, ph:{l:'Phase difference where they meet', u:{'°':1}}
+};
+const c0 = 3e8;
+const MODES = {
+  axd:{n:'λ, a, x or D for a double slit  (λ = ax/D)', f:['lam','f','a','D','w','N','m'], h:'Leave empty the one you need to find. For the fringe spacing x, leave the distance across the fringes empty.',
+    mis:['x is the distance from one bright fringe to the <b>next</b>. Across 5 bright fringes there are only <b>4</b> spacings.', 'Change all lengths to metres first: a is usually in mm, x in mm, λ in nm.', 'a is the distance between the <b>centres</b> of the slits, not the width of one slit.'],
+    go(o){ let l = si('lam'), a = si('a'), D = si('D'), N = has('N') ? num(raw('N')) : 1, x = has('w') ? si('w')/N : NaN; const A = [];
+      if (!has('lam') && has('f')){ l = c0/si('f'); o.head('Wavelength'); o.say('λ = ' + fr('c', 'f') + ' = 3.00 × 10⁸ / ' + given('f') + ' = <b>' + sf(l) + ' m</b>'); }
+      if (has('w') && !has('N')){ o.err('Type the number of fringe spacings in that distance. Count the spaces on the diagram; type 1 if it is from one fringe to the next.'); return; } if (!(N > 0)){ o.err('The number of spacings must be more than 0.'); return; }
+      const miss = [['λ', l], ['a', a], ['D', D], ['x', x]].filter(p => !(p[1] > 0)).map(p => p[0]);
+      if (miss.length > 1){ o.err('Give three of λ, a, D and the fringe spacing. Still needed: ' + miss.join(', ') + ' (one of them is the answer).'); return; }
+      if (has('w')){ o.head('Fringe spacing'); o.say(N === 1 ? 'x = ' + given('w') + ' = ' + sf(x) + ' m' : 'x = ' + given('w') + ' ÷ ' + sf(N, 3).replace(/\.0+$/, '') + ' = <b>' + sf(x) + ' m</b>'); }
+      o.head('Double-slit formula'); o.say('λ = ' + fr('a x', 'D'));
+      const s = v => sf(v) + ' m';
+      if (!miss.length){ const q = a*x/D; o.say('a x / D = ' + sf(q) + ' m, compared with λ = ' + s(l)); Math.abs(q - l) > .03*l ? o.err('These do not agree. One box may be left over: empty the one you need to find.') : o.say('They agree.'); }
+      else if (miss[0] === 'λ'){ l = a*x/D; o.say('λ = ' + fr(s(a) + ' × ' + s(x), s(D)) + ' = <b>' + s(l) + '</b>'); A.push('λ = ' + sf(l) + ' m (= ' + best(l, LENU) + ')'); }
+      else if (miss[0] === 'a'){ a = l*D/x; o.say('a = ' + fr('λ D', 'x') + ' = ' + fr(s(l) + ' × ' + s(D), s(x)) + ' = <b>' + s(a) + '</b>'); A.push('a = ' + sf(a) + ' m' + (a < .01 ? ' (= ' + best(a, LENU) + ')' : '')); }
+      else if (miss[0] === 'D'){ D = a*x/l; o.say('D = ' + fr('a x', 'λ') + ' = ' + fr(s(a) + ' × ' + s(x), s(l)) + ' = <b>' + s(D) + '</b>'); A.push('D = ' + sf(D) + ' m'); }
+      else { x = l*D/a; o.say('x = ' + fr('λ D', 'a') + ' = ' + fr(s(l) + ' × ' + s(D), s(a)) + ' = <b>' + s(x) + '</b>'); A.push('x = ' + sf(x) + ' m' + (x < 1 ? ' (= ' + best(x, LENU) + ')' : '')); }
+      if (has('m')){ const m = num(raw('m')), e = Math.abs(m - Math.round(m)), dk = Math.abs(e - .5) < .01; o.head('This fringe'); if (e > .01 && !dk) o.err('Type a whole number for a bright fringe, or a half (0.5, 1.5 …) for a dark one.'); else { o.say((dk ? 'dark' : 'bright') + ' fringe: path difference = ' + m + ' λ = <b>' + sf(m*l) + ' m</b>'); o.say('distance from the centre = ' + m + ' x = <b>' + sf(m*x) + ' m</b>'); A.push('path difference = ' + sf(m*l) + ' m', 'distance from centre = ' + sf(m*x) + ' m (= ' + best(m*x, LENU) + ')'); } }
+      if (A.length) o.ans(A.join(';  ')); if (x > D/3) o.err('Check the values: x is not small compared with D here, so λ = ax/D does not work well.'); view = {kind:'slit', l, a, D, x}; }},
+  path:{n:'bright or dark? path difference and phase difference', f:['lam','pd','ord','src'], h:'Give λ and the path difference, or give the path difference in wavelengths.',
+    mis:['The path difference is the <b>difference</b> between the two distances, not their sum.', 'One wavelength of path difference is 360°, not 180°.', 'If the sources are in antiphase, bright and dark change places.'],
+    go(o){ let l = si('lam'), p = si('pd'), m = num(raw('ord')); const anti = raw('src') === '180';
+      if (isFinite(m)){ if (l > 0){ p = m*l; o.head('Path difference'); o.say('path difference = ' + m + ' × λ = ' + m + ' × ' + given('lam') + ' = <b>' + ansU('pd', p) + '</b>'); } }
+      else if (l > 0 && isFinite(p)){ m = Math.abs(p)/l; o.head('Path difference in wavelengths'); o.say(fr('path difference', 'λ') + ' = ' + given('pd') + ' ÷ ' + given('lam') + ' = <b>' + sf(m) + '</b>'); }
+      else { o.err('Give λ and the path difference, or the path difference in wavelengths.'); return; }
+      const ph = m*360; o.head('Phase difference'); o.say('1 wavelength = 360°, so ' + sf(m) + ' × 360° = <b>' + sf(ph) + '°</b>'); let e = m; if (anti){ e = m + .5; o.say('The sources are already 180° apart: add 180°, total ' + sf(ph + 180) + '°'); }
+      const d = Math.abs(e - Math.round(e)); const r = d < .02 ? 'in phase: constructive interference, a maximum (bright / loud)' : Math.abs(d - .5) < .02 ? 'in antiphase: destructive interference, a minimum (dark / quiet)' : 'neither exactly in phase nor in antiphase: between a maximum and a minimum';
+      o.say('The waves meet ' + r + '.'); o.ans((isFinite(p) && l > 0 ? 'path difference = ' + ansU('pd', p) + ';  ' : '') + 'phase difference = ' + sf(ph + (anti ? 180 : 0)) + '°;  ' + (d < .02 ? 'maximum' : Math.abs(d - .5) < .02 ? 'minimum' : 'in between')); view = {kind:'path', m, anti}; }},
+  change:{n:'what happens to the fringes when something changes', f:['kl','ka','kD','kx'], h:'Type what each one is multiplied by (1 for no change). Leave empty the one you need to find.',
+    mis:['x is proportional to λ and to D, but <b>inversely</b> proportional to a.', 'A change “by 0.90 m” is not the same as “to 0.90 m”: work out the new distance first.'],
+    go(o){ const v = {kl:num(raw('kl')), ka:num(raw('ka')), kD:num(raw('kD')), kx:num(raw('kx'))}, miss = Object.keys(v).filter(q => !(v[q] > 0)); if (miss.length !== 1){ o.err('Fill in three boxes and leave one empty.'); return; }
+      o.head('Use ratios'); o.say('x = ' + fr('λ D', 'a') + ', so (x factor) = (λ factor) × (D factor) ÷ (a factor)'); const q = miss[0], r = q === 'kx' ? v.kl*v.kD/v.ka : q === 'ka' ? v.kl*v.kD/v.kx : q === 'kD' ? v.kx*v.ka/v.kl : v.kx*v.ka/v.kD, nm = {kl:'λ', ka:'a', kD:'D', kx:'x'}; v[q] = r;
+      o.say({kx:sf(v.kl) + ' × ' + sf(v.kD) + ' ÷ ' + sf(v.ka), ka:'a factor = ' + sf(v.kl) + ' × ' + sf(v.kD) + ' ÷ ' + sf(v.kx), kD:'D factor = ' + sf(v.kx) + ' × ' + sf(v.ka) + ' ÷ ' + sf(v.kl), kl:'λ factor = ' + sf(v.kx) + ' × ' + sf(v.ka) + ' ÷ ' + sf(v.kD)}[q] + ' = <b>' + sf(r) + '</b>'); o.ans('new ' + nm[q] + ' = ' + sf(r) + ' × old ' + nm[q]); view = {kind:'change', kx:v.kx}; }},
+  amp:{n:'the resultant amplitude and intensity when two waves meet', f:['A1','A2','ph'], h:'Use 0° for waves that meet in phase and 180° for waves that meet in antiphase.', mis:['Add the <b>displacements</b> (or amplitudes), never the intensities, when coherent waves meet.', 'Intensity ∝ (amplitude)²: twice the amplitude is four times the intensity.'],
+    go(o){ const a = num(raw('A1')), b = num(raw('A2')), p = si('ph'); if (!(a >= 0) || !(b >= 0) || !isFinite(p)){ o.err('Give both amplitudes and the phase difference.'); return; } const q = ((p % 360) + 360) % 360; if (q !== 0 && q !== 180){ o.err('Use 0° or 180°. Other angles are not needed for this course.'); return; }
+      const A = q ? Math.abs(a - b) : a + b; o.head('Resultant amplitude'); o.say((q ? 'In antiphase the waves subtract: ' + sf(Math.max(a, b)) + ' − ' + sf(Math.min(a, b)) : 'In phase the amplitudes add: ' + sf(a) + ' + ' + sf(b)) + ' = <b>' + sf(A) + '</b>'); o.head('Intensity'); o.say('I ∝ (amplitude)², so compare ' + sf(A) + '² = <b>' + sf(A*A) + '</b> with the other cases'); o.ans('amplitude = ' + sf(A)); view = {kind:'path', m:q ? .5 : 0, A1:a, A2:b}; }}
+};
+const START = {mode:'axd', vals:{lam:{v:'650'}, a:{v:'0.12'}, w:{v:'7.5', u:'cm'}, N:{v:'1'}}};
+
+// ---------------- pictures: two-source field from two circular waves added at every point
+const OM = 2.6;
+const tag = (g, s, x, y, W, al = 'center') => { F(g, 13); const w = g.measureText(s).width + 14, X = Math.max(2, Math.min(W - w - 2, al === 'center' ? x - w/2 : x)); g.fillStyle = 'rgba(18,32,90,.9)'; g.fillRect(X, y - 15, w, 21); g.fillStyle = C.white; g.fillText(s, X + 7, y); };
+// the tank is never much wider than it is tall, so that several maxima fit; it is centred in the picture
+function geo(w, h){ const W = Math.min(w, 1.7*h), ox = (w - W)/2, l = Math.min(h/15, W/21), a = 5.5*l, x0 = 30, xs = W - 52; return {W, ox, l, a, x0, xs, y1:h/2 - a/2, y2:h/2 + a/2, cy:h/2}; }
+function tankOf(g, w, h, t, dph, body){ const G = geo(w, h), f = memo('two' + Math.round(w) + 'x' + Math.round(h) + 'p' + dph, () => two(G.W, h, G, dph)); g.save(); g.translate(G.ox, 0); g.beginPath(); g.rect(0, 0, G.W, h); g.clip(); showField(g, f, 0, 0, G.W, h, OM*t, 1); body(G); g.restore(); }
+function two(w, h, G, dph){ const k = 2*Math.PI/G.l, nx = Math.round(Math.min(240, w/3)), ny = Math.round(nx*h/w); return field(nx, ny, (u, v) => { const x = u*w, y = v*h; let R = 0, I = 0; [[G.y1, 0], [G.y2, dph]].forEach(([q, p0]) => { const r = Math.hypot(x - G.x0, y - q), A = .5*Math.sqrt(3*G.l/(r + 1.2*G.l)), p = k*r - p0; R += A*Math.cos(p); I += A*Math.sin(p); }); return [R, I]; }); }
+const pdAt = (G, y) => (Math.hypot(G.xs - G.x0, y - G.y2) - Math.hypot(G.xs - G.x0, y - G.y1))/G.l;         // path difference S2 − S1, in λ (positive above the centre)
+const yFor = (G, m) => { let a = G.cy - 4000, b = G.cy + 4000; for (let i = 0; i < 60; i++){ const c = (a + b)/2; pdAt(G, c) > m ? a = c : b = c; } return (a + b)/2; };
+function strip(g, G, h, I){ for (let y = 0; y < h; y += 2){ const q = I(y); g.fillStyle = 'rgb(' + Math.round(18 + 237*q) + ',' + Math.round(32 + 223*q) + ',' + Math.round(90 + 165*q) + ')'; g.fillRect(G.xs, y, 26, 2.5); } g.strokeStyle = C.soft; g.lineWidth = 1; g.strokeRect(G.xs, .5, 26, h - 1); }
+const I2 = m => Math.cos(Math.PI*m)**2;
+function src(g, G){ dot(g, G.x0, G.y1, 7); dot(g, G.x0, G.y2, 7); txt(g, 'S₁', G.x0 - 8, G.y1 - 12, C.white, 14, 'left'); txt(g, 'S₂', G.x0 - 8, G.y2 + 24, C.white, 14, 'left'); }
+function traces(g, w, y, H, m, t, A1 = 1, A2 = 1){                         // the two waves arriving at one point, and their sum, against time
+  const x0 = 12, x1 = w - 12, n = (x1 - x0)/3 - 12, om = 2*Math.PI, amp = H*.2, sc = 2/(A1 + A2 || 1), lab = ['wave from S₁', 'wave from S₂', 'sum'], fn = [u => A1*sc*Math.cos(om*(u*2 + t*.5)), u => A2*sc*Math.cos(om*(u*2 + t*.5 - m)), u => A1*sc*Math.cos(om*(u*2 + t*.5)) + A2*sc*Math.cos(om*(u*2 + t*.5 - m))];   // time runs to the right; the wave from S2 arrives m periods later
+  fn.forEach((f, i) => { const X = x0 + i*(n + 18), cy = y + H*.6; seg(g, X, cy, X + n, cy, C.grid, 1); curve(g, X, X + n, x => cy - amp*.95*f((x - X)/n), [C.line, C.soft, C.white][i], i === 2 ? 3.5 : 2.5); txt(g, lab[i], X + n/2, y + 11, [C.line, C.soft, C.white][i], 12, 'center', w); txt(g, 'time →', X + n, cy + amp*2 + 12 > y + H - 2 ? y + H - 3 : cy + amp*2 + 12, C.pale, 11, 'right', w); if (i < 2) txt(g, i ? '=' : '+', X + n + 9, cy + 6, C.white, 18, 'center', w); });
+}
+const word = m => { const d = Math.abs(m - Math.round(m)); return d < .02 ? 'in step: bright (maximum)' : Math.abs(d - .5) < .02 ? 'exactly out of step: dark (minimum)' : 'in between'; };
+// fringes seen face-on, with true spacing: pxmm pixels for 1 mm on the screen
+function fringes(g, x, y, W, H, xmm, pxmm){ for (let i = 0; i < W; i += 1.5){ const q = I2((i - W/2)/(xmm*pxmm)); g.fillStyle = 'rgb(' + Math.round(18 + 237*q) + ',' + Math.round(32 + 223*q) + ',' + Math.round(90 + 165*q) + ')'; g.fillRect(x + i, y, 2, H); } g.strokeStyle = C.soft; g.lineWidth = 1; g.strokeRect(x, y, W, H); }
+// light: plane waves reach two slits, a wave leaves each slit, and the waves overlap on the screen. aF = slit separation as a part of the height, Dpx = distance to the screen in px
+function slitPic(g, w, h, aF, Dpx, lab, t, o = {}){
+  const H = h*.5, xb = Math.max(66, w*.2), D = Math.min(Dpx, w - xb - 32), W = xb + D + 26, l = Math.max(8, Math.min(10, w/60)), a = H*aF, cy = H/2, k = 2*Math.PI/l;
+  const f = memo(['slit', w, h, aF, D].join(), () => { const nx = Math.round(Math.min(420, W/1.9)), ny = Math.round(nx*H/W); return field(nx, ny, (u, v) => { const x = u*W - xb, y = v*H; if (x < 0) return [.8*Math.cos(k*x), .8*Math.sin(k*x)]; let R = 0, I = 0; for (const q of [cy - a/2, cy + a/2]){ const r = Math.hypot(x, y - q), A = .55*Math.sqrt(5*l/(r + 3*l)); R += A*Math.cos(k*r); I += A*Math.sin(k*r); } return [R, I]; }); });
+  showField(g, f, 0, 0, W, H, OM*1.6*t, 1);
+  g.fillStyle = C.white; const op = 4; g.fillRect(xb - 4, 0, 8, cy - a/2 - op); g.fillRect(xb - 4, cy - a/2 + op, 8, a - 2*op); g.fillRect(xb - 4, cy + a/2 + op, 8, H - cy - a/2 - op);
+  const pd = y => (Math.hypot(D, y - cy - a/2) - Math.hypot(D, y - cy + a/2))/l, yS = o.upto == null ? H : o.upto*H;
+  g.fillStyle = '#12205a'; g.fillRect(W - 26, 0, 26, H); for (let y = 0; y < yS; y += 1.5){ const q = I2(pd(y)); g.fillStyle = 'rgb(' + Math.round(18 + 237*q) + ',' + Math.round(32 + 223*q) + ',' + Math.round(90 + 165*q) + ')'; g.fillRect(W - 26, y, 26, 2); } g.strokeStyle = C.soft; g.lineWidth = 1; g.strokeRect(W - 26, .5, 26, H - 1);
+  both(g, xb - 14, cy - a/2, xb - 14, cy + a/2); tag(g, lab.a, xb - 20, H - 8, w); tag(g, 'double slit', xb, 18, w); tag(g, 'screen', W - 13, 18, w); dimH(g, xb, W - 26, H + 12, lab.D, w, true);
+  return {xb, cy, a, D, H, W, pd};
+}
+const S = [
+ {h:'Two sources in step', t:'Two dippers in a <b>ripple tank</b> make waves of the same frequency, in step. Where a crest meets a crest the waves <b>add</b>: big waves. Where a crest meets a trough they <b>cancel</b>: calm water. This is <b>interference</b>. The strip on the right shows how strong the wave is along the edge.',
+  draw(g, w, h, {t}){ tankOf(g, w, h, t, 0, G => { src(g, G); strip(g, G, h, y => I2(pdAt(G, y))); }); }},
+ {h:'Path difference', dur:16, t:({v}) => 'P is a point on the screen. ' + (v > 0 ? 'The wave from S₂ travels further than the wave from S₁. The extra distance is the <b>path difference</b>.' : v < 0 ? 'Now the wave from S₁ travels further than the wave from S₂. The extra distance is the <b>path difference</b>.' : 'P is opposite the middle, so both waves travel the same distance. The <b>path difference</b> is zero.') + ' Move P: when the path difference is a whole number of wavelengths, the waves arrive in step.',
+  s:{l:'Path difference ', a:-1.5, z:1.5, d:.25, v:1, f:v => Math.abs(v).toFixed(2) + ' λ'}, fx:({v}) => 'path difference = ' + Math.abs(v).toFixed(2) + ' λ, &nbsp; phase difference = ' + Math.abs(v)*360 + '° &nbsp;→&nbsp; <b>' + word(v) + '</b>',
+  draw(g, w, h, {t, v}){ const H = h*.68; tankOf(g, w, H, t, 0, G => { g.fillStyle = 'rgba(18,32,90,.4)'; g.fillRect(0, 0, G.W, H); strip(g, G, H, y => I2(pdAt(G, y))); const y = yFor(G, v); seg(g, G.x0, G.y1, G.xs, y, C.white, 2.5); seg(g, G.x0, G.y2, G.xs, y, C.white, 2.5, [7, 5]); src(g, G); dot(g, G.xs, y, 8); txt(g, 'P', G.xs + 32, y + 5, C.white, 16, 'left', G.W); }); traces(g, w, H + 6, h - H - 6, v, t); }},
+ {h:'The rule for maxima and minima', t:'This is for two sources that are <b>in phase</b>. If the sources are in antiphase, the two lines change places.',
+  fx:() => '<b>maximum (bright, loud)</b>: path difference = 0, λ, 2λ, 3λ … = nλ &nbsp; (phase difference 0°, 360° …)<br><b>minimum (dark, quiet)</b>: path difference = ' + fr(1, 2) + 'λ, ' + fr(3, 2) + 'λ … = (n + ' + fr(1, 2) + ')λ &nbsp; (phase difference 180°, 540° …)',
+  draw(g, w, h, {t}){ tankOf(g, w, h, t, 0, G => { src(g, G); strip(g, G, h, y => I2(pdAt(G, y))); [-1.5, -1, -.5, 0, .5, 1, 1.5].forEach(m => { const y = yFor(G, m), q = Math.abs(m); if (y > 14 && y < h - 8) tag(g, q === .5 ? '½λ  min' : q === 1.5 ? '1½λ  min' : m ? '1λ  max' : '0  max', G.xs - 44, y + 5, G.W); }); }); }},
+ {h:'The sources must be coherent', t:({b}) => b === 'yes' ? '<b>Coherent</b> sources keep a <b>constant phase difference</b>. They must have the same frequency. The pattern stays still, so you can see the fringes. Similar amplitudes make the dark places properly dark.' : 'These sources keep changing their phase difference. The pattern jumps about all the time, so on average every place gets the same: <b>no fringes are seen</b>. Two separate lamps are like this.',
+  b:[['yes', 'Coherent'], ['no', 'Not coherent']],
+  draw(g, w, h, {t, b}){ const j = b === 'yes' ? 0 : [0, 2.1, 4.4, 1.2, 5.3, 3.1, .6, 3.9][Math.floor(t/.45) % 8]; tankOf(g, w, h, t, j, G => { src(g, G); strip(g, G, h, y => b === 'yes' ? I2(pdAt(G, y)) : .5); }); }},
+ {h:'The same with sound and microwaves', dur:18, t:({b}) => b === 'sound' ? 'Two loudspeakers joined to <b>one signal generator</b> are coherent. Walk along a line in front of them with a microphone: the sound goes loud, quiet, loud, quiet. (Light bands are compressions. The generator is not drawn.)' : 'A metal plate with <b>two gaps</b> in front of one microwave transmitter gives two coherent sources. Move a receiver along a line: the reading goes high, low, high, low. (The transmitter is on the left, not drawn.)',
+  b:[['sound', 'Sound'], ['micro', 'Microwaves']],
+  draw(g, w, h, {t, b}){ tankOf(g, w, h, t, 0, G => { const X0 = G.xs + 2, aw = G.W - X0 - 8, u = .5 - .5*Math.cos(t*.38), y = 16 + (h - 32)*u, I = I2(pdAt(G, y)); g.fillStyle = '#12205a'; g.fillRect(X0, 0, G.W - X0, h); g.strokeStyle = C.soft; g.lineWidth = 2; g.beginPath(); for (let q = 0; q <= h; q += 2){ const x = X0 + 2 + aw*I2(pdAt(G, q)); q ? g.lineTo(x, q) : g.moveTo(x, q); } g.stroke();
+   seg(g, X0, 0, X0, h, C.white, 1.5, [5, 5]); seg(g, X0, y, X0 + 2 + aw*I, y, C.white, 3); dot(g, X0, y, 8); tag(g, (b === 'sound' ? (I > .85 ? 'LOUD' : I < .15 ? 'quiet' : 'microphone') : (I > .85 ? 'HIGH' : I < .15 ? 'low' : 'receiver')), X0 - 64, Math.max(20, Math.min(h - 8, y + 5)), G.W);
+   [G.y1, G.y2].forEach(q => { g.fillStyle = C.white; if (b === 'sound'){ g.fillRect(4, q - 9, 12, 18); g.beginPath(); g.moveTo(16, q - 9); g.lineTo(30, q - 19); g.lineTo(30, q + 19); g.lineTo(16, q + 9); g.fill(); } }); if (b !== 'sound'){ g.fillStyle = '#12205a'; g.fillRect(0, 0, G.x0 - 3, h); g.fillStyle = C.white; g.fillRect(G.x0 - 4, 0, 8, G.y1 - 7); g.fillRect(G.x0 - 4, G.y1 + 7, 8, G.y2 - G.y1 - 14); g.fillRect(G.x0 - 4, G.y2 + 7, 8, h - G.y2 - 7); tag(g, 'metal plate with two gaps', G.x0, 20, G.W); } else tag(g, 'two loudspeakers', 20, 20, G.W); }); }},
+ {h:'Light: the double slit', dur:18, t:'Light from a laser reaches two narrow slits. Each slit <b>diffracts</b> the light, so a wave spreads out from each one. The slits are coherent because the same light wave feeds both. Follow the dot down the screen: bright where the waves arrive in step, dark where they are out of step. (Not to scale: real light waves are far too small to draw.)',
+  draw(g, w, h, {t}){ const u = Math.min(1, (t % 15)/11), B = slitPic(g, w, h, .3, w, {a:'a', D:'D'}, t, {upto:u}), y = Math.max(5, Math.min(B.H - 5, u*B.H)), m = Math.abs(B.pd(y)), W = w - 40, Y = h*.73, K = h*.13;
+   if (u < 1){ seg(g, B.xb, B.cy - B.a/2, B.W - 26, y, C.white, 2); seg(g, B.xb, B.cy + B.a/2, B.W - 26, y, C.white, 2, [7, 5]); dot(g, B.W - 26, y, 7); }
+   for (let i = 0; i < W*u; i += 1.5){ const q = I2(B.pd(i/W*B.H)); g.fillStyle = 'rgb(' + Math.round(18 + 237*q) + ',' + Math.round(32 + 223*q) + ',' + Math.round(90 + 165*q) + ')'; g.fillRect(20 + i, Y, 2, K); } g.strokeStyle = C.soft; g.lineWidth = 1; g.strokeRect(20, Y, W, K); txt(g, 'the screen, seen from the front', 20, Y - 8, C.pale, 12);
+   if (u < 1) txt(g, 'path difference here = ' + m.toFixed(1) + ' λ', w/2, Y + K + 24, C.white, 14, 'center', w); else { const y1 = B.cy; let yb = y1; while (yb > 0 && -B.pd(yb) > -1 && B.pd(yb) < 1) yb -= .5; const xA = 20 + yb/B.H*W, xB = 20 + y1/B.H*W; dimH(g, xA, xB, Y + K + 12, 'x', w, true); } }},
+ {h:'Move the slits closer', t:'a is the distance between the slits and x is the distance from one bright fringe to the next. Make a <b>smaller</b>: the fringes get <b>further apart</b>. (λ = 600 nm, D = 2.0 m.)',
+  s:{l:'Slit separation a ', a:.2, z:.8, d:.1, v:.4, f:v => v.toFixed(1) + ' mm'}, fx:({v}) => 'x = ' + fr('λD', 'a') + ' = ' + fr('600 × 10⁻⁹ × 2.0', v.toFixed(1) + ' × 10⁻³') + ' = ' + sf(1.2e-3/v) + ' m = <b>' + sf(1.2/v) + ' mm</b>',
+  draw(g, w, h, {t, v}){ slitPic(g, w, h, .62*v, w*.6, {a:'a = ' + v.toFixed(1) + ' mm', D:'D = 2.0 m'}, t); const y = h*.73, H = h*.13, W = w - 40, k = W/30; fringes(g, 20, y, W, H, 1.2/v, k); dimH(g, w/2, w/2 + k*1.2/v, y + H + 12, 'x = ' + sf(1.2/v) + ' mm', w, true); txt(g, '30 mm of the screen, seen from the front', 20, y - 8, C.pale, 12); }},
+ {h:'Move the screen away', t:'Make D <b>bigger</b>: the fringes get <b>further apart</b>. They also get dimmer. A longer wavelength also gives wider fringes. (λ = 600 nm, a = 0.40 mm.)',
+  s:{l:'Distance to the screen D ', a:1, z:3, d:.5, v:2, f:v => v.toFixed(1) + ' m'}, fx:({v}) => 'x = ' + fr('λD', 'a') + ' = ' + fr('600 × 10⁻⁹ × ' + v.toFixed(1), '0.40 × 10⁻³') + ' = ' + sf(1.5e-3*v) + ' m = <b>' + sf(1.5*v) + ' mm</b>',
+  draw(g, w, h, {t, v}){ const D0 = w - Math.max(66, w*.2) - 32; slitPic(g, w, h, .3, D0*v/3, {a:'a = 0.40 mm', D:'D = ' + v.toFixed(1) + ' m'}, t); const y = h*.73, H = h*.13, W = w - 40, k = W/30; fringes(g, 20, y, W, H, 1.5*v, k); dimH(g, w/2, w/2 + k*1.5*v, y + H + 12, 'x = ' + sf(1.5*v) + ' mm', w, true); txt(g, '30 mm of the screen, seen from the front', 20, y - 8, C.pale, 12); }},
+ {h:'The formula', t:'Put the results together: x gets bigger with λ and D, and smaller with a. To measure x well, measure across <b>many</b> fringes and divide by the number of <b>spaces</b>. Watch the ruler count: 7 bright fringes have 6 spaces, and here they measure 18.0 mm.',
+  fx:() => '<span class="big">λ = ' + fr('a x', 'D') + '</span><br>x = ' + fr('18.0 mm', 6) + ' = 3.00 mm<br>λ = ' + fr('0.40 × 10⁻³ × 3.00 × 10⁻³', '2.0') + ' = <b>6.0 × 10⁻⁷ m</b> (600 nm)',
+  draw(g, w, h, {t}){ const y = h*.3, H = h*.28, W = w - 40, k = W/24, n = Math.min(6, Math.floor((t % 10)/1.1) + 1); fringes(g, 20, y, W, H, 3, k); dimH(g, w/2 - 9*k, w/2 + (-9 + 3*n)*k, y + H + 20, n + (n === 1 ? ' space = ' : ' spaces = ') + (3*n).toFixed(1) + ' mm', w, true); for (let i = -3; i <= 3; i++) txt(g, String(i + 4), w/2 + i*3*k, y - 10, i + 3 <= n ? C.white : C.dim, 14, 'center', w); txt(g, (n + 1) + ' bright fringes, ' + n + (n === 1 ? ' space' : ' spaces'), w/2, y - 34, C.pale, 14, 'center', w); }},
+ {q:true, h:'Your question', t:() => { const V = view; return !V.kind ? 'Fill in the boxes below to see your own fringes here.' : V.kind === 'slit' ? 'The fringes from your numbers. The labels show your values; the picture of the slits is not to scale.' : V.kind === 'change' ? 'Top: before. Bottom: after your change, drawn to the same scale.' : 'The two waves arriving at your point, and their sum.'; },
+  draw(g, w, h, {t}){ const V = view; if (!V.kind){ txt(g, 'waiting for your numbers', w/2, h/2, C.pale, 15, 'center', w); return; } const W = w - 40;
+   if (V.kind === 'slit'){ slitPic(g, w, h, .3, w, {a:'a = ' + best(V.a, LENU), D:'D = ' + best(V.D, {m:1, cm:.01, mm:1e-3})}, t); const y = h*.73, H = h*.13; fringes(g, 20, y, W, H, 1, W/7); dimH(g, w/2, w/2 + W/7, y + H + 12, 'x = ' + best(V.x, LENU), w, true); txt(g, 'λ = ' + best(V.l, LENU), 20, y - 8, C.white, 13); }
+   else if (V.kind === 'change'){ const u = W/Math.max(6, Math.min(5*V.kx, 14)), q = Math.max(.12, V.kx); fringes(g, 20, h*.14, W, h*.24, 1, u); dimH(g, w/2, w/2 + u, h*.14 + h*.24 + 14, 'x', w, true); fringes(g, 20, h*.58, W, h*.24, q, u); dimH(g, w/2, w/2 + Math.min(W/2, u*q), h*.58 + h*.24 + 14, sf(V.kx) + ' x', w, true); }
+   else { const m = V.m + (V.anti ? .5 : 0); txt(g, V.A1 != null ? 'phase difference = ' + V.m*360 + '°,  amplitudes ' + V.A1 + ' and ' + V.A2 : 'path difference = ' + sf(V.m).replace(/\.?0+$/, '') + ' λ' + (V.anti ? ', sources in antiphase' : ''), w/2, 34, C.white, 15, 'center', w); traces(g, w, h*.2, h*.62, m, t, V.A1 ?? 1, V.A2 ?? 1); } }}
+];
+const LEARN = [
+ {u:['Crest on crest: the waves add. Crest on trough: they cancel.', 'The pattern stays in the same place while the waves move through it.'], q:'What is meant by interference?', a:'Two (or more) coherent waves meet and superpose. In some places the resultant amplitude is larger and in other places it is smaller.'},
+ {u:['Path difference = (longer distance) − (shorter distance).', 'Compare it with λ. One whole λ is 360°.'], q:'Two sources are in phase and λ = 3.0 cm. A point is 21.0 cm from one and 16.5 cm from the other. Maximum or minimum?', a:'Path difference = 21.0 − 16.5 = 4.5 cm = 1.5 λ. The waves arrive in antiphase, so it is a minimum.'},
+ {u:['Whole number of λ: maximum. A half left over: minimum.', 'This is for sources <b>in phase</b>. In antiphase, they change places.'], q:'The path difference at a dark fringe is 2.5 λ. What is the phase difference?', a:'2.5 × 360° = 900°. This is the same as 180°, so the waves are in antiphase.'},
+ {u:['Coherent does <b>not</b> mean “in phase”. It means the phase difference stays <b>constant</b>.'], q:'(a) State what is meant by coherent. [1] (b) Why do two separate lasers of different frequency not give steady fringes? [1]', a:'(a) The waves have a constant phase difference. (b) Their phase difference keeps changing, so they are not coherent.'},
+ {u:['All waves interfere, not only light.', 'One generator or one transmitter feeds both sources, so they are coherent.'], q:'A student walks past two loudspeakers joined to one signal generator. Why does the sound get louder and quieter?', a:'The two sound waves interfere. Where the path difference is nλ they arrive in phase and it is loud. Where it is (n + ½)λ they arrive in antiphase and it is quiet.'},
+ {u:['Two things happen: <b>diffraction</b> at each slit, then <b>interference</b> where the waves overlap.'], q:'Explain how the bright and dark fringes are formed. [3]', a:'Light diffracts at the slits [1]. The light from the two slits superposes at the screen [1]. Where the phase difference is 0 (path difference nλ) there is a bright fringe, and where it is 180° there is a dark fringe [1].'},
+ {u:['x is <b>inversely</b> proportional to a.', 'a is measured between the centres of the slits.'], q:'The slit separation is doubled and nothing else changes. What happens to the fringe separation?', a:'x = λD/a, so x is halved.'},
+ {u:['x is proportional to D.', 'x is also proportional to λ: red fringes are wider than blue ones.'], q:'Fringes are 1.5 mm apart when D = 2.0 m. Find x when D = 3.0 m.', a:'x ∝ D, so x = 1.5 × 3.0/2.0 = 2.25 mm.'},
+ {u:['Number of spaces = number of bright fringes − 1.', 'Change every length to metres first.'], q:'How can the fringe separation be measured more accurately?', a:'Measure the distance across many fringes and divide by the number of spaces. This makes the percentage uncertainty in x smaller.'}
+];
+function readQ({low, T}){
+  const vals = {}, put = (k, x) => { if (x) vals[k] = {v:x.v, u:x.u}; }, len = T.filter(x => x.kind === 'len'), used = new Set(), take = re => { const x = len.find(z => !used.has(z) && re(z)); if (x) used.add(x); return x; }, near = z => z.b.slice(-45) + ' ' + z.a.slice(0, 22);
+  put('lam', take(z => /nm/.test(z.u) || /wavelength[^.]{0,18}$/.test(z.b))); if (!vals.lam) put('f', T.find(x => x.kind === 'f'));
+  if (/(doubled|doubling|double the|halv|(in|de)creases? by|new fringe|after these changes|result in a fringe|same separation)/.test(low)) return {mode:'change', vals:{}, note:'This question is about a change. Type what each quantity is multiplied by, and leave empty the one you need.'};
+  const ORD = {first:1, second:2, third:3, fourth:4, fifth:5, sixth:6, seventh:7, eighth:8, ninth:9, tenth:10}, span = low.match(/(first|second|third) (?:\w+ )?(?:fringe )?(?:and|to)(?: the)? (second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)/), one = /(adjacent|neighbouring|fringe (separation|spacing|width)|separation of|fringes? (?:\w+ ){0,4}(?:have|has) a separation|fringes of separation|apart)/.test(low) && !/across/.test(low);
+  const pd = take(z => /path difference[^.]{0,20}$/.test(z.b)); if (pd) { put('pd', pd); return {mode:'path', vals:Object.assign(vals, {src:{v:/antiphase|180/.test(low) ? '180' : '0'}})}; }
+  const x = take(z => /fringe/.test(near(z)) && !/screen (is|at)|slits? (is|are|to)/.test(near(z))), D = take(z => z.u === 'm' || (/screen/.test(near(z)) && z.u !== 'mm')), a = take(z => /(slit|apart|separat)/.test(near(z))); put('w', x); put('D', D); put('a', a);
+  const N = span ? ORD[span[2]] - ORD[span[1]] : one && !/fringe x and|seven bright|nine dark/.test(low) ? 1 : 0; if (x && N) vals.N = {v:String(N)}; return {mode:'axd', vals, note: x && !N ? 'I could not count the fringe spacings. Count the spaces on the diagram and type the number.' : ''};
+}
+const V = (v, u) => u ? {v, u} : {v};
+const PP = [
+ {r:'June 2023 P11 Q28', q:'Light of wavelength 650 nm is incident normally on two slits 0.12 mm apart. The bright fringes are 7.5 cm apart. Distance from the slits to the screen?', s:{mode:'axd', vals:{lam:V('650'), a:V('0.12'), w:V('7.5','cm'), N:V('1')}}, k:'D: 14 m'},
+ {r:'Nov 2025 P11 Q28', q:'Red light of wavelength 680 nm, screen 2.4 m from the slits. The distance from the first to the fifth bright fringe is 34 mm. Slit separation?', s:{mode:'axd', vals:{lam:V('680'), D:V('2.4'), w:V('34'), N:V('4')}, note:'Five bright fringes have four spaces.'}, k:'C: 1.9 × 10⁻⁴ m'},
+ {r:'Nov 2022 P12 Q29', q:'Two slits are 0.10 mm apart and the screen is 2.0 m away. Bright fringes are 8.0 mm apart. Path difference at the second-order dark fringe (the second dark fringe from the centre)?', s:{mode:'axd', vals:{a:V('0.10'), D:V('2.0'), w:V('8.0'), N:V('1'), m:V('1.5')}}, k:'C: 6.0 × 10⁻⁷ m'},
+ {r:'Nov 2024 P13 Q29', q:'Coherent radiation of frequency 1.5 × 10¹² Hz reaches slits 80 mm apart. The screen is 4.0 m away. A sensor moves from the central maximum and stops at the third minimum. Distance moved?', s:{mode:'axd', vals:{f:V('1.5e12'), a:V('80'), D:V('4.0'), m:V('2.5')}}, k:'C: 25 mm'},
+ {r:'June 2025 P12 Q31', q:'The screen is 0.60 m from a double slit and the fringe separation is 1.8 mm. The distance to the screen increases by 0.90 m. New fringe separation?', s:{mode:'change', vals:{kl:V('1'), ka:V('1'), kD:V('1.50/0.60')}, note:'New distance = 0.60 + 0.90 = 1.50 m. Multiply 1.8 mm by this factor: 2.5 × 1.8 mm = 4.5 mm.'}, k:'C: 4.5 mm'},
+ {r:'June 2024 P12 Q28', q:'Yellow light (600 nm) gives fringes of separation x on a screen 1.00 m away. At what distance does blue light (400 nm) give the same x?', s:{mode:'change', vals:{kl:V('400/600'), ka:V('1'), kx:V('1')}}, k:'D: 1.50 m'},
+ {r:'June 2022 P13 Q30', q:'In a double-slit experiment both D and a are halved. What happens to the fringe separation x?', s:{mode:'change', vals:{kl:V('1'), ka:V('0.5'), kD:V('0.5')}}, k:'B: still x'},
+ {r:'June 2026 P11 Q30', q:'Green light gives a fringe spacing of 5.0 cm. Which change gives 2.5 cm: slit separation doubled, screen distance doubled, a halved with D doubled, or a doubled with D halved?', s:{mode:'change', vals:{kl:V('1'), ka:V('2'), kD:V('1')}}, k:'A: slit separation doubled, distance unchanged'},
+ {r:'March 2022 P12 Q27', q:'Loudspeakers X and Y emit in phase, wavelength 0.75 m. Observer O stands on the line through X and Y, and the waves meet O in phase. Which could be (OY, XY) in metres: (1.25, 3.50), (2.00, 2.75), (2.75, 2.00) or (3.25, 1.50)?', s:{mode:'path', vals:{lam:V('0.75','m'), pd:V('1.50','m'), src:V('0')}, note:'With O beyond X, as in the diagram, the path difference is OY − OX = XY. This loads XY = 1.50 m. Try 3.50, 2.75 and 2.00 m too: they are not whole numbers of wavelengths.'}, k:'D: OY = 3.25 m, XY = 1.50 m'},
+ {r:'June 2025 P13 Q28', q:'Sources X and Y emit in antiphase. There is a maximum at Z, where XZ = 70 cm and YZ = 110 cm. Which wavelength is possible: 10, 16, 20 or 40 cm?', s:{mode:'path', vals:{lam:V('16','cm'), pd:V('40','cm'), src:V('180')}, note:'This loads 16 cm. Try 10, 20 and 40 cm too: they all give a minimum.'}, k:'B: 16 cm'},
+ {r:'June 2026 P12 Q29', q:'Two coherent waves meet with a phase difference of 180°. Their amplitudes are 0.50 m and 0.30 m. Amplitude of the resultant?', s:{mode:'amp', vals:{A1:V('0.50'), A2:V('0.30'), ph:V('180')}}, k:'B: 0.20 m'},
+ {r:'Nov 2024 P11 Q28', q:'P and Q have equal amplitudes and meet in phase, giving intensity I. The amplitude of P is doubled. New intensity?', s:{mode:'amp', vals:{A1:V('2'), A2:V('1'), ph:V('0')}, note:'Before: amplitude 1 + 1 = 2, and 2² = 4. After: 3² = 9. So the intensity is 9/4 = 2.25 times I.'}, k:'C: 2.3 I'},
+ {r:'March 2024 P22 Q6(a)(ii)', q:'Slits 1.2 mm apart, screen 3.1 m away. From the first to the last of seven bright fringes is 10.2 mm. Wavelength of the light? [3]', s:{mode:'axd', vals:{a:V('1.2'), D:V('3.1'), w:V('10.2'), N:V('6')}}, k:'6.6 × 10⁻⁷ m'},
+ {r:'June 2022 P22 Q5(b)', q:'Light of wavelength 660 nm gives a second dark fringe at R (the second from the centre). Find the path difference in nm [1] and the phase difference [1] of the two waves at R.', s:{mode:'path', vals:{lam:V('660'), ord:V('1.5'), src:V('0')}}, k:'990 nm; 540°'},
+ {r:'June 2023 P21 Q5(b)(ii)', q:'Light of wavelength 6.2 × 10⁻⁷ m, screen 2.8 m away. 8 fringe spacings measure 22 mm. Slit separation a? [3]', s:{mode:'axd', vals:{lam:V('6.2e-7','m'), D:V('2.8'), w:V('22'), N:V('8')}, note:'The paper says “across 8 bright fringes”, but its diagram shows 8 whole spacings, so divide by 8.'}, k:'6.3 × 10⁻⁴ m'},
+ {r:'Nov 2023 P23 Q5(b)(i)', q:'Waves of wavelength 2.9 × 10⁻⁵ m from sources A and B are detected along a line 140 m away. Adjacent maxima are 1.2 cm apart. Separation of A and B? [3]', s:{mode:'axd', vals:{lam:V('2.9e-5','m'), D:V('140'), w:V('1.2','cm'), N:V('1')}}, k:'0.34 m'},
+ {r:'Nov 2024 P21 Q6(b)(iii)', q:'Two microwave sources of frequency 2.5 × 10¹⁰ Hz are 0.18 m apart. A detector moves along a line 2.3 m away. Distance between adjacent maxima? [2]', s:{mode:'axd', vals:{f:V('2.5e10'), a:V('0.18','m'), D:V('2.3')}}, k:'0.15 m'},
+ {r:'June 2025 P21 Q4(b)(i)', q:'Light of wavelength 7.2 × 10⁻⁷ m, slits 0.16 mm apart. The distance from the first to the ninth dark fringe is 3.2 cm. Distance D to the screen? [3]', s:{mode:'axd', vals:{lam:V('7.2e-7','m'), a:V('0.16'), w:V('3.2','cm'), N:V('8')}, note:'Nine dark fringes have eight spaces.'}, k:'0.89 m'},
+ {r:'Nov 2025 P22 Q4(b)', q:'Slits 1.0 × 10⁻³ m apart, screen 4.8 m away, adjacent dark fringes 3.3 mm apart. Frequency of the light? [4]', s:{mode:'axd', vals:{a:V('1.0e-3','m'), D:V('4.8'), w:V('3.3'), N:V('1')}, note:'Then f = c/λ = 3.00 × 10⁸ / (6.88 × 10⁻⁷) = 4.4 × 10¹⁴ Hz.'}, k:'λ = 6.9 × 10⁻⁷ m, so f = 4.4 × 10¹⁴ Hz'},
+ {r:'Nov 2025 P22 Q4(c)', q:'The double slit is removed. Two lasers of different frequencies shine on the same part of a screen. Explain why there is no steady pattern of fringes. [1]', k:'The two beams are not coherent: they do not have a constant phase difference.'},
+ {r:'June 2026 P23 Q3(b)(iv)', q:'Light of wavelength 560 nm, slits 1.4 × 10⁻⁵ m apart, screen 0.43 m away. Distance from the central bright fringe to the nearest dark fringe? [3]', s:{mode:'axd', vals:{lam:V('560'), a:V('1.4e-5','m'), D:V('0.43'), m:V('0.5')}}, k:'0.0086 m'}
+];
+// ---------------- the solver frame
+$('mode').innerHTML = Object.entries(MODES).map(([k, m]) => '<option value="' + k + '">' + m.n + '</option>').join('');
+function renderFields(){
+  const m = MODES[st.mode];
+  $('fields').innerHTML = m.f.map(k => {
+    const q = Q[k];
+    if (q.opt) return '<label for="in_' + k + '">' + q.l + '</label><select id="in_' + k + '" data-k="' + k + '">' + q.opt.map(([v, l]) => '<option value="' + v + '"' + (raw(k) === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>';
+    const u = Object.keys(q.u || {'':1});
+    return '<label for="in_' + k + '">' + q.l + '</label><div class="fld"' + (u[0] === '' ? ' style="grid-template-columns:minmax(0,1fr)"' : '') + '><input id="in_' + k + '" data-k="' + k + '" inputmode="decimal" autocomplete="off" value="' + raw(k).replace(/"/g, '') + '">' +
+      (u[0] === '' ? '' : '<select data-u="' + k + '" aria-label="unit for ' + q.l.replace(/<[^>]+>/g, '') + '"' + (u.length < 2 ? ' disabled' : '') + '>' + u.map(x => '<option' + (x === unitOf(k) ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>') + '</div>';
+  }).join('');
+  $('mhint').innerHTML = m.h;
+}
+const warnBox = L => L && L.length ? '<div class="warn"><b>Common mistakes</b><ul>' + L.map(x => '<li>' + x + '</li>').join('') + '</ul></div>' : '';
+function solve(){
+  const W = []; view = {};
+  const say = s => W.push(s), err = s => W.push('<span class="err">' + s + '</span>'), head = s => W.push('<div class="st">' + s + '</div>'), ans = s => W.push('<span class="ans">' + s + '</span>'), small = s => W.push('<span class="small">' + s + '</span>');
+  MODES[st.mode].go({say, err, head, ans, small});
+  if (st.note) small(st.note);
+  $('work').innerHTML = W.join('<br>').replace(/<\/div><br>/g, '</div>') + warnBox(MODES[st.mode].mis);
+  if (S[k].q) ui();
+}
+// ---------------- the step player
+const sc = $('scene');
+let rate = 1, k = 0, t = 0, tk = 0, paused = reduce, auto = false, last = performance.now(), val = {}, pick = {};
+function fit(c){ const r = c.getBoundingClientRect(), d = devicePixelRatio || 1, W = Math.round(r.width*d), H = Math.round(r.height*d); if (c.width !== W || c.height !== H){ c.width = W; c.height = H; } const g = c.getContext('2d'); g.setTransform(d,0,0,d,0,0); return [g, r.width, r.height]; }
+$('dots').innerHTML = S.map(() => '<i></i>').join('');
+const ctx = () => ({t, tk, v: val[k] ?? (S[k].s ? S[k].s.v : 0), b: pick[k] ?? (S[k].b ? S[k].b[0][0] : '')});
+function ui(){
+  const s = S[k], c = ctx();
+  $('sh').textContent = (k + 1) + '. ' + s.h; $('st').innerHTML = typeof s.t === 'function' ? s.t(c) : s.t;
+  [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i <= k));
+  $('back').disabled = k === 0; $('next').disabled = k === S.length - 1;
+  $('pause').textContent = paused ? 'Play' : 'Pause'; $('pause').setAttribute('aria-pressed', paused);
+  $('auto').textContent = auto ? 'Stop watching' : 'Watch all steps'; $('auto').classList.toggle('on', auto); $('auto').setAttribute('aria-pressed', auto);
+  $('slow').textContent = rate === 1 ? 'Slow motion' : rate === .5 ? 'Slow: ½ speed' : 'Slow: ¼ speed'; $('slow').classList.toggle('on', rate < 1); $('slow').setAttribute('aria-pressed', rate < 1);
+  const L = s.q ? null : LEARN[k]; $('learn').hidden = !L;
+  if (L && $('learn').dataset.k !== String(k)){ $('learn').dataset.k = k; $('learn').innerHTML = '<section><h3>What to understand</h3><ul>' + L.u.map(x => '<li>' + x + '</li>').join('') + '</ul></section><section><h3>What questions usually ask</h3><p>' + L.q + '</p><details><summary>Show answer</summary><p>' + L.a + '</p></details></section>'; }
+  let h = '';
+  if (s.b) h += '<div class="btns">' + s.b.map(([v, l]) => '<button data-b="' + v + '" aria-pressed="' + (c.b === v) + '"' + (c.b === v ? ' class="on"' : '') + '>' + l + '</button>').join('') + '</div>';
+  if (s.s) h += '<label for="sl">' + s.s.l + '<span id="slo"></span></label><input type="range" id="sl" min="' + s.s.a + '" max="' + s.s.z + '" step="' + s.s.d + '" value="' + c.v + '">';
+  $('ctl').innerHTML = h; $('ctl').hidden = !h; if (s.s) $('slo').textContent = s.s.f(c.v);
+  live();
+}
+function live(){ const s = S[k], f = s.fx ? s.fx(ctx()) : ''; $('fx').hidden = !f; if ($('fx').innerHTML !== f) $('fx').innerHTML = f; if (typeof s.t === 'function') $('st').innerHTML = s.t(ctx()); }
+function go(i){ k = Math.max(0, Math.min(S.length - 1, i)); t = S[k].t0 || 0; tk = 0; ui(); }
+$('ctl').addEventListener('input', e => { if (e.target.id !== 'sl') return; val[k] = +e.target.value; auto = false; if (S[k].s.on){ S[k].s.on(val[k]); } $('slo').textContent = S[k].s.f(val[k]); $('auto').textContent = 'Watch all steps'; $('auto').classList.remove('on'); $('pause').textContent = paused ? 'Play' : 'Pause'; live(); });
+$('ctl').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (b){ pick[k] = b.dataset.b; auto = false; ui(); } });
+$('back').onclick = () => { auto = false; go(k - 1); }; $('next').onclick = () => { auto = false; go(k + 1); };
+$('pause').onclick = () => { paused = !paused; if (paused) auto = false; ui(); };
+$('slow').onclick = () => { rate = rate === 1 ? .5 : rate === .5 ? .25 : 1; ui(); };
+$('auto').onclick = () => { auto = !auto; if (auto){ paused = false; go(k >= S.length - 2 ? 0 : k); } else ui(); };
+function frame(now){
+  const dt = Math.min(.05, (now - last)/1000); last = now;
+  if (!paused){ t += dt*rate; tk += dt*rate; if (auto && tk > (S[k].dur || 15)){ if (k < S.length - 2) go(k + 1); else { auto = false; ui(); } } }
+  paint(); requestAnimationFrame(frame);
+}
+function paint(){ const [g, w, h] = fit(sc); g.clearRect(0, 0, w, h); S[k].draw(g, w, h, ctx()); }
+addEventListener('labdraw', e => { t = tk = e.detail; paint(); });      // used by the test run only
+// ---------------- question reader (rules, no AI): it fills the boxes; you check them
+function tokens(rawText){
+  let s = ' ' + rawText.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, c => ({'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-'})[c]).replace(/[–—−]/g, '-').replace(/µ/g, 'μ').replace(/\s+/g, ' ') + ' ';
+  s = s.replace(/(\d),(\d{3})\b/g, '$1$2').replace(/(\d)\s*[×x]\s*10\s*\^?\s*(-?\d+)/g, (m, a, e) => a + 'e' + e).replace(/\^\s*(-?\d)/g, '$1');
+  const low = s.toLowerCase(), T = [], N = '(\\d+(?:\\.\\d+)?(?:e-?\\d+)?)\\s*';
+  const add = (re, kind, unit) => { for (const m of s.matchAll(new RegExp(N + re, 'g'))){ if (T.some(x => m.index >= x.i && m.index < x.e)) continue; T.push({v:m[1], u:unit(m), kind, i:m.index, e:m.index + m[0].length, b:low.slice(Math.max(0, m.index - 70), m.index), a:low.slice(m.index + m[0].length, m.index + m[0].length + 60)}); } };
+  add('(?:lines|slits)?\\s*(?:per|\\/)\\s*(mm|millimetres?|cm|centimetres?|m|metres?)\\b', 'lines', m => /^mm|^milli/.test(m[2]) ? 'per mm' : /^c/.test(m[2]) ? 'per cm' : 'per m');
+  add('(?:lines|slits)?\\s*(mm|cm|m)\\s*-1\\b', 'lines', m => 'per ' + m[2]);
+  add('(cm\\s*s\\s*-\\s*1|m\\s*s\\s*-\\s*1|m\\/s)', 'v', m => /cm/.test(m[2]) ? 'cm s⁻¹' : 'm s⁻¹');
+  add('(THz|GHz|MHz|kHz|Hz)\\b', 'f', m => m[2]); add('(°|º|degrees?)', 'ang', () => '°');
+  add('(μs|ms|s)\\b', 'T', m => m[2]); add('(nm|μm|mm|cm|m)\\b', 'len', m => m[2]);
+  return {s, low, T: T.sort((a, b) => a.i - b.i)};
+}
+$('pp').innerHTML = PP.map((p, i) => '<div class="pq"><div class="ref">' + p.r + '</div><p>' + p.q + '</p><div class="btns">' + (p.s ? '<button class="hot" data-load="' + i + '">Load</button>' : '') + '<button data-key="' + i + '">Show answer</button></div><p class="key" id="k' + i + '" hidden>' + p.k + '</p></div>').join('');
+function load(s, show){ st = Object.assign({mode:'', vals:{}, note:''}, JSON.parse(JSON.stringify(s))); $('mode').value = st.mode; renderFields(); if (show){ auto = false; k = S.length - 1; t = 0; tk = 0; } solve(); ui(); }
+$('pp').onclick = e => {
+  const L = e.target.closest('[data-load]'), K = e.target.closest('[data-key]');
+  if (L){ load(PP[+L.dataset.load].s, true); $('found').innerHTML = ''; scrollTo({top:0, behavior: reduce ? 'auto' : 'smooth'}); }
+  if (K){ $('k' + K.dataset.key).hidden = false; K.hidden = true; }
+};
+$('mode').onchange = () => { st.mode = $('mode').value; st.note = ''; renderFields(); solve(); };
+$('fields').addEventListener('input', e => { const q = e.target.dataset.k; if (q){ st.vals[q] = Object.assign({}, st.vals[q], {v: e.target.value}); st.note = ''; solve(); } });
+$('fields').addEventListener('change', e => { const q = e.target.dataset.u; if (q){ st.vals[q] = Object.assign({}, st.vals[q], {u: e.target.value}); solve(); } });
+$('see').onclick = () => { auto = false; go(S.length - 1); scrollTo({top:0, behavior: reduce ? 'auto' : 'smooth'}); };
+$('read').onclick = () => {
+  const x = $('qtext').value.trim(); if (!x){ $('found').innerHTML = '<li>Paste a question first.</li>'; return; }
+  const r = readQ(tokens(x)); load({mode: r.mode, vals: r.vals}, false);
+  const notes = ['looks like: ' + MODES[r.mode].n].concat(Object.entries(r.vals).map(([q, o]) => Q[q].l.replace(/<[^>]+>/g, '') + ': ' + (Q[q].opt ? (Q[q].opt.find(z => z[0] === o.v) || ['', o.v])[1] : o.v + ' ' + (o.u || ''))));
+  $('found').innerHTML = '<li><b>I read:</b></li>' + notes.map(n => { const li = document.createElement('li'); li.textContent = n; return li.outerHTML; }).join('') + (r.note ? '<li class="err">' + r.note + '</li>' : '') + '<li><b>Check these boxes against the question and correct anything I got wrong. Values from a diagram must be typed in.</b></li>';
+};
+$('clear').onclick = () => { $('qtext').value = ''; $('found').innerHTML = ''; };
+addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === 'ArrowRight') $('next').click(); if (e.key === 'ArrowLeft') $('back').click(); });
+load(START, false); go(0); requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

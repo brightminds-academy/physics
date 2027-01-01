@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stationary waves lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{color-scheme:light;background:#f3f5fc;color:#1a1f4d;font:16px/1.55 Inter,Arial,sans-serif;overflow-x:clip}
+main{max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,36px) max(3vw,14px)}
+h1{font:600 clamp(28px,4.5vw,42px)/1.05 Outfit,Inter,sans-serif;margin:0 0 4px}
+h2{font:600 21px/1.2 Outfit,Inter,sans-serif;margin:0 0 10px}
+p{margin:0 0 8px;max-width:72ch}
+.sub{color:#55608f}
+.stage{background:#12205a;border-radius:16px;margin-top:14px;padding-bottom:10px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;margin-top:18px}
+@media(max-width:860px){.row2{grid-template-columns:minmax(0,1fr)}}
+.card{background:#fff;border:1px solid #d5dbf3;border-radius:16px;padding:16px}
+.light{background:#fff;color:#1a1f4d}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input,select,textarea{width:100%;min-height:44px;font:16px Inter,Arial,sans-serif;border-radius:10px;border:1px solid #b9c2ea;background:#fff;color:#1a1f4d;padding:6px 10px}
+textarea{min-height:110px;resize:vertical}
+.fld{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px}
+button{min-height:44px;padding:0 16px;border-radius:10px;font:600 15px Inter,Arial,sans-serif;cursor:pointer;border:1px solid #b9c2ea;background:#fff;color:#1a1f4d}
+button.hot{background:#2A2A90;border-color:#2A2A90;color:#fff}
+button.on{background:#dfe5fb;border-color:#2A2A90;color:#2A2A90}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #3f51c8;outline-offset:2px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.hint{font-size:14px;color:#55608f;margin-top:8px}
+.work{line-height:2;font-size:17px}
+.work .st{font-weight:600;color:#3f51c8;margin-top:6px}
+.work b{font-family:Outfit,Inter,sans-serif;font-size:19px}
+.work .ans{font:600 22px Outfit,Inter,sans-serif;background:#e3e8fb;color:#1d2470;border-radius:8px;padding:2px 10px;display:inline-block;margin-top:6px}
+.work .small{font-size:14px;color:#55608f}
+.err{color:#b3121f;font-weight:600}
+.found{font-size:14px;color:#55608f;margin-top:8px}
+.pp{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:10px}
+.pq{background:#fff;border:1px solid #d5dbf3;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.pq .ref{font-weight:600;color:#3f51c8;font-size:14px}
+.pq p{font-size:15px;margin:0}
+.pq .key{color:#2A2A90;font-weight:600}
+.small{font-size:14px;color:#55608f}
+[hidden]{display:none!important}
+h1,h2{color:#2A2A90}
+.warn{background:#fdecee;border:1px solid #f3b6bc;border-radius:10px;padding:8px 12px;margin-top:12px;color:#5c0a12;font-size:15px;line-height:1.6}
+.warn b{color:#b3121f}
+.warn ul{margin:4px 0 0;padding-left:20px}
+.brand{display:block;height:44px;width:auto;margin:0 0 12px}
+.stage{padding-bottom:16px}
+#scene{display:block;width:100%;height:clamp(300px,40vw,420px)}
+.say{padding:0 16px;color:#eef2ff;min-height:7.2em}
+.say h2{color:#fff;margin:8px 0 4px}
+.say p{color:#dbe3ff;font-size:16.5px;max-width:none;margin:0}
+.dots{display:flex;gap:6px;padding:10px 16px 0;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:#3a4c9c}
+.dots i.on{background:#fff}
+.ctl{padding:4px 16px 0;color:#eef2ff}
+.ctl label{display:flex;justify-content:space-between;gap:10px;margin:6px 0 0}
+.ctl input[type=range]{width:100%;height:44px;min-height:44px;padding:0;border:0;background:transparent;accent-color:#9db4ff}
+.ctl .btns{margin-top:4px}
+.fx{margin:10px 16px 0;background:#fff;color:#1a1f4d;border-radius:12px;padding:10px 14px;line-height:1.9;font-size:17px}
+.fx b{font-family:Outfit,Inter,sans-serif;font-size:19px;color:#2A2A90}
+.fx .big{font:600 24px Outfit,Inter,sans-serif;color:#2A2A90}
+button:disabled{opacity:.4;cursor:default}
+.pq .pc{font-size:13px;color:#55608f}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:3px 2px;white-space:nowrap}
+.fr span{padding:0 4px}
+.fr span+span{border-top:1.6px solid currentColor}
+.warn li b{font:inherit;font-weight:700}
+#scene{height:clamp(320px,40vw,420px)}
+.learn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px;margin:12px 16px 0}
+.learn section{background:#fff;color:#1a1f4d;border-radius:12px;padding:12px 14px}
+.learn h3{font:600 16px Outfit,Inter,sans-serif;color:#3f51c8;margin:0 0 4px}
+.learn ul{margin:0;padding-left:20px;font-size:15.5px}
+.learn p{font-size:15.5px;margin:0}
+.learn details{margin-top:8px}
+.learn summary{min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #2A2A90;border-radius:10px;font-weight:600;color:#2A2A90;cursor:pointer;list-style:none}
+.learn summary::-webkit-details-marker{display:none}
+.learn summary:focus-visible{outline:3px solid #3f51c8;outline-offset:2px}
+.learn details p{margin-top:8px;background:#e3e8fb;border-radius:8px;padding:8px 10px}
+</style>
+</head>
+<body>
+<main>
+ <img class="brand" src="bright-minds-logo.png" alt="Bright Minds: Let's Make Learning Easy">
+ <h1>Stationary waves lab</h1>
+ <p class="sub">Watch two waves add up to make a wave that stays in one place. Find the nodes and antinodes on strings and in air columns. Then type your own numbers below and see the working step by step.</p>
+
+ <div class="stage">
+  <div class="btns" style="padding:10px 12px 10px;margin:0">
+   <button id="pause" aria-pressed="false">Pause</button>
+   <button id="slow" aria-pressed="false">Slow motion</button>
+   <button id="back">◀ Back</button>
+   <button id="next" class="hot" style="border-color:#9db4ff">Next ▶</button>
+   <button id="auto" aria-pressed="false">Watch all steps</button>
+  </div>
+  <canvas id="scene" aria-label="Moving picture of a stationary wave, with nodes and antinodes marked"></canvas>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <div class="say" aria-live="polite"><h2 id="sh"></h2><p id="st"></p></div>
+  <div class="ctl" id="ctl" hidden></div>
+  <div class="fx" id="fx" hidden></div>
+  <div class="learn" id="learn" hidden></div>
+ </div>
+
+ <div class="row2">
+  <div class="card">
+   <h2>Solve your numerical</h2>
+   <label for="mode">What do you need to find?</label>
+   <select id="mode"></select>
+   <div id="fields"></div>
+   <p class="hint" id="mhint"></p>
+   <h2 style="margin-top:22px">Or paste a question</h2>
+   <textarea id="qtext" placeholder="Paste or type the question, e.g. A pipe of length 0.60 m is closed at one end. A stationary wave is formed with two nodes and two antinodes. The speed of sound is 340 m s⁻¹. What is the frequency?"></textarea>
+   <div class="btns"><button class="hot" id="read">Read the question</button><button id="clear">Clear</button></div>
+   <ul class="found" id="found"></ul>
+  </div>
+  <div class="card light">
+   <h2>Working</h2>
+   <div class="work" id="work" aria-live="polite"></div>
+   <div class="btns"><button id="see">See it in the picture</button></div>
+  </div>
+ </div>
+
+ <h2 style="margin-top:26px">Past-paper questions (Cambridge 9702)</h2>
+ <p class="sub">Press Load to set the question up, try it yourself, then compare with the working.</p>
+ <div class="pp" id="pp"></div>
+ <p class="small" style="margin-top:14px">The questions are summarised, not copied; see the original paper for the full wording and figure. Where the paper gives a diagram, the values read from it are typed in for you.</p>
+</main>
+<script>
+{
+const $ = i => document.getElementById(i);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SUP = {'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const sup = e => String(e).split('').map(c => SUP[c]).join('');
+function sf(x, n = 3){
+  if (!isFinite(x)) return '—'; if (x === 0) return '0';
+  const e = Math.floor(Math.log10(Math.abs(x)));
+  if (e >= 5 || e <= -4){ let m = +(x/10**e).toFixed(n-1), ee = e; if (Math.abs(m) >= 10){ m /= 10; ee++; } return m.toFixed(n-1) + ' × 10' + sup(ee); }
+  if (e >= n) return String(+x.toPrecision(n));
+  return x.toPrecision(n).replace(/e\+?(-?\d+)/, (_, p) => ' × 10' + sup(p));
+}
+function num(s){
+  if (s == null) return NaN; s = String(s).trim().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, c => ({'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-'})[c]);
+  s = s.replace(/[×x]\s*10\s*\^?\s*([−-]?\d+)/i, 'e$1').replace(/−/g, '-').replace(/\s+/g, '').replace(/(\d),(?=\d{3}(\D|$))/g, '$1');
+  const f = s.match(/^(-?\d*\.?\d+)\/(\d*\.?\d+)$/); if (f) return +f[1] / +f[2];
+  return s === '' ? NaN : +s;
+}
+const fr = (a, b) => '<span class="fr"><span>' + a + '</span><span>' + b + '</span></span>';
+const LENU = {'m':1, 'cm':0.01, 'mm':1e-3, 'μm':1e-6, 'nm':1e-9}, FU = {'Hz':1, 'kHz':1e3, 'MHz':1e6, 'GHz':1e9, 'THz':1e12}, VU = {'m s⁻¹':1, 'cm s⁻¹':0.01}, TU = {'s':1, 'ms':1e-3, 'μs':1e-6};
+// ---------------- drawing helpers (logo blues only)
+const C = {pale:'#dbe3ff', soft:'#a9bbff', line:'#7f9bff', mid:'#5573ee', dim:'#8290cc', grid:'#34479b', white:'#ffffff'};
+const F = (g, s = 13, b = 600) => { g.font = b + ' ' + s + 'px Inter, Arial, sans-serif'; };
+function txt(g, s, x, y, col = C.pale, size = 13, al = 'left', W = 1e9){ F(g, size); g.fillStyle = col; const w = g.measureText(s).width; let X = al === 'center' ? x - w/2 : al === 'right' ? x - w : x; X = Math.max(4, Math.min(W - w - 4, X)); g.fillText(s, X, y); return w; }
+function seg(g, x1, y1, x2, y2, col = C.pale, lw = 2, dash){ g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash || []); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.setLineDash([]); }
+function arr(g, x1, y1, x2, y2, col = C.white, lw = 2, hd = 9){ seg(g, x1, y1, x2, y2, col, lw); const a = Math.atan2(y2 - y1, x2 - x1); g.fillStyle = col; g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - hd*Math.cos(a - .42), y2 - hd*Math.sin(a - .42)); g.lineTo(x2 - hd*Math.cos(a + .42), y2 - hd*Math.sin(a + .42)); g.fill(); }
+function both(g, x1, y1, x2, y2, col = C.white, lw = 1.6){ const mx = (x1 + x2)/2, my = (y1 + y2)/2; arr(g, mx, my, x1, y1, col, lw, 7); arr(g, mx, my, x2, y2, col, lw, 7); }
+function dimH(g, x1, x2, y, lab, W, below){ both(g, x1, y, x2, y); txt(g, lab, (x1 + x2)/2, below ? y + 16 : y - 6, C.white, 13, 'center', W); }
+function curve(g, x0, x1, fn, col, lw = 3, dash){ g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash || []); g.beginPath(); for (let x = x0; x <= x1 + .01; x += 2){ const y = fn(x); x === x0 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); g.setLineDash([]); }
+function dot(g, x, y, r = 6, col = C.white){ g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+// ---------------- state of the solver
+let st = {mode:'', vals:{}, note:''};
+const unitOf = k => (st.vals[k] && st.vals[k].u) || Object.keys(Q[k].u || {'':1})[0];
+const raw = k => (st.vals[k] && st.vals[k].v) || '';
+const si = k => { const v = num(raw(k)); return isFinite(v) ? v * (Q[k].u ? Q[k].u[unitOf(k)] : 1) : NaN; };
+const has = k => isFinite(si(k));
+const given = k => { const r = raw(k).trim(), u = unitOf(k); return (/e/i.test(r) ? sf(num(r), 2) : r) + (u && u !== '°' ? ' ' + u : u); };
+function best(x, U){                                   // a length or frequency in a friendly unit
+  const L = Object.entries(U).filter(([u]) => u !== 'cm' || (x >= .01 && x < 1)).sort((a, b) => b[1] - a[1]);
+  const p = L.find(([u, f]) => Math.abs(x)/f >= 0.9999) || L[L.length - 1]; return sf(x/p[1]) + ' ' + p[0];
+}
+const ansU = (k, x) => { const a = sf(x/Q[k].u[unitOf(k)]) + ' ' + unitOf(k); if (st.vals[k] && st.vals[k].u) return a; const b = best(x, Q[k].u); return a === b ? a : a + ' (= ' + b + ')'; };
+// ---------------- a wave field on a grid: re + i·im at every cell, animated as Re(U e^(−iωt)); values from adding wavelets, not drawn by hand
+function field(nx, ny, fn){ const a = new Float32Array(nx*ny), b = new Float32Array(nx*ny); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++){ const u = fn((i + .5)/nx, (j + .5)/ny); a[j*nx + i] = u[0]; b[j*nx + i] = u[1]; } const c = document.createElement('canvas'); c.width = nx; c.height = ny; return {nx, ny, a, b, c, im:c.getContext('2d').createImageData(nx, ny)}; }
+function showField(g, f, x, y, w, h, ph, gain = 1, keep = 1){ const C0 = Math.cos(ph), S0 = Math.sin(ph), d = f.im.data; for (let i = 0; i < f.a.length; i++){ let v = gain*(f.a[i]*C0 + f.b[i]*S0); v = Math.max(-1, Math.min(1, v))*.5 + .5; d[4*i] = 18 + v*190; d[4*i + 1] = 32 + v*185; d[4*i + 2] = 90 + v*165; d[4*i + 3] = 255; } f.c.getContext('2d').putImageData(f.im, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(f.c, x, y, w, h); }
+const cache = {}; const memo = (key, make) => { if (!cache[key]){ const K = Object.keys(cache); if (K.length > 14) delete cache[K[0]]; cache[key] = make(); } return cache[key]; };
+let view = {};
+const Q = {
+  dist:{l:'Distance from the first node to the last node you counted (or first antinode to last antinode)', u:{'m':1,'cm':.01,'mm':1e-3}},
+  N:   {l:'How many nodes (or antinodes) you counted, with both ends'},
+  L:   {l:'Length of the string or pipe L', u:{'m':1,'cm':.01,'mm':1e-3}},
+  n:   {l:'Number of loops (antinodes) n'},
+  kc:  {l:'Number of nodes (the number of antinodes is the same)'},
+  ko:  {l:'Number of nodes in the pipe'},
+  lam: {l:'Wavelength λ', u:{'m':1,'cm':.01,'mm':1e-3}},
+  f:   {l:'Frequency f', u:{'Hz':1,'kHz':1e3,'MHz':1e6,'GHz':1e9}},
+  T:   {l:'Period T', u:{'s':1,'ms':1e-3}},
+  v:   {l:'Speed of the waves v', u:{'m s⁻¹':1,'cm s⁻¹':.01}}
+};
+const whole = x => Number.isInteger(x) && x > 0;
+// v = fλ with λ known: gives f (or v), and T; returns the answers as text
+function waveEq(o, l, A){
+  const f = has('f') ? si('f') : has('T') ? 1/si('T') : NaN, v = si('v');
+  if (!has('f') && has('T')) { o.head('Frequency'); o.say('f = ' + fr(1, 'T') + ' = 1 / ' + given('T') + ' = <b>' + sf(f) + ' Hz</b>'); }
+  if (isFinite(v) && isFinite(f)){ if (Math.abs(f*l - v) > .03*v){ o.err('This frequency does not fit. With λ = ' + sf(l) + ' m and v = ' + given('v') + ', f = v/λ = ' + sf(v/l) + ' Hz, not ' + sf(f) + ' Hz.'); return {f:v/l, v, bad:true}; } return {f, v}; }
+  if (isFinite(v)){ const x = v/l; o.head('Frequency'); o.say('v = fλ, so f = ' + fr('v', 'λ') + ' = ' + given('v') + ' / ' + sf(l) + ' m = <b>' + sf(x) + ' Hz</b>'); A.push('f = ' + ansU('f', x)); return {f:x, v}; }
+  if (isFinite(f)){ const x = f*l; o.head('Speed'); o.say('v = fλ = ' + sf(f) + ' Hz × ' + sf(l) + ' m = <b>' + sf(x) + ' m s⁻¹</b>'); A.push('v = ' + ansU('v', x)); return {f, v:x}; }
+  return {f:NaN, v:NaN};
+}
+const lamVF = o => { const f = has('f') ? si('f') : has('T') ? 1/si('T') : NaN; if (has('lam')) return si('lam'); if (has('v') && isFinite(f)){ o.head('Wavelength'); if (!has('f')) o.say('f = ' + fr(1, 'T') + ' = 1 / ' + given('T') + ' = <b>' + sf(f) + ' Hz</b>'); const l = si('v')/f; o.say('λ = ' + fr('v', 'f') + ' = ' + given('v') + ' / ' + sf(f) + ' Hz = <b>' + sf(l) + ' m</b>'); return l; } return NaN; };
+const clash = o => {                                  // impossible or conflicting entries
+  for (const k of ['L', 'dist', 'lam', 'f', 'T', 'v']) if (MODES[st.mode].f.includes(k) && raw(k).trim() && !(si(k) > 0)){ o.err(Q[k].l.split(' (')[0] + ' must be a number more than 0.'); return true; }
+  if (has('f') && has('T') && Math.abs(si('f')*si('T') - 1) > .03){ o.err('f and T do not agree (f = 1/T). Empty one of them.'); return true; } return false; };
+function pipeOrString(o, kind){
+  if (clash(o)) return;
+  const key = kind === 'string' ? 'n' : kind === 'closed' ? 'kc' : 'ko', c = num(raw(key)), A = [];
+  if (!whole(c)){ o.err('Give the ' + (kind === 'string' ? 'number of loops' : 'number of nodes') + ' as a whole number (1, 2, 3 …).'); return; }
+  const q = kind === 'closed' ? (2*c - 1)/4 : c/2;                 // L = q λ
+  const qs = kind === 'closed' ? fr(2*c - 1, 4) : fr(c, 2);
+  o.head('Fit the wave to the length');
+  o.say(kind === 'string' ? 'There is a node at each end and each loop is ' + fr('λ', 2) + ', so L = n × ' + fr('λ', 2) + ' = ' + qs + ' λ'
+    : kind === 'closed' ? 'Node at the closed end, antinode at the open end. Node to next node = ' + fr('λ', 2) + ', node to next antinode = ' + fr('λ', 4) + '.<br>L = ' + (c - 1 ? (c - 1) + ' × ' + fr('λ', 2) + ' + ' : '') + fr('λ', 4) + ' = ' + qs + ' λ'
+    : 'Antinode at each open end. ' + c + ' node' + (c > 1 ? 's' : '') + ' means L = ' + c + ' × ' + fr('λ', 2) + ' = ' + qs + ' λ');
+  let l, L = si('L');
+  if (isFinite(L)){ l = L/q; if (has('lam') && Math.abs(si('lam') - l) > .03*l){ o.err('L and λ do not agree: this L gives λ = ' + sf(l) + ' m. Empty one of them.'); return; } o.say('λ = L ÷ ' + qs + ' = ' + given('L') + ' ÷ ' + sf(q, 3) + ' = <b>' + sf(l) + ' m</b>'); A.push('λ = ' + ansU2(l)); }
+  else { l = lamVF(o); if (isFinite(l)){ L = q*l; o.head('Length'); o.say('L = ' + qs + ' λ = ' + sf(q, 3) + ' × ' + sf(l) + ' m = <b>' + sf(L) + ' m</b>'); if (!has('lam')) A.push('λ = ' + ansU2(l)); A.push('L = ' + ansU('L', L)); } }
+  view = {kind, c, L, l};
+  let R = {f:has('f') ? si('f') : has('T') ? 1/si('T') : NaN};
+  if (isFinite(l) && (has('L') || has('lam'))) R = waveEq(o, l, A);
+  if (A.length) o.ans(A.join(';  ') + (R.bad ? ';  f does not fit' : ''));
+  else if (isFinite(R.f)) o.ans('frequencies that fit: ' + (kind === 'closed' ? [1, 3, 5, 7] : [1, 2, 3, 4]).map(m => sf(m*R.f/(kind === 'closed' ? 2*c - 1 : c))).join(', ') + ' … Hz');
+  else if (!isFinite(R.f)){ o.err('Give the length L, or λ, or v with f.'); return; }
+  if (isFinite(R.f) || isFinite(l)){
+    const step = kind === 'closed' ? [1, 3, 5, 7] : [1, 2, 3, 4], m0 = kind === 'closed' ? 2*c - 1 : c;
+    o.head('Other frequencies that fit');
+    if (isFinite(R.f)){ const f1 = R.f/m0; o.say((kind === 'closed' ? 'Only odd multiples of the lowest frequency fit: ' : 'Every whole multiple of the lowest frequency fits: ') + step.map(m => sf(m*f1)).join(', ') + ' … Hz'); }
+    const nx = kind === 'closed' ? m0 + 2 : m0 + 1; if (!R.bad) o.small('The next frequency above this one is ' + fr(nx, m0) + ' × f = ' + sf(nx/m0) + ' f.');
+  }
+}
+const ansU2 = l => best(l, LENU);
+const MODES = {
+  sep:{n:'the wavelength, from the distance between nodes (or antinodes)', f:['dist','N','f','T','v'], h:'Count the nodes at both ends of the distance. To get f or v as well, give the other one.',
+    mis:['Node to next node is <b>half</b> a wavelength, not a whole one.', '4 nodes in a row have only <b>3</b> spaces between them.'],
+    go(o){ if (clash(o)) return; const N = num(raw('N')), d = si('dist'), A = []; if (!(d > 0) || !whole(N) || N < 2){ o.err('Give the distance, and how many nodes you counted (2 or more).'); return; }
+      const s = N - 1, sp = d/s, l = 2*sp; o.head('Spaces'); o.say(N + ' nodes have ' + N + ' − 1 = <b>' + s + '</b> space' + (s > 1 ? 's' : '') + ' between them'); o.say('one space = ' + given('dist') + ' ÷ ' + s + ' = <b>' + sf(sp) + ' m</b>');
+      o.head('Wavelength'); o.say('node to next node = ' + fr('λ', 2) + ', so λ = 2 × ' + sf(sp) + ' m = <b>' + sf(l) + ' m</b>'); A.push('λ = ' + ansU2(l)); view = {kind:'sep', c:N, L:d, l}; waveEq(o, l, A); o.ans(A.join(';  ')); }},
+  string:{n:'a string fixed at both ends (or a pipe closed at both ends): λ, f, v or L', f:['L','n','lam','f','T','v'], h:'Give the number of loops and what you know. Leave empty what you need to find.',
+    mis:['One loop is <b>half</b> a wavelength: 3 loops = 1.5 λ.', 'The number of nodes is one more than the number of loops (count both ends).'], go(o){ pipeOrString(o, 'string'); }},
+  closed:{n:'an air column closed at one end: λ, f, v or L', f:['L','kc','lam','f','T','v'], h:'Count the node at the closed end. For the lowest frequency, type 1. To list the frequencies that fit, f alone is enough.',
+    mis:['The closed end is a node and the open end is an antinode, so the shortest fit is ' + fr('λ', 4) + ', not ' + fr('λ', 2) + '.', 'Only odd multiples (1, 3, 5 …) of the lowest frequency fit.'], go(o){ pipeOrString(o, 'closed'); }},
+  open:{n:'an air column open at both ends: λ, f, v or L', f:['L','ko','lam','f','T','v'], h:'For the lowest frequency, type 1 node.',
+    mis:['Both open ends are antinodes, so there is one more antinode than nodes.'], go(o){ pipeOrString(o, 'open'); }}
+};
+const START = {mode:'closed', vals:{L:{v:'0.60'}, kc:{v:'2'}, v:{v:'340'}}};
+
+// ---------------- pictures
+const TV = 3.2, wt = t => 2*Math.PI*t/TV;                     // one period lasts 3.2 s on the screen
+const mark = (g, x, y, lab, W) => txt(g, lab, x, y, C.white, 15, 'center', W);
+function envelope(g, x0, x1, cy, A, sh){ [1, -1].forEach(s => curve(g, x0, x1, x => cy - s*A*sh((x - x0)/(x1 - x0)), C.mid, 1.5, [4, 5])); }
+function rowTwo(g, w, y1, y2, A, t, lam){
+  seg(g, 10, y1, w - 10, y1, C.grid, 1); seg(g, 10, y2, w - 10, y2, C.grid, 1);
+  curve(g, 10, w - 10, x => y1 - A*Math.sin(2*Math.PI*(x - 10)/lam - wt(t)), C.line, 3);
+  curve(g, 10, w - 10, x => y2 - A*Math.sin(2*Math.PI*(x - 10)/lam + wt(t)), C.soft, 3);
+  arr(g, w - 92, y1 - A - 8, w - 52, y1 - A - 8, C.line); txt(g, 'wave 1', w - 148, y1 - A - 4, C.line); arr(g, w - 52, y2 - A - 8, w - 92, y2 - A - 8, C.soft); txt(g, 'wave 2', w - 148, y2 - A - 4, C.soft);
+}
+function pipe(g, x0, x1, cy, H, kind, c, t, W){
+  const s0 = kind === 'closed' ? s => Math.sin((2*c - 1)*Math.PI/2*s) : s => Math.cos(c*Math.PI*s), cols = Math.max(26, Math.round((x1 - x0)/11)), amp = Math.min(13, (x1 - x0)/(4*c + 4));
+  seg(g, x0, cy - H, x1, cy - H, C.pale, 4); seg(g, x0, cy + H, x1, cy + H, C.pale, 4); if (kind === 'closed') seg(g, x0, cy - H - 2, x0, cy + H + 2, C.pale, 6);
+  for (let i = 0; i <= cols; i++){ const s = i/cols, x = x0 + 6 + s*(x1 - x0 - 6) + amp*s0(s)*Math.cos(wt(t)); for (let j = -2; j <= 2; j++) dot(g, x, cy + j*H*.36, 2.2, C.line); }
+  envelope(g, x0, x1, cy, H*.86, s0);
+  const P = kind === 'closed' ? Array.from({length:2*c}, (_, i) => [i/(2*c - 1), i % 2 ? 'A' : 'N']) : Array.from({length:2*c + 1}, (_, i) => [i/(2*c), i % 2 ? 'N' : 'A']);
+  P.forEach(([s, l]) => { const x = x0 + s*(x1 - x0); mark(g, x, cy + H + 22, l, W); seg(g, x, cy + H + 4, x, cy + H + 9, C.pale, 2); });
+  txt(g, kind === 'closed' ? 'closed end' : 'open end', x0, cy - H - 10, C.pale, 13, 'left', W); txt(g, 'open end', x1, cy - H - 10, C.pale, 13, 'right', W);
+}
+const S = [
+ {h:'Two waves meet: add the displacements', dur:15, t:({b}) => b === 'up' ? 'Two pulses travel towards each other on a rope. Where they meet, the rope’s displacement is the <b>sum</b> of the two displacements. Then each pulse goes on as if nothing happened. This is the <b>principle of superposition</b>.' : 'Now one pulse is up (+) and the other is down (−), with the same size. When they are at the same place the sum is <b>zero</b>: for a moment the rope is flat. Then both pulses appear again and go on.',
+  b:[['up', 'Both pulses up'], ['down', 'One up, one down']],
+  draw(g, w, h, {t, b: way}){ const dn = way === 'down', u = (t % 7)/7, cy = dn ? h*.47 : h*.66, sg = Math.min(46, w*.09), p = (x, c, A) => A*Math.exp(-(((x - c)/sg)**2)), c1 = w*(.08 + .84*u), c2 = w*(.92 - .84*u), A1 = h*.3, A2 = dn ? -h*.3 : h*.18, a = x => p(x, c1, A1), b = x => p(x, c2, A2);
+   seg(g, 8, cy, w - 8, cy, C.grid, 1); curve(g, 8, w - 8, x => cy - a(x) - b(x), C.white, 4); curve(g, 8, w - 8, x => cy - a(x), C.line, 2, [5, 5]); curve(g, 8, w - 8, x => cy - b(x), C.soft, 2, [5, 5]);
+   arr(g, c1 - 4, h - 42, c1 + 30, h - 42, C.line); arr(g, c2 + 4, h - 22, c2 - 30, h - 22, C.soft);
+   txt(g, 'dashed: each pulse alone    solid: the rope (the sum)', w/2, 20, C.pale, 13, 'center', w); if (Math.abs(c1 - c2) < sg*.5) txt(g, dn ? 'they cancel' : 'displacements add', w/2, dn ? 46 : cy - A1 - A2 - 10, C.white, 15, 'center', w); }},
+ {h:'Two equal waves, opposite ways', t:'Now send two long waves along the same string: same type, same frequency, about the same amplitude, but <b>opposite directions</b>. Usually wave 2 is wave 1 <b>reflected</b> from the end.',
+  draw(g, w, h, {t}){ rowTwo(g, w, h*.3, h*.74, h*.14, t, w/2.5); }},
+ {h:'Add them: a stationary wave', dur:16, t:'The white line is wave 1 + wave 2. Drag the slider to stop time and add them yourself. At the dots the two waves are <b>always in antiphase</b>, so they cancel: the sum is always zero. The pattern goes up and down but does not travel along.',
+  s:{l:'Time (in periods) ', a:0, z:1, d:.125, v:0, f:v => v.toFixed(3) + ' T', on(v){ paused = true; t = v*TV; }},
+  draw(g, w, h, {t}){ const lam = w/2.5, A = h*.095, y3 = h*.76; rowTwo(g, w, h*.17, h*.43, A, t, lam); for (let m = 0; m <= 5; m++){ const x = 10 + m*lam/2; if (x < w - 6) seg(g, x, h*.05, x, y3 + 2*A, C.mid, 1, [3, 5]); }
+   seg(g, 10, y3, w - 10, y3, C.grid, 1); curve(g, 10, w - 10, x => y3 - 2*A*Math.sin(2*Math.PI*(x - 10)/lam)*Math.cos(wt(t)), C.white, 4); txt(g, 'sum', w - 40, y3 - 2*A - 4, C.white, 13, 'left', w); for (let m = 0; m <= 4; m++) dot(g, 10 + m*lam/2, y3, 5);
+   const sl = $('sl'); if (sl && !paused){ const q = (t/TV) % 1; sl.value = q; $('slo').textContent = (Math.round(q*8)/8).toFixed(3) + ' T'; } }},
+ {h:'Where wave 2 comes from: reflection', dur:21, t:'One end of a string is shaken. The wave travels to the fixed end and <b>reflects</b>. The reflected wave overlaps the wave still coming in. They superpose, and a stationary wave grows back from the fixed end. Dashed lines: the two waves. White line: the real string. (The shaken end moves so little that we treat it as a node.)',
+  draw(g, w, h, {t}){ const T = t % 21, x0 = 26, x1 = w - 30, L = x1 - x0, lam = L/2, k = 2*Math.PI/lam, c = lam/TV, d = c*T, cy = h*.5, A = h*.17, i = x => x <= d ? Math.sin(k*x - wt(T)) : 0, r = x => 2*L - x <= d ? -Math.sin(k*(2*L - x) - wt(T)) : 0;
+   seg(g, x0, cy, x1, cy, C.grid, 1); g.fillStyle = C.mid; g.fillRect(x1, cy - h*.36, 12, h*.72); txt(g, 'fixed end', w - 6, cy - h*.36 - 8, C.pale, 12, 'right', w);
+   if (d > L){ curve(g, x0, x1, x => cy - A*i(x - x0), C.line, 2, [5, 5]); curve(g, Math.max(x0, x1 - (d - L)), x1, x => cy - A*r(x - x0), C.soft, 2, [5, 5]); } curve(g, x0, x1, x => cy - A*(i(x - x0) + r(x - x0)), C.white, 4); dot(g, x1, cy, 6);
+   const s = d < L ? 'the wave travels to the fixed end' : d < 2*L ? 'the reflected wave comes back and overlaps' : 'stationary wave on the whole string'; txt(g, s, w/2, 22, C.white, 15, 'center', w);
+   if (d < L) arr(g, x0 + d - 40, h - 20, x0 + d, h - 20, C.line, 3); else if (d < 2*L) arr(g, x1 - (d - L) + 40, h - 20, x1 - (d - L), h - 20, C.soft, 3); else for (let m = 0; m <= 4; m++) mark(g, x0 + m*L/4, cy + 24, 'N', w); }},
+ {h:'Nodes and antinodes', t:'A <b>node</b> (N) is a point that never moves: zero amplitude. An <b>antinode</b> (A) is a point with the greatest amplitude. At a node the two waves always meet in antiphase; at an antinode they always meet in phase. From a node to the next node is <b>half a wavelength</b>.',
+  fx:() => 'node to next node = ' + fr('λ', 2) + ' &nbsp;&nbsp; node to next antinode = ' + fr('λ', 4),
+  draw(g, w, h, {t}){ const x0 = 24, x1 = w - 24, cy = h*.46, A = h*.25, lp = (x1 - x0)/4, sh = s => Math.sin(4*Math.PI*s); envelope(g, x0, x1, cy, A, sh); seg(g, x0, cy, x1, cy, C.grid, 1); curve(g, x0, x1, x => cy - A*sh((x - x0)/(x1 - x0))*Math.cos(wt(t)), C.white, 4);
+   for (let m = 0; m <= 4; m++){ dot(g, x0 + m*lp, cy, 6); mark(g, x0 + m*lp, cy + 24, 'N', w); if (m < 4) mark(g, x0 + (m + .5)*lp, cy - A - 10, 'A', w); } dimH(g, x0, x0 + lp, cy + A + 24, 'λ/2', w, true); dimH(g, x0 + 2*lp, x0 + 4*lp, cy + A + 24, 'λ', w, true); }},
+ {h:'How the points move', t:'P and Q are in the <b>same loop</b>: they go up together and down together (<b>in phase</b>, 0°), but with different amplitudes. R is in the <b>next loop</b>: it moves the opposite way (<b>antiphase</b>, 180°).',
+  draw(g, w, h, {t}){ const x0 = 24, x1 = w - 24, cy = h*.5, A = h*.32, sh = s => Math.sin(3*Math.PI*s), y = s => cy - A*sh(s)*Math.cos(wt(t)); envelope(g, x0, x1, cy, A, sh); curve(g, x0, x1, x => y((x - x0)/(x1 - x0)), C.soft, 3); for (let m = 0; m <= 3; m++) dot(g, x0 + m*(x1 - x0)/3, cy, 5, C.pale);
+   [['P', .07], ['Q', .1667], ['R', .5]].forEach(([l, s]) => { const x = x0 + s*(x1 - x0), v = A*sh(s)*Math.sin(wt(t)); dot(g, x, y(s), 8); txt(g, l, x + 12, y(s) + 5, C.white, 16); if (Math.abs(v) > 8) arr(g, x, y(s), x, y(s) + Math.sign(v)*(12 + Math.abs(v)*.35), C.line, 3); }); txt(g, 'arrows show the velocity', w/2, h - 8, C.pale, 13, 'center', w); }},
+ {h:'A string fixed at both ends', t:'Both ends cannot move, so both ends are <b>nodes</b>. Only whole loops fit. Change the number of loops: more loops means a shorter wavelength and a higher frequency. Here L = 1.2 m and the waves travel at 24 m s⁻¹. The picture is slowed down, but the speeds compare correctly: 4 loops vibrate twice as fast as 2 loops.',
+  s:{l:'Number of loops n ', a:1, z:6, d:1, v:2, f:v => v},
+  fx:({v}) => 'L = n × ' + fr('λ', 2) + ' &nbsp; so &nbsp; λ = ' + fr('2L', 'n') + ' = ' + fr('2 × 1.2', v) + ' = <b>' + sf(2.4/v) + ' m</b><br>f = ' + fr('v', 'λ') + ' = ' + fr(24, sf(2.4/v)) + ' = <b>' + sf(10*v) + ' Hz</b>',
+  draw(g, w, h, {t, v}){ const x0 = 34, x1 = w - 34, cy = h*.46, A = h*.26, sh = s => Math.sin(v*Math.PI*s); [x0, x1].forEach((x, i) => { g.fillStyle = C.mid; g.fillRect(i ? x : x - 12, cy - 34, 12, 68); }); envelope(g, x0, x1, cy, A, sh); curve(g, x0, x1, x => cy - A*sh((x - x0)/(x1 - x0))*Math.cos(wt(t)*v/2), C.white, 4);
+   for (let m = 0; m <= v; m++) { dot(g, x0 + m*(x1 - x0)/v, cy, 5); mark(g, x0 + m*(x1 - x0)/v, cy + 24, 'N', w); } dimH(g, x0, x1, cy + A + 28, 'L = 1.2 m', w, true); }},
+ {h:'Air columns', t:({b}) => (b === 'closed' ? 'Air at the <b>closed end</b> cannot move: node. At the <b>open end</b> it moves most: antinode. So the shortest column that fits is λ/4.' : 'Both ends are <b>open</b>, so both are antinodes. There is always one more antinode than nodes.') + ' The dots are layers of air moving left and right; the dashed curves are a <b>graph</b> of how far they move, not the shape of the sound.',
+  b:[['closed', 'Closed at one end'], ['open', 'Open at both ends']], s:{l:'Number of nodes ', a:1, z:4, d:1, v:2, f:v => v},
+  fx:({v, b}) => b === 'closed' ? 'L = ' + fr(2*v - 1, 4) + ' λ &nbsp; (odd quarters only: ' + fr(1, 4) + ', ' + fr(3, 4) + ', ' + fr(5, 4) + ' …)' : 'L = ' + fr(v, 2) + ' λ',
+  draw(g, w, h, {t, v, b}){ pipe(g, 26, w - 26, h*.47, h*.24, b, v, t, w); }},
+ {h:'Stationary microwaves', dur:15, t:'Microwaves reflect from a <b>metal plate</b> and meet the waves still coming in. Move a detector along the line: the reading goes high, low, high, low. From one low reading (node) to the next is <b>λ/2</b>. Here the nodes are 1.4 cm apart. With sound, use a microphone and a hard wall: the loud places are also λ/2 apart.',
+  fx:() => 'λ = 2 × (distance between two neighbouring nodes) = 2 × 1.4 cm = <b>2.8 cm</b>',
+  draw(g, w, h, {t}){ const x0 = 92, x1 = w - 26, cy = h*.26, gy = h*.84, gh = h*.3, loops = w < 520 ? 4 : 6, sh = s => Math.sin(loops*Math.PI*s), u = .5 - .5*Math.cos(t*.42), xd = x1 - 6 - (x1 - x0 - 20)*u, s = (x1 - xd)/(x1 - x0), I = sh(s)**2;
+   g.fillStyle = C.mid; g.beginPath(); g.moveTo(14, cy - 14); g.lineTo(44, cy - 14); g.lineTo(70, cy - 34); g.lineTo(70, cy + 34); g.lineTo(44, cy + 14); g.lineTo(14, cy + 14); g.fill(); txt(g, 'transmitter', 8, cy + 52, C.pale, 12, 'left', w);
+   g.fillStyle = C.pale; g.fillRect(x1, cy - 44, 8, 88); txt(g, 'metal plate', w - 6, cy + 60, C.pale, 12, 'right', w);
+   [1, -1].forEach(q => curve(g, x0, x1, x => cy - q*26*sh((x1 - x)/(x1 - x0)), C.mid, 1.5, [4, 5])); curve(g, x0, x1, x => cy - 26*sh((x1 - x)/(x1 - x0))*Math.cos(wt(t)*2), C.line, 2.5);
+   seg(g, xd, cy - 34, xd, cy + 34, C.white, 3); dot(g, xd, cy, 7); txt(g, 'detector', xd, cy - 42, C.white, 13, 'center', w);
+   seg(g, x0, gy, x1, gy, C.soft, 1); txt(g, 'detector reading', x0 - 84, gy - gh + 4, C.pale, 12, 'left', w); curve(g, x0, x1, x => gy - gh*.8*sh((x1 - x)/(x1 - x0))**2, C.mid, 2); seg(g, xd, gy, xd, gy - gh*.8*I, C.white, 2); dot(g, xd, gy - gh*.8*I, 6);
+   const nx = m => x1 - m*(x1 - x0)/loops; dimH(g, nx(2), nx(1), gy + 10, 'λ/2 = 1.4 cm', w, true); }},
+ {q:true, h:'Your question', t:() => !view.kind ? 'Fill in the boxes below to draw your own stationary wave here.' : view.c > 14 ? 'That is ' + view.c + ' nodes or loops: too many to draw clearly, so the picture shows 14.' : 'This is the stationary wave from your numbers below' + (view.kind === 'sep' ? ': ' + view.c + ' nodes (or antinodes) with ' + (view.c - 1) + (view.c === 2 ? ' space' : ' spaces') + ' between them.' : '.'),
+  draw(g, w, h, {t}){ const V = view; if (!V.kind){ txt(g, 'waiting for your numbers', w/2, h/2, C.pale, 15, 'center', w); return; } const c = Math.min(14, V.c), lab = (isFinite(V.L) ? (V.kind === 'sep' ? 'distance = ' : 'L = ') + best(V.L, LENU) : 'L') + (isFinite(V.l) ? '     λ = ' + best(V.l, LENU) : '');
+   if (V.kind === 'closed' || V.kind === 'open'){ pipe(g, 26, w - 26, h*.42, h*.22, V.kind, c, t, w); dimH(g, 26, w - 26, h*.42 + h*.22 + 42, lab, w, true); return; }
+   const n = V.kind === 'sep' ? c - 1 : c, ex = V.kind === 'sep' ? .5 : 0, X0 = 30, X1 = w - 30, lp = (X1 - X0)/(n + 2*ex), x0 = X0 + ex*lp, x1 = X1 - ex*lp, cy = h*.43, A = h*.26, sh = x => Math.sin(Math.PI*(x - x0)/lp);
+   [1, -1].forEach(q => curve(g, X0, X1, x => cy - q*A*sh(x), C.mid, 1.5, [4, 5])); curve(g, X0, X1, x => cy - A*sh(x)*Math.cos(wt(t)), C.white, 4); for (let m = 0; m <= n; m++){ dot(g, x0 + m*lp, cy, 5); mark(g, x0 + m*lp, cy + 24, 'N', w); } dimH(g, x0, x1, cy + A + 26, lab, w, true); }}
+];
+const LEARN = [
+ {u:['Add the displacements <b>with their signs</b>: up is +, down is −.', 'After they pass, both pulses are unchanged.'], q:'State the principle of superposition. [2]', a:'When two (or more) waves meet at a point [1], the resultant displacement is the sum of the individual displacements [1].'},
+ {u:['You need the <b>same type</b> of wave and the <b>same frequency</b>, so the same wavelength.', 'The waves must travel in <b>opposite directions</b>.'], q:'State the conditions needed to form a stationary wave. [2]', a:'Two waves travelling in opposite directions overlap [1]. They have the same frequency or wavelength [1].'},
+ {u:['The crests go up and down in one place. They do not travel along.', 'Energy is <b>not</b> carried along the string.'], q:'Give two differences between a stationary wave and a progressive wave.', a:'A stationary wave has nodes and antinodes; a progressive wave does not. A stationary wave does not transfer energy; a progressive wave does.'},
+ {u:['The second wave is usually the <b>reflection</b> of the first.', 'The fixed end never moves, so it is a node.'], q:'Explain how a stationary wave is formed on a string with a fixed end. [2]', a:'Waves travel along the string and reflect at the fixed end [1]. The incident and reflected waves superpose [1].'},
+ {u:['Node: amplitude always zero. Antinode: greatest amplitude.', 'Node to next node = half a wavelength, <b>not</b> one wavelength.'], q:'Two neighbouring nodes are 9.0 cm apart. What is the wavelength?', a:'λ/2 = 9.0 cm, so λ = 2 × 9.0 = 18 cm.'},
+ {u:['Same loop: in phase (0°). Next loop: antiphase (180°).', 'Points in one loop have <b>different amplitudes</b>. In a progressive wave all points have the same amplitude.'], q:'State the phase difference between two particles (a) in the same loop, (b) in neighbouring loops.', a:'(a) 0° &nbsp; (b) 180°'},
+ {u:['Count the loops, then use L = n × λ/2.', 'Same string, same speed: more loops means a higher frequency.'], q:'A string of length 0.90 m has 3 loops and vibrates at 50 Hz. Find the speed of the waves.', a:'λ = 2L/n = 2 × 0.90/3 = 0.60 m. &nbsp; v = fλ = 50 × 0.60 = 30 m s⁻¹.'},
+ {u:['Closed end: node. Open end: antinode.', 'The air moves <b>along</b> the tube, because sound is longitudinal.'], q:'A tube closed at one end has a lowest frequency of 100 Hz. What is the next frequency that gives a stationary wave?', a:'Only odd multiples fit, so the next one is 3 × 100 = 300 Hz.'},
+ {u:['High reading: antinode. Low reading: node.', 'Measure across <b>many</b> nodes, then divide by the number of spaces.'], q:'Describe how to find the wavelength of microwaves using a stationary wave.', a:'Reflect the microwaves from a metal plate. Move a detector between the transmitter and the plate. Measure the distance between several nodes and divide by the number of spaces. Multiply by 2 to get λ.'}
+];
+function readQ({low, T}){
+  const vals = {}, pick = (kind, re) => T.find(x => x.kind === kind && (!re || re.test(x.b + ' ' + x.a))), W = {one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8}, cnt = re => { const m = low.match(re); return m ? String(W[m[1]] || +m[1]) : null; };
+  const put = (k, x) => { if (x) vals[k] = {v:x.v, u:x.u}; }; put('f', pick('f')); put('v', pick('v')); if (!vals.f) put('T', pick('T'));
+  const nod = cnt(/(one|two|three|four|five|six|seven|eight|\d+) nodes/), anti = cnt(/(one|two|three|four|five|six|seven|eight|\d+) (antinodes|loops)/), len = T.filter(x => x.kind === 'len'), L = len.find(x => /(long|length|height|apart|string|tube|pipe|column)/.test(x.b.slice(-40) + x.a.slice(0, 20))) || len[0], lam = len.find(x => /wavelength/.test(x.b.slice(-25))), pipe = /(tube|pipe|column|corridor)/.test(low);
+  let mode; if (pipe && !/both ends/.test(low) && (/closed (doors )?(at|end)|one end[^.]*closed|closed at (one|its)/.test(low) || (nod && nod === anti))) mode = 'closed'; else if (pipe && /open at both/.test(low)) mode = 'open'; else if (/(string|corridor|wire)/.test(low)) mode = 'string'; else mode = 'sep';
+  if (lam && mode !== 'sep') put('lam', lam); if (L && L !== lam) put(mode === 'sep' ? 'dist' : 'L', L);
+  const c = mode === 'sep' ? (nod || anti || (/(adjacent|neighbouring|consecutive|next)/.test(low) ? '2' : null)) : mode === 'string' ? (anti || (nod ? String(nod - 1) : /lowest|fundamental/.test(low) ? '1' : null)) : mode === 'closed' ? (nod || anti || (/lowest|fundamental/.test(low) ? '1' : null)) : (nod || (anti ? String(anti - 1) : /lowest|fundamental/.test(low) ? '1' : null));
+  const extra = /(lowest|fundamental)/.test(low) && /(halfway|middle|centre|center)/.test(low), key = {sep:'N', string:'n', closed:'kc', open:'ko'}[mode];
+  if (c && !extra) vals[key] = {v:c};
+  return {mode, vals, note: vals[key] ? '' : extra ? 'The question adds a condition (a node or antinode in the middle). Draw it, count the ' + (mode === 'string' ? 'loops' : 'nodes') + ' and type the number.' : 'I could not count the nodes or loops. Count them on the diagram and type the number.'};
+}
+const V = (v, u) => u ? {v, u} : {v};
+const PP = [
+ {r:'June 2022 P11 Q26', q:'A string is stretched between two fixed points 48 cm apart. The picture shows 3 loops. Wavelength of the stationary wave?', s:{mode:'string', vals:{L:V('48','cm'), n:V('3')}}, k:'B: 32 cm'},
+ {r:'March 2022 P12 Q25', q:'A corridor 13.2 m long has closed doors at both ends. Speed of sound 330 m s⁻¹. Lowest frequency that gives a stationary wave with a node halfway along it?', s:{mode:'string', vals:{L:V('13.2'), n:V('2'), v:V('330')}, note:'The doors are nodes and there must be one more node in the middle, so the fewest loops is 2.'}, k:'C: 25 Hz'},
+ {r:'June 2022 P11 Q27', q:'A pipe of length 0.85 m is closed at one end. Speed of sound 340 m s⁻¹. Which frequency would not give a stationary wave: 100, 200, 300 or 500 Hz?', s:{mode:'closed', vals:{L:V('0.85'), kc:V('1'), v:V('340')}, note:'Look at the list of frequencies that fit.'}, k:'B: 200 Hz'},
+ {r:'March 2023 P12 Q25', q:'An instrument is a tube with a node at the mouthpiece and an antinode at the open end. The lowest frequency is 92 Hz. Which different frequencies can it produce?', s:{mode:'closed', vals:{kc:V('1'), f:V('92')}}, k:'C: 92, 276, 460, 644 Hz'},
+ {r:'June 2023 P12 Q26', q:'A tube 60 cm tall, closed at the bottom, has two nodes and two antinodes. Speed of sound 340 m s⁻¹. Frequency of the sound?', s:{mode:'closed', vals:{L:V('60','cm'), kc:V('2'), v:V('340')}}, k:'A: 430 Hz'},
+ {r:'June 2023 P11 Q26', q:'At frequency f a string has five nodes (4 loops), with a node at each end. The frequency is slowly increased. Next frequency that gives a stationary wave?', s:{mode:'string', vals:{n:V('4'), L:V('1')}, note:'The length is not given; 1 m is typed in because the answer does not depend on it.'}, k:'A: 1.25 f'},
+ {r:'Nov 2023 P12 Q26', q:'A pipe of length 2.0 m, closed at one end, has four nodes and four antinodes. Wavelength of the sound?', s:{mode:'closed', vals:{L:V('2.0'), kc:V('4')}}, k:'B: 1.1 m'},
+ {r:'March 2024 P12 Q29', q:'Two loudspeakers face each other. A microphone moves 2.0 m from the first maximum to the fifth maximum. Wavelength of the sound?', s:{mode:'sep', vals:{dist:V('2.0'), N:V('5')}}, k:'D: 1.0 m'},
+ {r:'Nov 2024 P12 Q31', q:'Dust in a tube collects in heaps. The distance from the first to the fourth heap is 30 cm. Speed of sound 330 m s⁻¹. Frequency?', s:{mode:'sep', vals:{dist:V('30','cm'), N:V('4'), v:V('330')}}, k:'A: 1650 Hz'},
+ {r:'June 2025 P12 Q24', q:'Chocolate in a microwave oven melts at two antinodes next to each other, 6.0 cm apart. Speed of the microwaves 3.0 × 10⁸ m s⁻¹. Frequency?', s:{mode:'sep', vals:{dist:V('6.0','cm'), N:V('2'), v:V('3.0e8')}}, k:'C: 2.5 GHz'},
+ {r:'June 2022 P21 Q5(c)', q:'A string between fixed points A and B has 6 nodes, counting A and B (5 loops). Wave speed 35 m s⁻¹, period 0.040 s. Distance from A to B? [3]', s:{mode:'string', vals:{n:V('5'), v:V('35'), T:V('0.040')}}, k:'3.5 m'},
+ {r:'Nov 2022 P22 Q5(b)(ii)', q:'A stationary wave on a string of length 0.80 m has 4 loops and a period of 0.016 s. Speed of a progressive wave along the string? [3]', s:{mode:'string', vals:{L:V('0.80'), n:V('4'), T:V('0.016')}}, k:'25 m s⁻¹'},
+ {r:'June 2023 P22 Q5(b)', q:'A tube is closed at one end. There is an antinode at the open end and only one other antinode inside. Sound of frequency 1.7 kHz, speed 340 m s⁻¹. Find the wavelength [2] and the length of the tube [1].', s:{mode:'closed', vals:{kc:V('2'), f:V('1.7','kHz'), v:V('340')}}, k:'λ = 0.20 m; L = 0.15 m'},
+ {r:'June 2024 P21 Q5(b), (e)', q:'A string of length 1.2 m has 3 loops. Find the wavelength [1]. The period is 0.16 s: find the speed of the waves [2].', s:{mode:'string', vals:{L:V('1.2'), n:V('3'), T:V('0.16')}}, k:'λ = 0.80 m; v = 5.0 m s⁻¹'},
+ {r:'Nov 2024 P22 Q4(b)(ii)', q:'A pipe is open at one end and closed by a piston at the other, 4.5 × 10⁻² m away. The stationary wave has only one node. Speed of sound 340 m s⁻¹. Frequency? [3]', s:{mode:'closed', vals:{L:V('4.5e-2'), kc:V('1'), v:V('340')}}, k:'1900 Hz'},
+ {r:'Nov 2024 P23 Q5(a)(ii), (iii)', q:'A stationary wave on a string of length 0.48 m has 3 loops. The wave speed is 1400 m s⁻¹. Show that λ = 0.32 m [1] and find the frequency [2].', s:{mode:'string', vals:{L:V('0.48'), n:V('3'), v:V('1400')}}, k:'λ = 0.32 m; f = 4400 Hz'},
+ {r:'March 2025 P22 Q4(b)(i), (ii)', q:'Microwaves of frequency 6.3 GHz make a stationary wave in front of a metal sheet. Find λ [2]. The receiver moves from a maximum P to the first minimum Q: find PQ [1].', k:'λ = c/f = 3.00 × 10⁸ / (6.3 × 10⁹) = 0.048 m. Maximum to next minimum is λ/4, so PQ = 0.012 m.'},
+ {r:'March 2026 P22 Q5(b)(ii)', q:'A string 0.96 m long, fixed at both ends, vibrates at 25 Hz with 3 loops. Show that the speed of a progressive wave on the string is 16 m s⁻¹. [3]', s:{mode:'string', vals:{L:V('0.96'), n:V('3'), f:V('25')}}, k:'16 m s⁻¹'}
+];
+// ---------------- the solver frame
+$('mode').innerHTML = Object.entries(MODES).map(([k, m]) => '<option value="' + k + '">' + m.n + '</option>').join('');
+function renderFields(){
+  const m = MODES[st.mode];
+  $('fields').innerHTML = m.f.map(k => {
+    const q = Q[k];
+    if (q.opt) return '<label for="in_' + k + '">' + q.l + '</label><select id="in_' + k + '" data-k="' + k + '">' + q.opt.map(([v, l]) => '<option value="' + v + '"' + (raw(k) === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>';
+    const u = Object.keys(q.u || {'':1});
+    return '<label for="in_' + k + '">' + q.l + '</label><div class="fld"' + (u[0] === '' ? ' style="grid-template-columns:minmax(0,1fr)"' : '') + '><input id="in_' + k + '" data-k="' + k + '" inputmode="decimal" autocomplete="off" value="' + raw(k).replace(/"/g, '') + '">' +
+      (u[0] === '' ? '' : '<select data-u="' + k + '" aria-label="unit for ' + q.l.replace(/<[^>]+>/g, '') + '"' + (u.length < 2 ? ' disabled' : '') + '>' + u.map(x => '<option' + (x === unitOf(k) ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>') + '</div>';
+  }).join('');
+  $('mhint').innerHTML = m.h;
+}
+const warnBox = L => L && L.length ? '<div class="warn"><b>Common mistakes</b><ul>' + L.map(x => '<li>' + x + '</li>').join('') + '</ul></div>' : '';
+function solve(){
+  const W = []; view = {};
+  const say = s => W.push(s), err = s => W.push('<span class="err">' + s + '</span>'), head = s => W.push('<div class="st">' + s + '</div>'), ans = s => W.push('<span class="ans">' + s + '</span>'), small = s => W.push('<span class="small">' + s + '</span>');
+  MODES[st.mode].go({say, err, head, ans, small});
+  if (st.note) small(st.note);
+  $('work').innerHTML = W.join('<br>').replace(/<\/div><br>/g, '</div>') + warnBox(MODES[st.mode].mis);
+  if (S[k].q) ui();
+}
+// ---------------- the step player
+const sc = $('scene');
+let rate = 1, k = 0, t = 0, tk = 0, paused = reduce, auto = false, last = performance.now(), val = {}, pick = {};
+function fit(c){ const r = c.getBoundingClientRect(), d = devicePixelRatio || 1, W = Math.round(r.width*d), H = Math.round(r.height*d); if (c.width !== W || c.height !== H){ c.width = W; c.height = H; } const g = c.getContext('2d'); g.setTransform(d,0,0,d,0,0); return [g, r.width, r.height]; }
+$('dots').innerHTML = S.map(() => '<i></i>').join('');
+const ctx = () => ({t, tk, v: val[k] ?? (S[k].s ? S[k].s.v : 0), b: pick[k] ?? (S[k].b ? S[k].b[0][0] : '')});
+function ui(){
+  const s = S[k], c = ctx();
+  $('sh').textContent = (k + 1) + '. ' + s.h; $('st').innerHTML = typeof s.t === 'function' ? s.t(c) : s.t;
+  [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i <= k));
+  $('back').disabled = k === 0; $('next').disabled = k === S.length - 1;
+  $('pause').textContent = paused ? 'Play' : 'Pause'; $('pause').setAttribute('aria-pressed', paused);
+  $('auto').textContent = auto ? 'Stop watching' : 'Watch all steps'; $('auto').classList.toggle('on', auto); $('auto').setAttribute('aria-pressed', auto);
+  $('slow').textContent = rate === 1 ? 'Slow motion' : rate === .5 ? 'Slow: ½ speed' : 'Slow: ¼ speed'; $('slow').classList.toggle('on', rate < 1); $('slow').setAttribute('aria-pressed', rate < 1);
+  const L = s.q ? null : LEARN[k]; $('learn').hidden = !L;
+  if (L && $('learn').dataset.k !== String(k)){ $('learn').dataset.k = k; $('learn').innerHTML = '<section><h3>What to understand</h3><ul>' + L.u.map(x => '<li>' + x + '</li>').join('') + '</ul></section><section><h3>What questions usually ask</h3><p>' + L.q + '</p><details><summary>Show answer</summary><p>' + L.a + '</p></details></section>'; }
+  let h = '';
+  if (s.b) h += '<div class="btns">' + s.b.map(([v, l]) => '<button data-b="' + v + '" aria-pressed="' + (c.b === v) + '"' + (c.b === v ? ' class="on"' : '') + '>' + l + '</button>').join('') + '</div>';
+  if (s.s) h += '<label for="sl">' + s.s.l + '<span id="slo"></span></label><input type="range" id="sl" min="' + s.s.a + '" max="' + s.s.z + '" step="' + s.s.d + '" value="' + c.v + '">';
+  $('ctl').innerHTML = h; $('ctl').hidden = !h; if (s.s) $('slo').textContent = s.s.f(c.v);
+  live();
+}
+function live(){ const s = S[k], f = s.fx ? s.fx(ctx()) : ''; $('fx').hidden = !f; if ($('fx').innerHTML !== f) $('fx').innerHTML = f; if (typeof s.t === 'function') $('st').innerHTML = s.t(ctx()); }
+function go(i){ k = Math.max(0, Math.min(S.length - 1, i)); t = S[k].t0 || 0; tk = 0; ui(); }
+$('ctl').addEventListener('input', e => { if (e.target.id !== 'sl') return; val[k] = +e.target.value; auto = false; if (S[k].s.on){ S[k].s.on(val[k]); } $('slo').textContent = S[k].s.f(val[k]); $('auto').textContent = 'Watch all steps'; $('auto').classList.remove('on'); $('pause').textContent = paused ? 'Play' : 'Pause'; live(); });
+$('ctl').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (b){ pick[k] = b.dataset.b; auto = false; ui(); } });
+$('back').onclick = () => { auto = false; go(k - 1); }; $('next').onclick = () => { auto = false; go(k + 1); };
+$('pause').onclick = () => { paused = !paused; if (paused) auto = false; ui(); };
+$('slow').onclick = () => { rate = rate === 1 ? .5 : rate === .5 ? .25 : 1; ui(); };
+$('auto').onclick = () => { auto = !auto; if (auto){ paused = false; go(k >= S.length - 2 ? 0 : k); } else ui(); };
+function frame(now){
+  const dt = Math.min(.05, (now - last)/1000); last = now;
+  if (!paused){ t += dt*rate; tk += dt*rate; if (auto && tk > (S[k].dur || 15)){ if (k < S.length - 2) go(k + 1); else { auto = false; ui(); } } }
+  paint(); requestAnimationFrame(frame);
+}
+function paint(){ const [g, w, h] = fit(sc); g.clearRect(0, 0, w, h); S[k].draw(g, w, h, ctx()); }
+addEventListener('labdraw', e => { t = tk = e.detail; paint(); });      // used by the test run only
+// ---------------- question reader (rules, no AI): it fills the boxes; you check them
+function tokens(rawText){
+  let s = ' ' + rawText.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, c => ({'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-'})[c]).replace(/[–—−]/g, '-').replace(/µ/g, 'μ').replace(/\s+/g, ' ') + ' ';
+  s = s.replace(/(\d),(\d{3})\b/g, '$1$2').replace(/(\d)\s*[×x]\s*10\s*\^?\s*(-?\d+)/g, (m, a, e) => a + 'e' + e).replace(/\^\s*(-?\d)/g, '$1');
+  const low = s.toLowerCase(), T = [], N = '(\\d+(?:\\.\\d+)?(?:e-?\\d+)?)\\s*';
+  const add = (re, kind, unit) => { for (const m of s.matchAll(new RegExp(N + re, 'g'))){ if (T.some(x => m.index >= x.i && m.index < x.e)) continue; T.push({v:m[1], u:unit(m), kind, i:m.index, e:m.index + m[0].length, b:low.slice(Math.max(0, m.index - 70), m.index), a:low.slice(m.index + m[0].length, m.index + m[0].length + 60)}); } };
+  add('(?:lines|slits)?\\s*(?:per|\\/)\\s*(mm|millimetres?|cm|centimetres?|m|metres?)\\b', 'lines', m => /^mm|^milli/.test(m[2]) ? 'per mm' : /^c/.test(m[2]) ? 'per cm' : 'per m');
+  add('(?:lines|slits)?\\s*(mm|cm|m)\\s*-1\\b', 'lines', m => 'per ' + m[2]);
+  add('(cm\\s*s\\s*-\\s*1|m\\s*s\\s*-\\s*1|m\\/s)', 'v', m => /cm/.test(m[2]) ? 'cm s⁻¹' : 'm s⁻¹');
+  add('(THz|GHz|MHz|kHz|Hz)\\b', 'f', m => m[2]); add('(°|º|degrees?)', 'ang', () => '°');
+  add('(μs|ms|s)\\b', 'T', m => m[2]); add('(nm|μm|mm|cm|m)\\b', 'len', m => m[2]);
+  return {s, low, T: T.sort((a, b) => a.i - b.i)};
+}
+$('pp').innerHTML = PP.map((p, i) => '<div class="pq"><div class="ref">' + p.r + '</div><p>' + p.q + '</p><div class="btns">' + (p.s ? '<button class="hot" data-load="' + i + '">Load</button>' : '') + '<button data-key="' + i + '">Show answer</button></div><p class="key" id="k' + i + '" hidden>' + p.k + '</p></div>').join('');
+function load(s, show){ st = Object.assign({mode:'', vals:{}, note:''}, JSON.parse(JSON.stringify(s))); $('mode').value = st.mode; renderFields(); if (show){ auto = false; k = S.length - 1; t = 0; tk = 0; } solve(); ui(); }
+$('pp').onclick = e => {
+  const L = e.target.closest('[data-load]'), K = e.target.closest('[data-key]');
+  if (L){ load(PP[+L.dataset.load].s, true); $('found').innerHTML = ''; scrollTo({top:0, behavior: reduce ? 'auto' : 'smooth'}); }
+  if (K){ $('k' + K.dataset.key).hidden = false; K.hidden = true; }
+};
+$('mode').onchange = () => { st.mode = $('mode').value; st.note = ''; renderFields(); solve(); };
+$('fields').addEventListener('input', e => { const q = e.target.dataset.k; if (q){ st.vals[q] = Object.assign({}, st.vals[q], {v: e.target.value}); st.note = ''; solve(); } });
+$('fields').addEventListener('change', e => { const q = e.target.dataset.u; if (q){ st.vals[q] = Object.assign({}, st.vals[q], {u: e.target.value}); solve(); } });
+$('see').onclick = () => { auto = false; go(S.length - 1); scrollTo({top:0, behavior: reduce ? 'auto' : 'smooth'}); };
+$('read').onclick = () => {
+  const x = $('qtext').value.trim(); if (!x){ $('found').innerHTML = '<li>Paste a question first.</li>'; return; }
+  const r = readQ(tokens(x)); load({mode: r.mode, vals: r.vals}, false);
+  const notes = ['looks like: ' + MODES[r.mode].n].concat(Object.entries(r.vals).map(([q, o]) => Q[q].l.replace(/<[^>]+>/g, '') + ': ' + (Q[q].opt ? (Q[q].opt.find(z => z[0] === o.v) || ['', o.v])[1] : o.v + ' ' + (o.u || ''))));
+  $('found').innerHTML = '<li><b>I read:</b></li>' + notes.map(n => { const li = document.createElement('li'); li.textContent = n; return li.outerHTML; }).join('') + (r.note ? '<li class="err">' + r.note + '</li>' : '') + '<li><b>Check these boxes against the question and correct anything I got wrong. Values from a diagram must be typed in.</b></li>';
+};
+$('clear').onclick = () => { $('qtext').value = ''; $('found').innerHTML = ''; };
+addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === 'ArrowRight') $('next').click(); if (e.key === 'ArrowLeft') $('back').click(); });
+load(START, false); go(0); requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

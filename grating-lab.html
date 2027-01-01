@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diffraction grating lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{color-scheme:light;background:#f3f5fc;color:#1a1f4d;font:16px/1.55 Inter,Arial,sans-serif;overflow-x:clip}
+main{max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,36px) max(3vw,14px)}
+h1{font:600 clamp(28px,4.5vw,42px)/1.05 Outfit,Inter,sans-serif;margin:0 0 4px}
+h2{font:600 21px/1.2 Outfit,Inter,sans-serif;margin:0 0 10px}
+p{margin:0 0 8px;max-width:72ch}
+.sub{color:#55608f}
+.stage{background:#12205a;border-radius:16px;margin-top:14px;padding-bottom:10px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;margin-top:18px}
+@media(max-width:860px){.row2{grid-template-columns:minmax(0,1fr)}}
+.card{background:#fff;border:1px solid #d5dbf3;border-radius:16px;padding:16px}
+.light{background:#fff;color:#1a1f4d}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input,select,textarea{width:100%;min-height:44px;font:16px Inter,Arial,sans-serif;border-radius:10px;border:1px solid #b9c2ea;background:#fff;color:#1a1f4d;padding:6px 10px}
+textarea{min-height:110px;resize:vertical}
+.fld{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px}
+button{min-height:44px;padding:0 16px;border-radius:10px;font:600 15px Inter,Arial,sans-serif;cursor:pointer;border:1px solid #b9c2ea;background:#fff;color:#1a1f4d}
+button.hot{background:#2A2A90;border-color:#2A2A90;color:#fff}
+button.on{background:#dfe5fb;border-color:#2A2A90;color:#2A2A90}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #3f51c8;outline-offset:2px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.hint{font-size:14px;color:#55608f;margin-top:8px}
+.work{line-height:2;font-size:17px}
+.work .st{font-weight:600;color:#3f51c8;margin-top:6px}
+.work b{font-family:Outfit,Inter,sans-serif;font-size:19px}
+.work .ans{font:600 22px Outfit,Inter,sans-serif;background:#e3e8fb;color:#1d2470;border-radius:8px;padding:2px 10px;display:inline-block;margin-top:6px}
+.work .small{font-size:14px;color:#55608f}
+.err{color:#b3121f;font-weight:600}
+.found{font-size:14px;color:#55608f;margin-top:8px}
+.pp{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:10px}
+.pq{background:#fff;border:1px solid #d5dbf3;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.pq .ref{font-weight:600;color:#3f51c8;font-size:14px}
+.pq p{font-size:15px;margin:0}
+.pq .key{color:#2A2A90;font-weight:600}
+.small{font-size:14px;color:#55608f}
+[hidden]{display:none!important}
+h1,h2{color:#2A2A90}
+.warn{background:#fdecee;border:1px solid #f3b6bc;border-radius:10px;padding:8px 12px;margin-top:12px;color:#5c0a12;font-size:15px;line-height:1.6}
+.warn b{color:#b3121f}
+.warn ul{margin:4px 0 0;padding-left:20px}
+.brand{display:block;height:44px;width:auto;margin:0 0 12px}
+.stage{padding-bottom:16px}
+#scene{display:block;width:100%;height:clamp(300px,40vw,420px)}
+.say{padding:0 16px;color:#eef2ff;min-height:7.2em}
+.say h2{color:#fff;margin:8px 0 4px}
+.say p{color:#dbe3ff;font-size:16.5px;max-width:none;margin:0}
+.dots{display:flex;gap:6px;padding:10px 16px 0;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:#3a4c9c}
+.dots i.on{background:#fff}
+.ctl{padding:4px 16px 0;color:#eef2ff}
+.ctl label{display:flex;justify-content:space-between;gap:10px;margin:6px 0 0}
+.ctl input[type=range]{width:100%;height:44px;min-height:44px;padding:0;border:0;background:transparent;accent-color:#9db4ff}
+.ctl .btns{margin-top:4px}
+.fx{margin:10px 16px 0;background:#fff;color:#1a1f4d;border-radius:12px;padding:10px 14px;line-height:1.9;font-size:17px}
+.fx b{font-family:Outfit,Inter,sans-serif;font-size:19px;color:#2A2A90}
+.fx .big{font:600 24px Outfit,Inter,sans-serif;color:#2A2A90}
+button:disabled{opacity:.4;cursor:default}
+.pq .pc{font-size:13px;color:#55608f}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:3px 2px;white-space:nowrap}
+.fr span{padding:0 4px}
+.fr span+span{border-top:1.6px solid currentColor}
+.warn li b{font:inherit;font-weight:700}
+#scene{height:clamp(320px,40vw,420px)}
+.learn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px;margin:12px 16px 0}
+.learn section{background:#fff;color:#1a1f4d;border-radius:12px;padding:12px 14px}
+.learn h3{font:600 16px Outfit,Inter,sans-serif;color:#3f51c8;margin:0 0 4px}
+.learn ul{margin:0;padding-left:20px;font-size:15.5px}
+.learn p{font-size:15.5px;margin:0}
+.learn details{margin-top:8px}
+.learn summary{min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #2A2A90;border-radius:10px;font-weight:600;color:#2A2A90;cursor:pointer;list-style:none}
+.learn summary::-webkit-details-marker{display:none}
+.learn summary:focus-visible{outline:3px solid #3f51c8;outline-offset:2px}
+.learn details p{margin-top:8px;background:#e3e8fb;border-radius:8px;padding:8px 10px}
+</style>
+</head>
+<body>
+<main>
+ <img class="brand" src="bright-minds-logo.png" alt="Bright Minds: Let's Make Learning Easy">
+ <h1>Diffraction grating lab</h1>
+ <p class="sub">Send light through many narrow slits and see it leave in a few sharp directions. See why d sin θ = nλ. Then type your own numbers below and see the working step by step.</p>
+
+ <div class="stage">
+  <div class="btns" style="padding:10px 12px 10px;margin:0">
+   <button id="pause" aria-pressed="false">Pause</button>
+   <button id="slow" aria-pressed="false">Slow motion</button>
+   <button id="back">◀ Back</button>
+   <button id="next" class="hot" style="border-color:#9db4ff">Next ▶</button>
+   <button id="auto" aria-pressed="false">Watch all steps</button>
+  </div>
+  <canvas id="scene" aria-label="Moving picture of light passing through a diffraction grating and leaving at certain angles"></canvas>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <div class="say" aria-live="polite"><h2 id="sh"></h2><p id="st"></p></div>
+  <div class="ctl" id="ctl" hidden></div>
+  <div class="fx" id="fx" hidden></div>
+  <div class="learn" id="learn" hidden></div>
+ </div>
+
+ <div class="row2">
+  <div class="card">
+   <h2>Solve your numerical</h2>
+   <label for="mode">What do you need to find?</label>
+   <select id="mode"></select>
+   <div id="fields"></div>
+   <p class="hint" id="mhint"></p>
+   <h2 style="margin-top:22px">Or paste a question</h2>
+   <textarea id="qtext" placeholder="Paste or type the question, e.g. Light of wavelength 680 nm is incident normally on a diffraction grating with 450 lines per mm. What is the angle of the second-order maximum?"></textarea>
+   <div class="btns"><button class="hot" id="read">Read the question</button><button id="clear">Clear</button></div>
+   <ul class="found" id="found"></ul>
+  </div>
+  <div class="card light">
+   <h2>Working</h2>
+   <div class="work" id="work" aria-live="polite"></div>
+   <div class="btns"><button id="see">See it in the picture</button></div>
+  </div>
+ </div>
+
+ <h2 style="margin-top:26px">Past-paper questions (Cambridge 9702)</h2>
+ <p class="sub">Press Load to set the question up, try it yourself, then compare with the working.</p>
+ <div class="pp" id="pp"></div>
+ <p class="small" style="margin-top:14px">The questions are summarised, not copied; see the original paper for the full wording and figure. Where the paper gives a diagram, the values read from it are typed in for you.</p>
+</main>
+<script>
+{
+const $ = i => document.getElementById(i);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SUP = {'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const sup = e => String(e).split('').map(c => SUP[c]).join('');
+function sf(x, n = 3){
+  if (!isFinite(x)) return '—'; if (x === 0) return '0';
+  const e = Math.floor(Math.log10(Math.abs(x)));
+  if (e >= 5 || e <= -4){ let m = +(x/10**e).toFixed(n-1), ee = e; if (Math.abs(m) >= 10){ m /= 10; ee++; } return m.toFixed(n-1) + ' × 10' + sup(ee); }
+  if (e >= n) return String(+x.toPrecision(n));
+  return x.toPrecision(n).replace(/e\+?(-?\d+)/, (_, p) => ' × 10' + sup(p));
+}
+function num(s){
+  if (s == null) return NaN; s = String(s).trim().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, c => ({'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-'})[c]);
+  s = s.replace(/[×x]\s*10\s*\^?\s*([−-]?\d+)/i, 'e$1').replace(/−/g, '-').replace(/\s+/g, '').replace(/(\d),(?=\d{3}(\D|$))/g, '$1');
+  const f = s.match(/^(-?\d*\.?\d+)\/(\d*\.?\d+)$/); if (f) return +f[1] / +f[2];
+  return s === '' ? NaN : +s;
+}
+const fr = (a, b) => '<span class="fr"><span>' + a + '</span><span>' + b + '</span></span>';
+const LENU = {'m':1, 'cm':0.01, 'mm':1e-3, 'μm':1e-6, 'nm':1e-9}, FU = {'Hz':1, 'kHz':1e3, 'MHz':1e6, 'GHz':1e9, 'THz':1e12}, VU = {'m s⁻¹':1, 'cm s⁻¹':0.01}, TU = {'s':1, 'ms':1e-3, 'μs':1e-6};
+// ---------------- drawing helpers (logo blues only)
+const C = {pale:'#dbe3ff', soft:'#a9bbff', line:'#7f9bff', mid:'#5573ee', dim:'#8290cc', grid:'#34479b', white:'#ffffff'};
+const F = (g, s = 13, b = 600) => { g.font = b + ' ' + s + 'px Inter, Arial, sans-serif'; };
+function txt(g, s, x, y, col = C.pale, size = 13, al = 'left', W = 1e9){ F(g, size); g.fillStyle = col; const w = g.measureText(s).width; let X = al === 'center' ? x - w/2 : al === 'right' ? x - w : x; X = Math.max(4, Math.min(W - w - 4, X)); g.fillText(s, X, y); return w; }
+function seg(g, x1, y1, x2, y2, col = C.pale, lw = 2, dash){ g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash || []); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.setLineDash([]); }
+function arr(g, x1, y1, x2, y2, col = C.white, lw = 2, hd = 9){ seg(g, x1, y1, x2, y2, col, lw); const a = Math.atan2(y2 - y1, x2 - x1); g.fillStyle = col; g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - hd*Math.cos(a - .42), y2 - hd*Math.sin(a - .42)); g.lineTo(x2 - hd*Math.cos(a + .42), y2 - hd*Math.sin(a + .42)); g.fill(); }
+function both(g, x1, y1, x2, y2, col = C.white, lw = 1.6){ const mx = (x1 + x2)/2, my = (y1 + y2)/2; arr(g, mx, my, x1, y1, col, lw, 7); arr(g, mx, my, x2, y2, col, lw, 7); }
+function dimH(g, x1, x2, y, lab, W, below){ both(g, x1, y, x2, y); txt(g, lab, (x1 + x2)/2, below ? y + 16 : y - 6, C.white, 13, 'center', W); }
+function curve(g, x0, x1, fn, col, lw = 3, dash){ g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash || []); g.beginPath(); for (let x = x0; x <= x1 + .01; x += 2){ const y = fn(x); x === x0 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); g.setLineDash([]); }
+function dot(g, x, y, r = 6, col = C.white){ g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+// ---------------- state of the solver
+let st = {mode:'', vals:{}, note:''};
+const unitOf = k => (st.vals[k] && st.vals[k].u) || Object.keys(Q[k].u || {'':1})[0];
+const raw = k => (st.vals[k] && st.vals[k].v) || '';
+const si = k => { const v = num(raw(k)); return isFinite(v) ? v * (Q[k].u ? Q[k].u[unitOf(k)] : 1) : NaN; };
+const has = k => isFinite(si(k));
+const given = k => { const r = raw(k).trim(), u = unitOf(k); return (/e/i.test(r) ? sf(num(r), 2) : r) + (u && u !== '°' ? ' ' + u : u); };
+function best(x, U){                                   // a length or frequency in a friendly unit
+  const L = Object.entries(U).filter(([u]) => u !== 'cm' || (x >= .01 && x < 1)).sort((a, b) => b[1] - a[1]);
+  const p = L.find(([u, f]) => Math.abs(x)/f >= 0.9999) || L[L.length - 1]; return sf(x/p[1]) + ' ' + p[0];
+}
+const ansU = (k, x) => { const a = sf(x/Q[k].u[unitOf(k)]) + ' ' + unitOf(k); if (st.vals[k] && st.vals[k].u) return a; const b = best(x, Q[k].u); return a === b ? a : a + ' (= ' + b + ')'; };
+// ---------------- a wave field on a grid: re + i·im at every cell, animated as Re(U e^(−iωt)); values from adding wavelets, not drawn by hand
+function field(nx, ny, fn){ const a = new Float32Array(nx*ny), b = new Float32Array(nx*ny); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++){ const u = fn((i + .5)/nx, (j + .5)/ny); a[j*nx + i] = u[0]; b[j*nx + i] = u[1]; } const c = document.createElement('canvas'); c.width = nx; c.height = ny; return {nx, ny, a, b, c, im:c.getContext('2d').createImageData(nx, ny)}; }
+function showField(g, f, x, y, w, h, ph, gain = 1, keep = 1){ const C0 = Math.cos(ph), S0 = Math.sin(ph), d = f.im.data; for (let i = 0; i < f.a.length; i++){ let v = gain*(f.a[i]*C0 + f.b[i]*S0); v = Math.max(-1, Math.min(1, v))*.5 + .5; d[4*i] = 18 + v*190; d[4*i + 1] = 32 + v*185; d[4*i + 2] = 90 + v*165; d[4*i + 3] = 255; } f.c.getContext('2d').putImageData(f.im, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(f.c, x, y, w, h); }
+const cache = {}; const memo = (key, make) => { if (!cache[key]){ const K = Object.keys(cache); if (K.length > 14) delete cache[K[0]]; cache[key] = make(); } return cache[key]; };
+let view = {};
+const Q = {
+  N:  {l:'Number of lines', u:{'per mm':1e3,'per m':1,'per cm':100}},
+  d:  {l:'Or: distance between lines d', u:{'m':1,'mm':1e-3,'μm':1e-6,'nm':1e-9}},
+  lam:{l:'Wavelength λ', u:{'nm':1e-9,'m':1,'μm':1e-6}},
+  f:  {l:'Or: frequency f (c = 3.00 × 10⁸ m s⁻¹)', u:{'Hz':1,'THz':1e12}},
+  n:  {l:'Order n'},
+  th: {l:'Angle θ from the straight-through beam', u:{'°':1}},
+  th2:{l:'Or: angle between the two beams of order n (one on each side)', u:{'°':1}},
+  n1: {l:'First order number'}, n2:{l:'Second order number'},
+  L:  {l:'Distance from grating to flat screen L', u:{'m':1,'cm':.01,'mm':1e-3}},
+  y:  {l:'Distance on the screen from the centre to order n', u:{'m':1,'cm':.01,'mm':1e-3}},
+  yy: {l:'Or: distance between the two order n spots (one on each side)', u:{'m':1,'cm':.01,'mm':1e-3}},
+  nA: {l:'Order of the first light n₁'}, lA:{l:'Its wavelength λ₁', u:{'nm':1e-9,'m':1}}, nB:{l:'Order of the second light n₂'}, lB:{l:'Its wavelength λ₂', u:{'nm':1e-9,'m':1}}
+};
+const DEG = Math.PI/180, sm = v => sf(v) + ' m', deg = x => x.toFixed(1) + '°';
+const getD = o => { if (has('d') && has('N') && Math.abs(si('d')*si('N') - 1) > .03){ o.err('The line spacing d and the number of lines do not agree (d = 1/N). Empty one of them.'); return NaN; } if (has('d') && si('d') > 0) return si('d'); if (has('N') && si('N') > 0){ const N = si('N'), d = 1/N; o.head('Line spacing'); o.say('d = ' + fr(1, 'N') + ' = 1 / ' + (unitOf('N') === 'per m' ? given('N').replace(' per m', '') + ' m⁻¹' : '(' + raw('N') + ' × 10' + (unitOf('N') === 'per mm' ? '³' : '²') + ' m⁻¹)') + ' = <b>' + sm(d) + '</b>'); return d; } return NaN; };
+const getL = o => { if (has('lam') && si('lam') > 0) return si('lam'); if (has('f') && si('f') > 0){ const l = 3e8/si('f'); o.head('Wavelength'); o.say('λ = ' + fr('c', 'f') + ' = 3.00 × 10⁸ / ' + given('f') + ' = <b>' + sm(l) + '</b>'); return l; } return NaN; };
+const whole = x => Number.isInteger(x) && x > 0;
+function rest(o, d, l, n, th){                           // one of d, λ, n, θ is missing; the others are known
+  const A = [], sn = Math.sin(th*DEG); o.head('Grating formula'); o.say('d sin θ = nλ');
+  if (!isFinite(th)){ const q = n*l/d; o.say('sin θ = ' + fr('nλ', 'd') + ' = ' + fr(n + ' × ' + sm(l), sm(d)) + ' = <b>' + sf(q, 4) + '</b>'); if (q > 1 + 1e-9){ o.err('sin θ cannot be more than 1, so this order does not exist.'); view = {d, l}; return; } th = Math.asin(Math.min(1, q))/DEG; if (q > 1 - 1e-9) o.small('At exactly 90° the beam goes along the grating itself, so it cannot be seen in practice.'); A.push('θ = ' + deg(th)); }
+  else if (!isFinite(l)){ l = d*sn/n; o.say('λ = ' + fr('d sin θ', 'n') + ' = ' + fr(sm(d) + ' × sin ' + sf(th) + '°', n) + ' = <b>' + sm(l) + '</b>'); A.push('λ = ' + sf(l) + ' m (= ' + best(l, LENU) + ')'); }
+  else if (!isFinite(d)){ d = n*l/sn; o.say('d = ' + fr('nλ', 'sin θ') + ' = ' + fr(n + ' × ' + sm(l), 'sin ' + sf(th) + '°') + ' = <b>' + sm(d) + '</b>'); A.push('d = ' + sm(d)); o.small('That is ' + sf(1e-3/d) + ' lines per mm.'); }
+  else { const q = d*sn/l; o.say('n = ' + fr('d sin θ', 'λ') + ' = ' + sf(q)); if (Math.abs(q - Math.round(q)) > .06 || q < .5){ o.err('n must be a whole number (1, 2, 3 …), so there is no maximum at this angle. Check the values.'); view = {d, l}; return; } A.push('n = ' + Math.round(q)); n = Math.round(q); }
+  o.ans(A.join(';  ')); view = {d, l, n, th};
+}
+const MODES = {
+  eq:{n:'λ, θ, d or n  (d sin θ = nλ)', f:['lam','f','N','d','n','th','th2'], h:'Leave empty the one you need to find.',
+    mis:['300 lines per mm does not mean d = 300 mm: d = ' + fr(1, '300 × 10³') + ' m.', 'θ is measured from the <b>straight-through</b> beam. If the question gives the angle between two beams on opposite sides, halve it.', 'Your calculator must be in <b>degrees</b>.'],
+    go(o){ const d = getD(o), l = getL(o), n = num(raw('n')); let th = si('th'); if (has('th') && has('th2') && Math.abs(si('th2') - 2*th) > .5){ o.err('The two angle boxes do not agree: the second should be twice the first. Empty one of them.'); return; } if (has('th2') && !has('th')){ th = si('th2')/2; o.head('Angle'); o.say('θ = ' + given('th2') + ' ÷ 2 = <b>' + sf(th) + '°</b> (from the straight-through beam to one side)'); }
+      const miss = [['d', d], ['λ', l], ['n', n], ['θ', th]].filter(p => !isFinite(p[1]) || p[1] <= 0); if (miss.length !== 1){ o.err(miss.length ? 'Give three of d, λ, n and θ. Still needed: ' + miss.map(p => p[0]).join(', ') + ' (one of them is the answer).' : 'All four are given. Empty the one you need to find.'); return; } if (isFinite(n) && !whole(n)){ o.err('The order n must be a whole number.'); return; } if (th >= 90){ o.err('θ must be less than 90°.'); return; } rest(o, d, l, n, th); }},
+  max:{n:'the highest order, and how many maxima there are', f:['lam','f','N','d'], h:'The total counts both sides and the central (zero-order) maximum.',
+    mis:['Round <b>down</b>: 4.9 means the highest order is 4, not 5.', 'Total = (highest order on each side × 2) <b>+ 1</b> for the centre.'],
+    go(o){ const d = getD(o), l = getL(o); if (!(d > 0) || !(l > 0)){ o.err('Give λ (or f), and d or the number of lines.'); return; } o.head('Largest possible angle is 90°'); o.say('sin θ cannot be more than 1, so nλ ≤ d'); const q = d/l, n = Math.floor(q + 1e-9); o.say('n ≤ ' + fr('d', 'λ') + ' = ' + fr(sm(d), sm(l)) + ' = <b>' + sf(q) + '</b>'); o.say('highest order = <b>' + n + '</b>'); o.head('Count them'); o.say('total = 2 × ' + n + ' + 1 = <b>' + (2*n + 1) + '</b>'); if (Math.abs(q - n) < 1e-6) o.small('Here order ' + n + ' would be at exactly 90°, along the grating itself, so it cannot be seen in practice.'); o.ans('highest order ' + n + ';  ' + (2*n + 1) + (n ? ' maxima' : ' maximum') + ' in total'); view = {d, l}; }},
+  between:{n:'the angle between two orders', f:['lam','f','N','d','n1','n2'], h:'Both orders on the same side of the centre.', mis:['Find each angle first, then subtract. Do not subtract the values of sin θ.'],
+    go(o){ const d = getD(o), l = getL(o), a = num(raw('n1')), b = num(raw('n2')); if (!(d > 0) || !(l > 0) || !whole(a) || !whole(b)){ o.err('Give λ (or f), d or the number of lines, and the two order numbers.'); return; } o.head('Each angle, from d sin θ = nλ'); const T = [a, b].map(n => { const q = n*l/d; if (q > 1){ o.err('Order ' + n + ' does not exist: sin θ would be ' + sf(q) + '.'); return NaN; } const t = Math.asin(q)/DEG; o.say('n = ' + n + ': sin θ = ' + fr(n + ' × ' + sm(l), sm(d)) + ' = ' + sf(q, 4) + ', θ = <b>' + t.toFixed(2) + '°</b>'); return t; }); if (T.some(isNaN)) return; o.head('Subtract'); const x = Math.abs(T[1] - T[0]); o.ans('angle between them = ' + deg(x)); view = {d, l, n:a, n2:b, th:T[0], th2:T[1]}; }},
+  screen:{n:'λ or d, or the distance on a flat screen', f:['L','y','yy','n','lam','N','d'], h:'Give L. Then give the distance on the screen to find λ or d, or leave it empty to find it.',
+    mis:['tan θ = ' + fr('distance on screen', 'L') + ', but the formula needs <b>sin θ</b>. They are not equal at large angles.', 'If the distance is between the two spots on opposite sides, halve it first.'],
+    go(o){ const L = si('L'), n = num(raw('n')); let y = si('y'); if (!(L > 0) || !whole(n)){ o.err('Give the distance L and the order n.'); return; }
+      if (has('yy') && !has('y')){ y = si('yy')/2; o.head('Distance from the centre'); o.say('y = ' + given('yy') + ' ÷ 2 = <b>' + sm(y) + '</b>'); }
+      if (isFinite(y)){ const th = Math.atan(y/L)/DEG; o.head('Angle'); o.say('tan θ = ' + fr('y', 'L') + ' = ' + fr(sm(y), sm(L)) + ' = ' + sf(y/L, 4) + ', so θ = <b>' + th.toFixed(2) + '°</b>'); const d = getD(o), l = has('lam') ? si('lam') : NaN; if (isFinite(d) === isFinite(l)){ o.err(isFinite(d) ? 'Empty the one you need to find: λ or d.' : 'Give λ to find d, or give d (or the lines per mm) to find λ.'); return; } rest(o, d, l, n, th); view.L = L; view.y = y; return; }
+      const d = getD(o), l = si('lam'); if (!(d > 0) || !(l > 0)){ o.err('To find the distance on the screen, give λ and d (or the lines per mm).'); return; } const q = n*l/d; o.head('Angle'); o.say('sin θ = ' + fr('nλ', 'd') + ' = ' + fr(n + ' × ' + sm(l), sm(d)) + ' = ' + sf(q, 4)); if (q >= 1){ o.err('This order does not exist: sin θ cannot be 1 or more here.'); return; } const th = Math.asin(q); o.say('θ = <b>' + (th/DEG).toFixed(2) + '°</b>'); y = L*Math.tan(th); o.head('Distance on the screen'); o.say('y = L tan θ = ' + given('L') + ' × ' + sf(Math.tan(th), 4) + ' = <b>' + sm(y) + '</b>'); o.ans('centre to order ' + n + ' = ' + sm(y) + ';  between the two sides = ' + sm(2*y)); view = {d, l, n, th:th/DEG, L, y}; }},
+  same:{n:'two wavelengths at the same angle  (n₁λ₁ = n₂λ₂)', f:['nA','lA','nB','lB'], h:'Same grating, same angle. Leave empty the one you need to find.', mis:['At the same angle d sin θ is the same for both, so nλ is the same: a higher order means a <b>shorter</b> wavelength.'],
+    go(o){ const a = num(raw('nA')), b = num(raw('nB')), x = si('lA'), y = si('lB'), M = [a, x, b, y].filter(q => !(q > 0)).length; if (M !== 1){ o.err('Give three of the four values.'); return; } o.head('Same grating, same angle'); o.say('d sin θ is the same, so n₁λ₁ = n₂λ₂'); let r, s; if (!(y > 0)){ r = a*x/b; o.say('λ₂ = ' + fr('n₁λ₁', 'n₂') + ' = ' + fr(a + ' × ' + given('lA'), b)); s = 'λ₂ = ' + ansU('lB', r); } else if (!(x > 0)){ r = b*y/a; o.say('λ₁ = ' + fr('n₂λ₂', 'n₁') + ' = ' + fr(b + ' × ' + given('lB'), a)); s = 'λ₁ = ' + ansU('lA', r); } else { r = a > 0 ? a*x/y : b*y/x; o.say((a > 0 ? 'n₂' : 'n₁') + ' = ' + sf(r)); s = (a > 0 ? 'n₂ = ' : 'n₁ = ') + sf(r); if (Math.abs(r - Math.round(r)) > .03){ o.err('An order must be a whole number, so these two do not meet at the same angle.'); view = {}; return; } } o.ans(s); const nA = a > 0 ? a : Math.round(r), nB = b > 0 ? b : Math.round(r); if (whole(nA) && whole(nB) && nA < 9 && nB < 9) view = {same:[[nA, x > 0 ? x : r], [nB, y > 0 ? y : r]]}; }}
+};
+const START = {mode:'eq', vals:{lam:{v:'680'}, N:{v:'450'}, n:{v:'2'}}};
+
+// ---------------- pictures: every angle is calculated from d sin θ = nλ
+function beams(g, w, h, d, l, t, o = {}){
+  const semi = o.semi !== false, gx = semi ? Math.max(70, w/2 - h*.36) : w*.28, cy = h/2, R = Math.min(h*.45, w - gx - 24), nm = Math.floor(d/l + 1e-9), mv = -(t*46 % 22);
+  const ray = (x1, y1, x2, y2, br) => { seg(g, x1, y1, x2, y2, 'rgba(219,227,255,' + .35*br + ')', 7); g.lineDashOffset = mv; seg(g, x1, y1, x2, y2, 'rgba(255,255,255,' + br + ')', 2.5, [13, 9]); g.lineDashOffset = 0; };
+  ray(10, cy, gx, cy, 1); g.fillStyle = C.mid; g.fillRect(gx - 5, cy - h*.17, 10, h*.34); for (let i = -6; i <= 6; i++) seg(g, gx - 5, cy + i*h*.026, gx + 5, cy + i*h*.026, '#12205a', 1.5); txt(g, 'grating', gx, cy + h*.17 + 18, C.pale, 12, 'center', w); txt(g, 'light in', 10, cy - 12, C.pale, 12);
+  if (semi){ g.strokeStyle = C.soft; g.lineWidth = 3; g.beginPath(); g.arc(gx, cy, R + 6, -Math.PI/2, Math.PI/2); g.stroke(); }
+  for (let n = -nm; n <= nm; n++){ const th = Math.asin(Math.max(-1, Math.min(1, n*l/d))), x = gx + R*Math.cos(th), y = cy - R*Math.sin(th), on = !o.only || o.only.includes(Math.abs(n)) || n === 0; ray(gx, cy, x, y, on ? 1 : .35); dot(g, x + 6*Math.cos(th), y - 6*Math.sin(th), 5, C.white); const r2 = R + 24; if (o.few ? on : nm < 7 || Math.abs(n) % 2 === 0) txt(g, 'n = ' + Math.abs(n), gx + r2*Math.cos(th) - 2 + (Math.abs(Math.sin(th)) > .97 ? 12 : 0), Math.max(14, Math.min(h - 4, cy - r2*Math.sin(th) + 5)), on ? C.white : C.dim, 12, 'left', w); }
+  return {gx, cy, R, nm};
+}
+function angle(g, B, th, lab, r = 60){ g.strokeStyle = C.white; g.lineWidth = 2; g.beginPath(); g.arc(B.gx, B.cy, r, -th*DEG, 0); g.stroke(); const m = th/2*DEG; txt(g, lab, B.gx + (r + 8)*Math.cos(m), B.cy - (r + 8)*Math.sin(m) + 5, C.white, 14); }
+const S = [
+ {h:'Many slits make a few sharp beams', t:'A diffraction grating has hundreds of narrow slits (“lines”) in every millimetre. Light goes straight in. It comes out only in certain directions: bright, sharp <b>maxima</b>. The middle one is order <b>n = 0</b>; the next ones out are n = 1, then n = 2, on both sides.',
+  draw(g, w, h, {t}){ beams(g, w, h, 2e-6, 6e-7, t); }},
+ {h:'Why only some directions?', dur:16, t:'Zoom in on four slits. Each ray travels <b>d sin θ</b> further than the ray above it. Look at the dashed line: if the extra distance is a whole number of wavelengths, all the rays cross it <b>in step</b> and add up. If not, rays from hundreds of slits cancel.',
+  s:{l:'Turn the direction: extra distance ', a:0, z:2, d:.05, v:1, f:v => v.toFixed(2) + ' λ'}, fx:({v}) => { const e = Math.abs(v - Math.round(v)); return 'd sin θ = ' + v.toFixed(2) + ' λ &nbsp;→&nbsp; <b>' + (e < .001 ? 'all in step: a maximum, order n = ' + Math.round(v) : 'not in step: the waves cancel') + '</b>'; },
+  draw(g, w, h, {t, v}){ const k = 4, lp = Math.min(h*.105, w*.085), d = 2.5*lp*.82, D = 2.5*lp, sn = v/2.5, cs = Math.sqrt(1 - sn*sn), sx = Math.max(40, w*.12), sy = h*.94 - 3*d, scale = d/D, L = Math.min(w*.62, 7*lp);
+   const lam = lp*scale, ys = [0, 1, 2, 3].map(i => sy + i*d); g.fillStyle = C.mid; g.fillRect(sx - 4, 0, 8, h); ys.forEach(y => { g.fillStyle = '#12205a'; g.fillRect(sx - 5, y - 5, 10, 10); });
+   const ph = t*3.2, Wd = Math.min(L*.5, (sy - 16)/Math.max(sn, .01)); ys.forEach((y, i) => { const ext = i*d*sn, end = Wd + ext, tail = end + lam*1.6, pt = (s, a) => [sx + s*cs - a*sn*-1*-1, y - s*sn - a*cs]; g.strokeStyle = [C.white, C.soft, C.white, C.soft][i]; g.lineWidth = 2.2; g.beginPath(); for (let s = 0; s <= tail; s += 2){ const a = lam*.24*Math.cos(2*Math.PI*s/lam - ph), p = pt(s, a); s ? g.lineTo(...p) : g.moveTo(...p); } g.stroke(); const a = lam*.24*Math.cos(2*Math.PI*end/lam - ph), p = pt(end, a); dot(g, p[0], p[1], 5.5); if (i && v > 0){ seg(g, sx, y + 0, sx + ext*cs, y - ext*sn, 'rgba(157,180,255,.55)', 9); } });
+   const q0 = [sx + Wd*cs, ys[0] - Wd*sn], q3 = [sx + (Wd + 3*d*sn)*cs, ys[3] - (Wd + 3*d*sn)*sn], ux = (q3[0] - q0[0]), uy = (q3[1] - q0[1]); seg(g, q0[0] - ux*.12, q0[1] - uy*.12, q3[0] + ux*.1, q3[1] + uy*.1, C.white, 1.6, [6, 5]);
+   if (v > 0) seg(g, sx, ys[0], sx + 3*d*sn*cs, ys[0] + 3*d*cs*cs, C.soft, 1.4, [3, 4]); both(g, sx - 18, ys[0], sx - 18, ys[1]); txt(g, 'd', sx - 32, (ys[0] + ys[1])/2 + 5, C.white, 15, 'center', w);
+   const th = Math.asin(sn)/DEG; txt(g, 'θ = ' + th.toFixed(1) + '°', w - 12, 24, C.white, 15, 'right', w); let R = 0, I = 0; for (let j = 0; j < 40; j++){ R += Math.cos(2*Math.PI*v*j); I += Math.sin(2*Math.PI*v*j); } const br = Math.hypot(R, I)/40, bx = w - 34; g.strokeStyle = C.soft; g.lineWidth = 1.5; g.strokeRect(bx, 44, 20, h*.4); g.fillStyle = C.white; g.fillRect(bx, 44 + h*.4*(1 - br), 20, h*.4*br); txt(g, 'brightness', w - 12, 44 + h*.4 + 18, C.pale, 12, 'right', w); }},
+ {h:'The formula', t:'So every maximum obeys one rule. <b>d</b> is the distance from one line to the next, <b>θ</b> is the angle from the straight-through beam, and <b>n</b> is the order. If a grating has 500 lines in each mm, d = 1/500 mm = 2.00 × 10⁻⁶ m.',
+  fx:() => '<span class="big">d sin θ = nλ</span><br>λ = 600 nm, n = 2: sin θ = ' + fr('2 × 600 × 10⁻⁹', '2.00 × 10⁻⁶') + ' = 0.600, so θ = <b>' + deg(Math.asin(.6)/DEG) + '</b>',
+  draw(g, w, h, {t}){ const B = beams(g, w, h, 2e-6, 6e-7, t, {only:[2]}); angle(g, B, Math.asin(.6)/DEG, 'θ'); }},
+ {h:'Lines closer together', t:'More lines per mm means a <b>smaller d</b>. Then sin θ = nλ/d is bigger: the beams spread to <b>larger angles</b> and there are fewer of them. (λ = 600 nm.)',
+  s:{l:'Lines per mm ', a:300, z:800, d:50, v:400, f:v => v}, fx:({v}) => 'd = ' + fr(1, v + ' × 10³') + ' = ' + sf(1e-3/v) + ' m &nbsp;&nbsp; first order: sin θ = ' + fr('600 × 10⁻⁹', sf(1e-3/v)) + ' = ' + sf(6e-4*v) + ', θ = <b>' + deg(Math.asin(6e-4*v)/DEG) + '</b>',
+  draw(g, w, h, {t, v}){ const B = beams(g, w, h, 1e-3/v, 6e-7, t, {only:[1]}); angle(g, B, Math.asin(6e-4*v)/DEG, 'θ₁', 104); }},
+ {h:'How many maxima?', t:'sin θ can never be more than 1, so nλ cannot be more than d. Divide d by λ and round <b>down</b> to get the highest order. Then count both sides and the middle one. A longer wavelength gives fewer maxima. (d = 2.00 × 10⁻⁶ m.)',
+  s:{l:'Wavelength ', a:410, z:690, d:20, v:550, f:v => v + ' nm'}, fx:({v}) => { const q = 2000/v, n = Math.floor(q + 1e-9); return fr('d', 'λ') + ' = ' + fr('2.00 × 10⁻⁶', v + ' × 10⁻⁹') + ' = ' + sf(q) + ', so the highest order is <b>' + n + '</b><br>total = 2 × ' + n + ' + 1 = <b>' + (2*n + 1) + '</b>'; },
+  draw(g, w, h, {t, v}){ beams(g, w, h, 2e-6, v*1e-9, t); }},
+ {h:'Measure the wavelength of light', t:'1. Shine the light at right angles to the grating. 2. Measure L, from the grating to the screen. 3. Measure the distance between the two <b>first-order</b> spots and halve it to get y. 4. Find θ from tan θ = y/L. 5. Use λ = d sin θ. Repeat with higher orders to check.',
+  fx:() => { const y = .47, L = 1.5, th = Math.atan(y/L), l = 2e-6*Math.sin(th); return 'L = 1.50 m, y = 0.470 m: tan θ = ' + sf(y/L) + ', θ = ' + deg(th/DEG) + '<br>λ = d sin θ = 2.00 × 10⁻⁶ × sin ' + deg(th/DEG) + ' = <b>' + sf(l) + ' m</b>'; },
+  draw(g, w, h, {t}){ const gx = Math.max(50, w*.2), sx = Math.min(w - 60, gx + h*1.05), cy = h*.47, Y = (sx - gx)*.47/1.5, mv = -(t*46 % 22), ray = (x1, y1, x2, y2) => { seg(g, x1, y1, x2, y2, 'rgba(219,227,255,.3)', 7); g.lineDashOffset = mv; seg(g, x1, y1, x2, y2, C.white, 2.5, [13, 9]); g.lineDashOffset = 0; };
+   ray(8, cy, gx, cy); ray(gx, cy, sx, cy); ray(gx, cy, sx, cy - Y); ray(gx, cy, sx, cy + Y); g.fillStyle = C.mid; g.fillRect(gx - 5, cy - 50, 10, 100); g.fillStyle = C.pale; g.fillRect(sx, 20, 6, h*.47*2 - 40); [0, Y, -Y].forEach(q => dot(g, sx, cy + q, 6)); txt(g, 'grating', gx, cy + 68, C.pale, 12, 'center', w); txt(g, 'screen', sx, 14, C.pale, 12, 'center', w); both(g, sx + 18, cy, sx + 18, cy - Y); txt(g, 'y', sx + 30, cy - Y/2 + 5, C.white, 15); txt(g, 'n = 1', sx - 12, cy - Y - 10, C.white, 12, 'right', w); txt(g, 'n = 1', sx - 12, cy + Y + 20, C.white, 12, 'right', w); dimH(g, gx, sx, h - 24, 'L', w, true); angle(g, {gx, cy}, Math.atan(.47/1.5)/DEG, 'θ', 74); }},
+ {q:true, h:'Your question', t:() => { const V = view; if (V.same) return 'The same grating with two different lights. Order ' + V.same[0][0] + ' of the first light and order ' + V.same[1][0] + ' of the second leave at the same angle. (Drawn at 45° as an example.)'; if (!V.d) return 'Fill in the boxes below to see your own grating here.'; const n = Math.floor(V.d/V.l + 1e-9); return 'Your grating: d = ' + sf(V.d) + ' m, λ = ' + best(V.l, LENU) + '. ' + (n > 12 ? 'There are ' + (2*n + 1) + ' maxima: too many to draw clearly.' : 'Every angle in the picture is drawn to scale. The highest order is ' + n + '.'); },
+  draw(g, w, h, {t}){ const V = view; if (V.same){ const W = w/2, d = V.same[0][0]*V.same[0][1]/Math.sin(45*DEG); V.same.forEach(([n, l], i) => { g.save(); g.translate(i*W, 0); const B = beams(g, W, h, d, l, t, {only:[n], few:true}); angle(g, B, 45, '', 34); txt(g, 'λ' + '₁₂'[i] + ' = ' + best(l, LENU), 10, 20, C.white, 13); g.restore(); }); return; } if (!V.d){ txt(g, 'waiting for your numbers', w/2, h/2, C.pale, 15, 'center', w); return; } const n = Math.floor(V.d/V.l + 1e-9); if (n > 12){ txt(g, (2*n + 1) + ' maxima', w/2, h/2, C.pale, 16, 'center', w); return; } const B = beams(g, w, h, V.d, V.l, t, V.n ? {only:[V.n, V.n2]} : {}); if (isFinite(V.th) && V.th2 == null) angle(g, B, V.th, deg(V.th), 64); if (V.th2 != null){ angle(g, B, V.th, deg(V.th), 56); angle(g, B, V.th2, deg(V.th2), 108); } }}
+];
+const LEARN = [
+ {u:['Many slits give maxima that are <b>sharper and brighter</b> than double-slit fringes.', 'The pattern is the same on both sides of n = 0.'], q:'Give two ways in which the pattern from a grating differs from double-slit fringes.', a:'The maxima are much sharper (narrower) and brighter, and they are usually much further apart.'},
+ {u:['d sin θ is the <b>path difference</b> between neighbouring slits.', 'With hundreds of slits, a small change of angle is enough to cancel the light.'], q:'What must be true of the path difference between neighbouring slits for a maximum to form?', a:'It must be a whole number of wavelengths, nλ, so that all the waves arrive in phase.'},
+ {u:['d is the distance between lines, <b>not</b> the distance to the screen.', 'θ is measured from the straight-through beam.'], q:'State what n, d and θ stand for in d sin θ = nλ.', a:'n: order of the maximum. d: distance between adjacent lines (slits). θ: angle between that maximum and the zero-order (straight-through) direction.'},
+ {u:['Lines per mm up means d down.', 'd in metres = 1 ÷ (lines per metre).'], q:'The grating is replaced by one with fewer lines per metre. What happens to the distance between the bright spots?', a:'d is larger, so sin θ = nλ/d is smaller. The distance between the spots decreases.'},
+ {u:['Divide d by λ, then round <b>down</b>.', 'Count both sides and add 1 for the centre.', 'Longer wavelength: d/λ is smaller, so fewer maxima fit.'], q:'The light is changed to red light (longer wavelength). State and explain the effect on the number of maxima.', a:'The wavelength is longer, so there are fewer maxima.'},
+ {u:['Measure between the two sides and halve it: this is more accurate.', 'Find θ with tan, then use <b>sin</b> in the formula.'], q:'Describe how a diffraction grating is used to find the wavelength of light.', a:'Shine the light at right angles to a grating of known d. Measure the distance from the grating to the screen and the distance from the centre to a maximum of order n. Find θ from tan θ, then λ = d sin θ / n. Repeat for other orders and take the mean.'}
+];
+function readQ({low, T}){
+  const vals = {}, put = (k, x) => { if (x) vals[k] = {v:x.v, u:x.u}; }, len = T.filter(x => x.kind === 'len'), ORD = {first:1, second:2, third:3, fourth:4, fifth:5}, words = [...low.matchAll(/(first|second|third|fourth|fifth)[- ]?(?:and (first|second|third|fourth|fifth)[- ])?\s*order/g)].flatMap(m => [m[1], m[2]].filter(Boolean)).map(x => ORD[x]), ords = [...new Set(words)];
+  const lines = T.find(x => x.kind === 'lines'); put('N', lines); const lam = len.find(x => x.u === 'nm' || /wavelength[^.]{0,20}$/.test(x.b)); put('lam', lam); if (!lam) put('f', T.find(x => x.kind === 'f')); const sp = len.find(x => x !== lam && /(spacing|separation|lines|slits)/.test(x.b.slice(-50)) && num(x.v)*(LENU[x.u] || 1) < 1e-3); if (sp && !lines) put('d', sp);
+  const L = len.find(x => x !== lam && x !== sp && /(screen|from (the|a) (diffraction )?grating)/.test(x.b.slice(-45) + x.a.slice(0, 35))), y = len.find(x => x !== lam && x !== sp && x !== L), ang = T.find(x => x.kind === 'ang'), two = /between the (two|first-order|second-order|third-order|centres)|two [a-z-]*order/.test(low);
+  if (/(how many|total number|highest|number of (bright|maxima|dots|spots))/.test(low) && !ang) return {mode:'max', vals};
+  if (L && (y || /distance (between|on|from)/.test(low)) && !ang){ put('L', L); if (y) put(two ? 'yy' : 'y', y); vals.n = {v:String(ords[0] || 1)}; delete vals.f; return {mode:'screen', vals}; }
+  if (ords.length >= 2 && !ang){ vals.n1 = {v:String(ords[0])}; vals.n2 = {v:String(ords[1])}; return {mode:'between', vals}; }
+  if (ang) vals[two ? 'th2' : 'th'] = {v:ang.v, u:'°'}; if (ords[0]) vals.n = {v:String(ords[0])}; return {mode:'eq', vals};
+}
+const V = (v, u) => u ? {v, u} : {v};
+const PP = [
+ {r:'June 2025 P11 Q30', q:'Light of wavelength 680 nm is incident normally on a grating with 450 lines mm⁻¹. Angle of the second-order maximum?', s:{mode:'eq', vals:{lam:V('680'), N:V('450'), n:V('2')}}, k:'D: 38°'},
+ {r:'Nov 2022 P11 Q30', q:'A grating has 4.00 × 10⁵ lines per metre. Light of wavelength 589 nm is incident normally. Angle between the second-order maximum and the incident direction?', s:{mode:'eq', vals:{lam:V('589'), N:V('4.00e5','per m'), n:V('2')}}, k:'C: 28.1°'},
+ {r:'Nov 2023 P13 Q29', q:'The slits of a grating are 1.15 × 10⁻⁶ m apart. The angle between the two first-order maxima is 60.0°. Wavelength?', s:{mode:'eq', vals:{d:V('1.15e-6'), n:V('1'), th2:V('60.0')}}, k:'C: 575 nm'},
+ {r:'June 2023 P11 Q29', q:'The line spacing is 1.0 × 10⁻⁶ m. The angle between the two second-order maxima is 110°. Wavelength?', s:{mode:'eq', vals:{d:V('1.0e-6'), n:V('2'), th2:V('110')}}, k:'A: 4.1 × 10⁻⁷ m'},
+ {r:'Nov 2024 P12 Q30', q:'The fourth-order maximum is at 53° to the centre line. The line spacing is 2.7 × 10⁻⁶ m. Wavelength?', s:{mode:'eq', vals:{d:V('2.7e-6'), n:V('4'), th:V('53')}}, k:'B: 5.4 × 10⁻⁷ m'},
+ {r:'June 2022 P11 Q30', q:'Light of wavelength 5.4 × 10⁻⁷ m, lines 2.0 × 10⁻⁶ m apart, semicircular screen. How many bright dots are formed?', s:{mode:'max', vals:{lam:V('5.4e-7','m'), d:V('2.0e-6')}}, k:'D: 7'},
+ {r:'June 2022 P13 Q31', q:'Light of wavelength 400 nm, 300 lines per mm, semicircular screen. Total number of maxima?', s:{mode:'max', vals:{lam:V('400'), N:V('300')}}, k:'D: 17'},
+ {r:'Nov 2023 P12 Q29', q:'Light of wavelength 690 nm, 300 lines per mm. Total number of bright spots produced?', s:{mode:'max', vals:{lam:V('690'), N:V('300')}}, k:'D: 9'},
+ {r:'Nov 2025 P11 Q30', q:'Green light of wavelength 550 nm, 400 lines per mm. Highest order produced?', s:{mode:'max', vals:{lam:V('550'), N:V('400')}}, k:'A: 4'},
+ {r:'June 2024 P13 Q29', q:'Light of wavelength 5.50 × 10⁻⁷ m makes 9 bright dots on a semicircular screen. Which line spacing d is possible: 2.25, 2.80, 4.40 or 4.95 × 10⁻⁶ m?', s:{mode:'max', vals:{lam:V('5.50e-7','m'), d:V('2.25e-6')}, note:'This loads 2.25 × 10⁻⁶ m. Try the other three: they all give more than 9.'}, k:'A: 2.25 × 10⁻⁶ m'},
+ {r:'March 2025 P12 Q29', q:'Light of wavelength 567 nm, 400 lines per mm. Angle between the second-order and third-order maxima?', s:{mode:'between', vals:{lam:V('567'), N:V('400'), n1:V('2'), n2:V('3')}}, k:'C: 15.9°'},
+ {r:'June 2024 P11 Q26', q:'Light of frequency 6.7 × 10¹⁴ Hz, 4.0 × 10⁵ lines m⁻¹. Angle between the second-order and third-order maxima?', s:{mode:'between', vals:{f:V('6.7e14'), N:V('4.0e5','per m'), n1:V('2'), n2:V('3')}}, k:'A: 12°'},
+ {r:'June 2026 P13 Q29', q:'Light of wavelength 400 nm, line spacing 2.0 × 10⁻⁶ m. Angle between the second-order and fourth-order rays?', s:{mode:'between', vals:{lam:V('400'), d:V('2.0e-6'), n1:V('2'), n2:V('4')}}, k:'B: 30°'},
+ {r:'June 2023 P12 Q29', q:'Green light of wavelength 550 nm, screen 3.5 m away. The third-order maximum is 0.75 m from the centre. Distance between adjacent slits?', s:{mode:'screen', vals:{L:V('3.5'), y:V('0.75'), n:V('3'), lam:V('550')}}, k:'C: 7.9 × 10⁻⁶ m'},
+ {r:'June 2023 P13 Q29', q:'Light of wavelength 600 nm, slits 2.0 × 10⁻⁶ m apart, flat screen 1.50 m away. The third-order maxima are at the two ends of the screen. Width of the screen?', s:{mode:'screen', vals:{L:V('1.50'), n:V('3'), lam:V('600'), d:V('2.0e-6')}}, k:'D: 6.2 m'},
+ {r:'March 2026 P12 Q31', q:'A grating has 5.00 × 10⁵ lines m⁻¹. The screen is 33.5 cm away and the two first-order maxima are 15.0 cm apart. Wavelength?', s:{mode:'screen', vals:{L:V('33.5','cm'), yy:V('15.0','cm'), n:V('1'), N:V('5.00e5','per m')}}, k:'A: 437 nm'},
+ {r:'Nov 2023 P11 Q29', q:'The third-order maximum of wavelength X is at the same place as the second-order maximum of red light, 720 nm. Find X.', s:{mode:'same', vals:{nA:V('2'), lA:V('720'), nB:V('3')}}, k:'A: 480 nm'},
+ {r:'June 2024 P22 Q6(a)', q:'Light of wavelength 520 nm, lines 3.8 × 10⁻⁶ m apart, semicircular screen. Total number of bright fringes? [3]', s:{mode:'max', vals:{lam:V('520'), d:V('3.8e-6')}}, k:'15'},
+ {r:'Nov 2023 P22 Q5(c)(i)', q:'Light of wavelength 4.3 × 10⁻⁷ m has its third-order maxima at 68° on each side. Line spacing d? [2]', s:{mode:'eq', vals:{lam:V('4.3e-7','m'), n:V('3'), th:V('68')}}, k:'1.4 × 10⁻⁶ m'},
+ {r:'Nov 2023 P22 Q5(c)(ii)', q:'Same grating: another wavelength has its second order at the same angle as the third order of 4.3 × 10⁻⁷ m. Find this wavelength. [2]', s:{mode:'same', vals:{nA:V('3'), lA:V('4.3e-7','m'), nB:V('2'), lB:V('','m')}}, k:'6.5 × 10⁻⁷ m'},
+ {r:'June 2025 P23 Q6(b)(ii)', q:'Light of wavelength 720 nm. The angle between the two second-order maxima is 52°. Number of lines per metre in the grating? [3]', s:{mode:'eq', vals:{lam:V('720'), n:V('2'), th2:V('52')}, note:'Number of lines per metre = 1/d = 3.0 × 10⁵ m⁻¹.'}, k:'3.0 × 10⁵ m⁻¹'},
+ {r:'June 2025 P23 Q6(b)(iii)', q:'Same grating: the third-order maxima of another light are at the same positions as the second-order maxima of 720 nm light. Find this wavelength in nm. [2]', s:{mode:'same', vals:{nA:V('2'), lA:V('720'), nB:V('3')}}, k:'480 nm'},
+ {r:'Nov 2025 P21 Q4(b)(ii)', q:'Light of wavelength 540 nm, line spacing 5.0 × 10⁻⁶ m. Angle of the second-order bright fringe? [1]', s:{mode:'eq', vals:{lam:V('540'), d:V('5.0e-6'), n:V('2')}}, k:'12°'},
+ {r:'March 2026 P22 Q5(c)(i)', q:'Light of wavelength 4.5 × 10⁻⁷ m, 6.7 × 10⁵ lines per metre. A bright spot is at 37° from the centre. What is its order n? [3]', s:{mode:'eq', vals:{lam:V('4.5e-7','m'), N:V('6.7e5','per m'), th:V('37')}}, k:'n = 2'}
+];
+// ---------------- the solver frame
+$('mode').innerHTML = Object.entries(MODES).map(([k, m]) => '<option value="' + k + '">' + m.n + '</option>').join('');
+function renderFields(){
+  const m = MODES[st.mode];
+  $('fields').innerHTML = m.f.map(k => {
+    const q = Q[k];
+    if (q.opt) return '<label for="in_' + k + '">' + q.l + '</label><select id="in_' + k + '" data-k="' + k + '">' + q.opt.map(([v, l]) => '<option value="' + v + '"' + (raw(k) === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>';
+    const u = Object.keys(q.u || {'':1});
+    return '<label for="in_' + k + '">' + q.l + '</label><div class="fld"' + (u[0] === '' ? ' style="grid-template-columns:minmax(0,1fr)"' : '') + '><input id="in_' + k + '" data-k="' + k + '" inputmode="decimal" autocomplete="off" value="' + raw(k).replace(/"/g, '') + '">' +
+      (u[0] === '' ? '' : '<select data-u="' + k + '" aria-label="unit for ' + q.l.replace(/<[^>]+>/g, '') + '"' + (u.length < 2 ? ' disabled' : '') + '>' + u.map(x => '<option' + (x === unitOf(k) ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>') + '</div>';
+  }).join('');
+  $('mhint').innerHTML = m.h;
+}
+const warnBox = L => L && L.length ? '<div class="warn"><b>Common mistakes</b><ul>' + L.map(x => '<li>' + x + '</li>').join('') + '</ul></div>' : '';
+function solve(){
+  const W = []; view = {};
+  const say = s => W.push(s), err = s => W.push('<span class="err">' + s + '</span>'), head = s => W.push('<div class="st">' + s + '</div>'), ans = s => W.push('<span class="ans">' + s + '</span>'), small = s => W.push('<span class="small">' + s + '</span>');
+  MODES[st.mode].go({say, err, head, ans, small});
+  if (st.note) small(st.note);
+  $('work').innerHTML = W.join('<br>').replace(/<\/div><br>/g, '</div>') + warnBox(MODES[st.mode].mis);
+  if (S[k].q) ui();
+}
+// ---------------- the step player
+const sc = $('scene');
+let rate = 1, k = 0, t = 0, tk = 0, paused = reduce, auto = false, last = performance.now(), val = {}, pick = {};
+function fit(c){ const r = c.getBoundingClientRect(), d = devicePixelRatio || 1, W = Math.round(r.width*d), H = Math.round(r.height*d); if (c.width !== W || c.height !== H){ c.width = W; c.height = H; } const g = c.getContext('2d'); g.setTransform(d,0,0,d,0,0); return [g, r.width, r.height]; }
+$('dots').innerHTML = S.map(() => '<i></i>').join('');
+const ctx = () => ({t, tk, v: val[k] ?? (S[k].s ? S[k].s.v : 0), b: pick[k] ?? (S[k].b ? S[k].b[0][0] : '')});
+function ui(){
+  const s = S[k], c = ctx();
+  $('sh').textContent = (k + 1) + '. ' + s.h; $('st').innerHTML = typeof s.t === 'function' ? s.t(c) : s.t;
+  [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i <= k));
+  $('back').disabled = k === 0; $('next').disabled = k === S.length - 1;
+  $('pause').textContent = paused ? 'Play' : 'Pause'; $('pause').setAttribute('aria-pressed', paused);
+  $('auto').textContent = auto ? 'Stop watching' : 'Watch all steps'; $('auto').classList.toggle('on', auto); $('auto').setAttribute('aria-pressed', auto);
+  $('slow').textContent = rate === 1 ? 'Slow motion' : rate === .5 ? 'Slow: ½ speed' : 'Slow: ¼ speed'; $('slow').classList.toggle('on', rate < 1); $('slow').setAttribute('aria-pressed', rate < 1);
+  const L = s.q ? null : LEARN[k]; $('learn').hidden = !L;
+  if (L && $('learn').dataset.k !== String(k)){ $('learn').dataset.k = k; $('learn').innerHTML = '<section><h3>What to understand</h3><ul>' + L.u.map(x => '<li>' + x + '</li>').join('') + '</ul></section><section><h3>What questions usually ask</h3><p>' + L.q + '</p><details><summary>Show answer</summary><p>' + L.a + '</p></details></section>'; }
+  let h = '';
+  if (s.b) h += '<div class="btns">' + s.b.map(([v, l]) => '<button data-b="' + v + '" aria-pressed="' + (c.b === v) + '"' + (c.b === v ? ' class="on"' : '') + '>' + l + '</button>').join('') + '</div>';
+  if (s.s) h += '<label for="sl">' + s.s.l + '<span id="slo"></span></label><input type="range" id="sl" min="' + s.s.a + '" max="' + s.s.z + '" step="' + s.s.d + '" value="' + c.v + '">';
+  $('ctl').innerHTML = h; $('ctl').hidden = !h; if (s.s) $('slo').textContent = s.s.f(c.v);
+  live();
+}
+function live(){ const s = S[k], f = s.fx ? s.fx(ctx()) : ''; $('fx').hidden = !f; if ($('fx').innerHTML !== f) $('fx').innerHTML = f; if (typeof s.t === 'function') $('st').innerHTML = s.t(ctx()); }
+function go(i){ k = Math.max(0, Math.min(S.length - 1, i)); t = S[k].t0 || 0; tk = 0; ui(); }
+$('ctl').addEventListener('input', e => { if (e.target.id !== 'sl') return; val[k] = +e.target.value; auto = false; if (S[k].s.on){ S[k].s.on(val[k]); } $('slo').textContent = S[k].s.f(val[k]); $('auto').textContent = 'Watch all steps'; $('auto').classList.remove('on'); $('pause').textContent = paused ? 'Play' : 'Pause'; live(); });
+$('ctl').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (b){ pick[k] = b.dataset.b; auto = false; ui(); } });
+$('back').onclick = () => { auto = false; go(k - 1); }; $('next').onclick = () => { auto = false; go(k + 1); };
+$('pause').onclick = () => { paused = !paused; if (paused) auto = false; ui(); };
+$('slow').onclick = () => { rate = rate === 1 ? .5 : rate === .5 ? .25 : 1; ui(); };
+$('auto').onclick = () => { auto = !auto; if (auto){ paused = false; go(k >= S.length - 2 ? 0 : k); } else ui(); };
+function frame(now){
+  const dt = Math.min(.05, (now - last)/1000); last = now;
+  if (!paused){ t += dt*rate; tk += dt*rate; if (auto && tk > (S[k].dur || 15)){ if (k < S.length - 2) go(k + 1); else { auto = false; ui(); } } }
+  paint(); requestAnimationFrame(frame);
+}
+function paint(){ const [g, w, h] = fit(sc); g.clearRect(0, 0, w, h); S[k].draw(g, w, h, ctx()); }
+addEventListener('labdraw', e => { t = tk = e.detail; paint(); });      // used by the test run only
+// ---------------- question reader (rules, no AI): it fills the boxes; you check them
+function tokens(rawText){
+  let s = ' ' + rawText.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, c => ({'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-'})[c]).replace(/[–—−]/g, '-').replace(/µ/g, 'μ').replace(/\s+/g, ' ') + ' ';
+  s = s.replace(/(\d),(\d{3})\b/g, '$1$2').replace(/(\d)\s*[×x]\s*10\s*\^?\s*(-?\d+)/g, (m, a, e) => a + 'e' + e).replace(/\^\s*(-?\d)/g, '$1');
+  const low = s.toLowerCase(), T = [], N = '(\\d+(?:\\.\\d+)?(?:e-?\\d+)?)\\s*';
+  const add = (re, kind, unit) => { for (const m of s.matchAll(new RegExp(N + re, 'g'))){ if (T.some(x => m.index >= x.i && m.index < x.e)) continue; T.push({v:m[1], u:unit(m), kind, i:m.index, e:m.index + m[0].length, b:low.slice(Math.max(0, m.index - 70), m.index), a:low.slice(m.index + m[0].length, m.index + m[0].length + 60)}); } };
+  add('(?:lines|slits)?\\s*(?:per|\\/)\\s*(mm|millimetres?|cm|centimetres?|m|metres?)\\b', 'lines', m => /^mm|^milli/.test(m[2]) ? 'per mm' : /^c/.test(m[2]) ? 'per cm' : 'per m');
+  add('(?:lines|slits)?\\s*(mm|cm|m)\\s*-1\\b', 'lines', m => 'per ' + m[2]);
+  add('(cm\\s*s\\s*-\\s*1|m\\s*s\\s*-\\s*1|m\\/s)', 'v', m => /cm/.test(m[2]) ? 'cm s⁻¹' : 'm s⁻¹');
+  add('(THz|GHz|MHz|kHz|Hz)\\b', 'f', m => m[2]); add('(°|º|degrees?)', 'ang', () => '°');
+  add('(μs|ms|s)\\b', 'T', m => m[2]); add('(nm|μm|mm|cm|m)\\b', 'len', m => m[2]);
+  return {s, low, T: T.sort((a, b) => a.i - b.i)};
+}
+$('pp').innerHTML = PP.map((p, i) => '<div class="pq"><div class="ref">' + p.r + '</div><p>' + p.q + '</p><div class="btns">' + (p.s ? '<button class="hot" data-load="' + i + '">Load</button>' : '') + '<button data-key="' + i + '">Show answer</button></div><p class="key" id="k' + i + '" hidden>' + p.k + '</p></div>').join('');
+function load(s, show){ st = Object.assign({mode:'', vals:{}, note:''}, JSON.parse(JSON.stringify(s))); $('mode').value = st.mode; renderFields(); if (show){ auto = false; k = S.length - 1; t = 0; tk = 0; } solve(); ui(); }
+$('pp').onclick = e => {
+  const L = e.target.closest('[data-load]'), K = e.target.closest('[data-key]');
+  if (L){ load(PP[+L.dataset.load].s, true); $('found').innerHTML = ''; scrollTo({top:0, behavior: reduce ? 'auto' : 'smooth'}); }
+  if (K){ $('k' + K.dataset.key).hidden = false; K.hidden = true; }
+};
+$('mode').onchange = () => { st.mode = $('mode').value; st.note = ''; renderFields(); solve(); };
+$('fields').addEventListener('input', e => { const q = e.target.dataset.k; if (q){ st.vals[q] = Object.assign({}, st.vals[q], {v: e.target.value}); st.note = ''; solve(); } });
+$('fields').addEventListener('change', e => { const q = e.target.dataset.u; if (q){ st.vals[q] = Object.assign({}, st.vals[q], {u: e.target.value}); solve(); } });
+$('see').onclick = () => { auto = false; go(S.length - 1); scrollTo({top:0, behavior: reduce ? 'auto' : 'smooth'}); };
+$('read').onclick = () => {
+  const x = $('qtext').value.trim(); if (!x){ $('found').innerHTML = '<li>Paste a question first.</li>'; return; }
+  const r = readQ(tokens(x)); load({mode: r.mode, vals: r.vals}, false);
+  const notes = ['looks like: ' + MODES[r.mode].n].concat(Object.entries(r.vals).map(([q, o]) => Q[q].l.replace(/<[^>]+>/g, '') + ': ' + (Q[q].opt ? (Q[q].opt.find(z => z[0] === o.v) || ['', o.v])[1] : o.v + ' ' + (o.u || ''))));
+  $('found').innerHTML = '<li><b>I read:</b></li>' + notes.map(n => { const li = document.createElement('li'); li.textContent = n; return li.outerHTML; }).join('') + (r.note ? '<li class="err">' + r.note + '</li>' : '') + '<li><b>Check these boxes against the question and correct anything I got wrong. Values from a diagram must be typed in.</b></li>';
+};
+$('clear').onclick = () => { $('qtext').value = ''; $('found').innerHTML = ''; };
+addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === 'ArrowRight') $('next').click(); if (e.key === 'ArrowLeft') $('back').click(); });
+load(START, false); go(0); requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
