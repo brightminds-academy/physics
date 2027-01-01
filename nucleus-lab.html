@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nucleus lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{color-scheme:light;background:#f3f5fc;color:#1a1f4d;font:16px/1.55 Inter,Arial,sans-serif;overflow-x:clip}
+main{max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,36px) max(3vw,14px)}
+h1{font:600 clamp(28px,4.5vw,42px)/1.05 Outfit,Inter,sans-serif;margin:0 0 4px}
+h2{font:600 21px/1.2 Outfit,Inter,sans-serif;margin:0 0 10px}
+p{margin:0 0 8px;max-width:72ch}
+.sub{color:#55608f}
+.stage{background:#12205a;border-radius:16px;margin-top:14px;padding-bottom:10px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;margin-top:18px}
+@media(max-width:860px){.row2{grid-template-columns:minmax(0,1fr)}}
+.card{background:#fff;border:1px solid #d5dbf3;border-radius:16px;padding:16px}
+.light{background:#fff;color:#1a1f4d}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input,select,textarea{width:100%;min-height:44px;font:16px Inter,Arial,sans-serif;border-radius:10px;border:1px solid #b9c2ea;background:#fff;color:#1a1f4d;padding:6px 10px}
+textarea{min-height:110px;resize:vertical}
+.fld{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px}
+button{min-height:44px;padding:0 16px;border-radius:10px;font:600 15px Inter,Arial,sans-serif;cursor:pointer;border:1px solid #b9c2ea;background:#fff;color:#1a1f4d}
+button.hot{background:#2A2A90;border-color:#2A2A90;color:#fff}
+button.on{background:#dfe5fb;border-color:#2A2A90;color:#2A2A90}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #3f51c8;outline-offset:2px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.hint{font-size:14px;color:#55608f;margin-top:8px}
+.work{line-height:2;font-size:17px}
+.work .st{font-weight:600;color:#3f51c8;margin-top:6px}
+.work b{font-family:Outfit,Inter,sans-serif;font-size:19px}
+.work .ans{font:600 22px Outfit,Inter,sans-serif;background:#e3e8fb;color:#1d2470;border-radius:8px;padding:2px 10px;display:inline-block;margin-top:6px}
+.work .small{font-size:14px;color:#55608f}
+.err{color:#b3121f;font-weight:600}
+.found{font-size:14px;color:#55608f;margin-top:8px}
+.pp{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:10px}
+.pq{background:#fff;border:1px solid #d5dbf3;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.pq .ref{font-weight:600;color:#3f51c8;font-size:14px}
+.pq p{font-size:15px;margin:0}
+.pq .key{color:#2A2A90;font-weight:600}
+.small{font-size:14px;color:#55608f}
+[hidden]{display:none!important}
+h1,h2{color:#2A2A90}
+.warn{background:#fdecee;border:1px solid #f3b6bc;border-radius:10px;padding:8px 12px;margin-top:12px;color:#5c0a12;font-size:15px;line-height:1.6}
+.warn b{color:#b3121f}
+.warn ul{margin:4px 0 0;padding-left:20px}
+.brand{display:block;height:44px;width:auto;margin:0 0 12px}
+.stage{padding-bottom:16px}
+#scene{display:block;width:100%;height:clamp(300px,40vw,420px)}
+.say{padding:0 16px;color:#eef2ff;min-height:7.2em}
+.say h2{color:#fff;margin:8px 0 4px}
+.say p{color:#dbe3ff;font-size:16.5px;max-width:none;margin:0}
+.dots{display:flex;gap:6px;padding:10px 16px 0;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:#3a4c9c}
+.dots i.on{background:#fff}
+.ctl{padding:4px 16px 0;color:#eef2ff}
+.ctl label{display:flex;justify-content:space-between;gap:10px;margin:6px 0 0}
+.ctl input[type=range]{width:100%;height:44px;min-height:44px;padding:0;border:0;background:transparent;accent-color:#9db4ff}
+.ctl .btns{margin-top:4px}
+.fx{margin:10px 16px 0;background:#fff;color:#1a1f4d;border-radius:12px;padding:10px 14px;line-height:1.9;font-size:17px}
+.fx b{font-family:Outfit,Inter,sans-serif;font-size:19px;color:#2A2A90}
+.fx .big{font:600 24px Outfit,Inter,sans-serif;color:#2A2A90}
+button:disabled{opacity:.4;cursor:default}
+.pq .pc{font-size:13px;color:#55608f}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:3px 2px;white-space:nowrap}
+.fr span{padding:0 4px}
+.fr span+span{border-top:1.6px solid currentColor}
+.warn li b{font:inherit;font-weight:700}
+#scene{height:clamp(320px,40vw,420px)}
+.learn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px;margin:12px 16px 0}
+.learn section{background:#fff;color:#1a1f4d;border-radius:12px;padding:12px 14px}
+.learn h3{font:600 16px Outfit,Inter,sans-serif;color:#3f51c8;margin:0 0 4px}
+.learn ul{margin:0;padding-left:20px;font-size:15.5px}
+.learn p{font-size:15.5px;margin:0}
+.learn details{margin-top:8px}
+.learn summary{min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #2A2A90;border-radius:10px;font-weight:600;color:#2A2A90;cursor:pointer;list-style:none}
+.learn summary::-webkit-details-marker{display:none}
+.learn summary:focus-visible{outline:3px solid #3f51c8;outline-offset:2px}
+.learn details p{margin-top:8px;background:#e3e8fb;border-radius:8px;padding:8px 10px}
+.nu{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:right;font-size:.7em;line-height:1.15;margin:0 1px 0 3px;font-weight:500}
+.ov{display:inline-block;line-height:.8;border-top:1.5px solid;padding-top:1.5px}
+.work .fr .nu,.pq .nu{line-height:1.1}
+.nw{white-space:nowrap}
+.btns button{min-width:46px}
+</style>
+</head>
+<body>
+<main>
+ <img class="brand" src="bright-minds-logo.png" alt="Bright Minds: Let's Make Learning Easy">
+ <h1>Nucleus lab</h1>
+ <p class="sub">Fire α-particles at a thin foil, see why a few turn back, and find out what is inside the atom. Then type your own numbers below and see the working step by step.</p>
+
+ <div class="stage">
+  <div class="btns" style="padding:10px 12px 10px;margin:0">
+   <button id="pause" aria-pressed="false">Pause</button>
+   <button id="slow" aria-pressed="false">Slow motion</button>
+   <button id="back">◀ Back</button>
+   <button id="next" class="hot" style="border-color:#9db4ff">Next ▶</button>
+   <button id="auto" aria-pressed="false">Watch all steps</button>
+  </div>
+  <canvas id="scene" aria-label="Alpha-particles hitting a thin metal foil, and models of atoms and nuclei"></canvas>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <div class="say" aria-live="polite"><h2 id="sh"></h2><p id="st"></p></div>
+  <div class="ctl" id="ctl" hidden></div>
+  <div class="fx" id="fx" hidden></div>
+  <div class="learn" id="learn" hidden></div>
+ </div>
+
+ <div class="row2">
+  <div class="card">
+   <h2>Solve your numerical</h2>
+   <label for="mode">What do you need to find?</label>
+   <select id="mode"></select>
+   <div id="fields"></div>
+   <p class="hint" id="mhint"></p>
+   <h2 style="margin-top:22px">Or paste a question</h2>
+   <textarea id="qtext" placeholder="Paste or type the question, e.g. An isotope of copper has 29 protons and 37 neutrons. State the nuclide notation."></textarea>
+   <div class="btns"><button class="hot" id="read">Read the question</button><button id="clear">Clear</button></div>
+   <ul class="found" id="found"></ul>
+  </div>
+  <div class="card light">
+   <h2>Working</h2>
+   <div class="work" id="work" aria-live="polite"></div>
+   <div class="btns"><button id="see">See it in the picture</button></div>
+  </div>
+ </div>
+
+ <h2 style="margin-top:26px">Past-paper questions (Cambridge 9702)</h2>
+ <p class="sub">Press Load to set the question up, try it yourself, then compare with the working.</p>
+ <div class="pp" id="pp"></div>
+ <p class="small" style="margin-top:14px">The questions are summarised, not copied; see the original paper for the full wording and figure. Where the paper gives a diagram, the values read from it are typed in for you.</p>
+</main>
+<script>
+{
+const $ = i => document.getElementById(i);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SUP = {'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const sup = e => String(e).split('').map(c => SUP[c]).join('');
+function sf(x, n = 3){
+  if (!isFinite(x)) return '—'; if (x === 0) return '0';
+  const e = Math.floor(Math.log10(Math.abs(x)));
+  if (e >= 5 || e <= -4){ let m = +(x/10**e).toFixed(n-1), ee = e; if (Math.abs(m) >= 10){ m /= 10; ee++; } return m.toFixed(n-1) + ' × 10' + sup(ee); }
+  if (e >= n) return String(+x.toPrecision(n));
+  return x.toPrecision(n).replace(/e\+?(-?\d+)/, (_, p) => ' × 10' + sup(p));
+}
+function num(s){
+  if (s == null) return NaN; s = String(s).trim().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, c => ({'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-'})[c]);
+  s = s.replace(/[×x]\s*10\s*\^?\s*([−-]?\d+)/i, 'e$1').replace(/−/g, '-').replace(/\s+/g, '').replace(/(\d),(?=\d{3}(\D|$))/g, '$1');
+  const f = s.match(/^(-?\d*\.?\d+)\/(\d*\.?\d+)$/); if (f) return +f[1] / +f[2];
+  return s === '' ? NaN : +s;
+}
+const fr = (a, b) => '<span class="fr"><span>' + a + '</span><span>' + b + '</span></span>';
+const LENU = {'m':1, 'cm':0.01, 'mm':1e-3, 'μm':1e-6, 'nm':1e-9}, FU = {'Hz':1, 'kHz':1e3, 'MHz':1e6, 'GHz':1e9, 'THz':1e12}, VU = {'m s⁻¹':1, 'cm s⁻¹':0.01}, TU = {'s':1, 'ms':1e-3, 'μs':1e-6};
+// ---------------- drawing helpers (logo blues only)
+const C = {pale:'#dbe3ff', soft:'#a9bbff', line:'#7f9bff', mid:'#5573ee', dim:'#8290cc', grid:'#34479b', white:'#ffffff'};
+const F = (g, s = 13, b = 600) => { g.font = b + ' ' + s + 'px Inter, Arial, sans-serif'; };
+function txt(g, s, x, y, col = C.pale, size = 13, al = 'left', W = 1e9){ F(g, size); g.fillStyle = col; const w = g.measureText(s).width; let X = al === 'center' ? x - w/2 : al === 'right' ? x - w : x; X = Math.max(4, Math.min(W - w - 4, X)); g.fillText(s, X, y); return w; }
+function seg(g, x1, y1, x2, y2, col = C.pale, lw = 2, dash){ g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash || []); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.setLineDash([]); }
+function arr(g, x1, y1, x2, y2, col = C.white, lw = 2, hd = 9){ seg(g, x1, y1, x2, y2, col, lw); const a = Math.atan2(y2 - y1, x2 - x1); g.fillStyle = col; g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - hd*Math.cos(a - .42), y2 - hd*Math.sin(a - .42)); g.lineTo(x2 - hd*Math.cos(a + .42), y2 - hd*Math.sin(a + .42)); g.fill(); }
+function both(g, x1, y1, x2, y2, col = C.white, lw = 1.6){ const mx = (x1 + x2)/2, my = (y1 + y2)/2; arr(g, mx, my, x1, y1, col, lw, 7); arr(g, mx, my, x2, y2, col, lw, 7); }
+function dimH(g, x1, x2, y, lab, W, below){ both(g, x1, y, x2, y); txt(g, lab, (x1 + x2)/2, below ? y + 16 : y - 6, C.white, 13, 'center', W); }
+function curve(g, x0, x1, fn, col, lw = 3, dash){ g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash || []); g.beginPath(); for (let x = x0; x <= x1 + .01; x += 2){ const y = fn(x); x === x0 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); g.setLineDash([]); }
+function dot(g, x, y, r = 6, col = C.white){ g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+// ---------------- state of the solver
+let st = {mode:'', vals:{}, note:''};
+const unitOf = k => (st.vals[k] && st.vals[k].u) || Object.keys(Q[k].u || {'':1})[0];
+const raw = k => (st.vals[k] && st.vals[k].v) || '';
+const si = k => { const v = num(raw(k)); return isFinite(v) ? v * (Q[k].u ? Q[k].u[unitOf(k)] : 1) : NaN; };
+const has = k => isFinite(si(k));
+const given = k => { const r = raw(k).trim(), u = unitOf(k); return (/e/i.test(r) ? sf(num(r), figs(r)) : r) + (u && u !== '°' ? ' ' + u : u); };
+function best(x, U){                                   // a length or frequency in a friendly unit
+  const L = Object.entries(U).filter(([u]) => u !== 'cm' || (x >= .01 && x < 1)).sort((a, b) => b[1] - a[1]);
+  const p = L.find(([u, f]) => Math.abs(x)/f >= 0.9999) || L[L.length - 1]; return sf(x/p[1]) + ' ' + p[0];
+}
+const ansU = (k, x) => { const a = sf(x/Q[k].u[unitOf(k)]) + ' ' + unitOf(k); if (st.vals[k] && st.vals[k].u) return a; const b = best(x, Q[k].u); return a === b ? a : a + ' (= ' + b + ')'; };
+// ---------------- a wave field on a grid: re + i·im at every cell, animated as Re(U e^(−iωt)); values from adding wavelets, not drawn by hand
+function field(nx, ny, fn){ const a = new Float32Array(nx*ny), b = new Float32Array(nx*ny); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++){ const u = fn((i + .5)/nx, (j + .5)/ny); a[j*nx + i] = u[0]; b[j*nx + i] = u[1]; } const c = document.createElement('canvas'); c.width = nx; c.height = ny; return {nx, ny, a, b, c, im:c.getContext('2d').createImageData(nx, ny)}; }
+function showField(g, f, x, y, w, h, ph, gain = 1, keep = 1){ const C0 = Math.cos(ph), S0 = Math.sin(ph), d = f.im.data; for (let i = 0; i < f.a.length; i++){ let v = gain*(f.a[i]*C0 + f.b[i]*S0); v = Math.max(-1, Math.min(1, v))*.5 + .5; d[4*i] = 18 + v*190; d[4*i + 1] = 32 + v*185; d[4*i + 2] = 90 + v*165; d[4*i + 3] = 255; } f.c.getContext('2d').putImageData(f.im, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(f.c, x, y, w, h); }
+const cache = {}; const memo = (key, make) => { if (!cache[key]){ const K = Object.keys(cache); if (K.length > 14) delete cache[K[0]]; cache[key] = make(); } return cache[key]; };
+// ---------------- Chapter 11 tools: nuclides, nuclei, quarks (logo blues only)
+const ELS = 'H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr'.split(' ');
+const ELN = 'hydrogen helium lithium beryllium boron carbon nitrogen oxygen fluorine neon sodium magnesium aluminium silicon phosphorus sulfur chlorine argon potassium calcium scandium titanium vanadium chromium manganese iron cobalt nickel copper zinc gallium germanium arsenic selenium bromine krypton rubidium strontium yttrium zirconium niobium molybdenum technetium ruthenium rhodium palladium silver cadmium indium tin antimony tellurium iodine xenon caesium barium lanthanum cerium praseodymium neodymium promethium samarium europium gadolinium terbium dysprosium holmium erbium thulium ytterbium lutetium hafnium tantalum tungsten rhenium osmium iridium platinum gold mercury thallium lead bismuth polonium astatine radon francium radium actinium thorium protactinium uranium neptunium plutonium americium curium berkelium californium einsteinium fermium mendelevium nobelium lawrencium'.split(' ');
+const sym = Z => Z === 0 ? 'n' : ELS[Z - 1] || 'X', elName = Z => Z === 0 ? 'a neutron' : ELN[Z - 1] || 'element with proton number ' + Z, EC = 1.60e-19, UM = 1.66e-27, ME = 9.11e-31;
+const figs = s => Math.max(2, Math.min(5, String(s).split(/e/i)[0].replace(/[^\d]/g, '').replace(/^0+/, '').length));
+const mi = n => String(n).replace('-', '−');
+const nuc = (A, Z, s) => '<span class="nw"><span class="nu"><span>' + mi(A) + '</span><span>' + mi(Z) + '</span></span>' + (s || sym(Z)) + '</span>';
+const AL = nuc(4, 2, 'α'), BM = nuc(0, -1, 'β⁻'), BP = nuc(0, 1, 'β⁺'), ANU = nuc(0, 0, '<span class="ov">ν</span>'), NU = nuc(0, 0, 'ν');
+const isInt = x => isFinite(x) && Math.abs(x - Math.round(x)) < 1e-9;
+const rnd = n => { const x = Math.sin(n*127.1 + 311.7)*43758.5453; return x - Math.floor(x); };
+// label with a navy edge: a line behind it never crosses the letters
+const lab = (g, s, x, y, col = C.white, size = 13, al = 'center', W = 1e9, bg = '#12205a') => { F(g, size); const w = g.measureText(s).width, X = Math.max(4, Math.min(W - w - 4, al === 'center' ? x - w/2 : al === 'right' ? x - w : x)); g.save(); g.lineJoin = 'round'; g.lineWidth = 6; g.strokeStyle = bg; g.strokeText(s, X, y); g.restore(); g.fillStyle = col; g.fillText(s, X, y); };
+// nucleons packed in a disc; protons spread evenly. Returns [[x, y, isProton]] in units of the nucleon radius
+const pack = (Z, N) => memo('pk' + Z + ',' + N, () => { const A = Z + N, L = [], R = Array.from({length:A}, (_, i) => i).sort((a, b) => rnd(a + 1) - rnd(b + 1)), P = new Set(R.slice(0, Z)), sm = {1:[[0, 0]], 2:[[-.95, 0], [.95, 0]], 3:[[0, -1.05], [-.95, .6], [.95, .6]], 4:[[-.95, -.95], [.95, -.95], [-.95, .95], [.95, .95]]}[A]; if (sm) return sm.map(([x, y], i) => [x, y, A === 4 && Z === 2 ? i === 0 || i === 3 : i < Z]); for (let i = 0; i < A; i++){ const r = 1.08*Math.sqrt(i + .4), a = i*2.39996; L.push([r*Math.cos(a), r*Math.sin(a), P.has(i)]); } return L; });
+function ball(g, x, y, r, proton, hi){ g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = proton ? C.white : '#4a64d8'; g.fill(); g.lineWidth = hi ? 3 : 1; g.strokeStyle = hi ? C.white : '#12205a'; g.stroke(); if (hi){ g.beginPath(); g.arc(x, y, r + 4, 0, 7); g.strokeStyle = C.soft; g.lineWidth = 2; g.stroke(); } if (proton && r > 6) { seg(g, x - r*.45, y, x + r*.45, y, '#2A2A90', Math.max(1.5, r*.16)); seg(g, x, y - r*.45, x, y + r*.45, '#2A2A90', Math.max(1.5, r*.16)); } }
+function nucleus(g, x, y, Z, N, r, o = {}){ pack(Z, N).forEach(([a, b, p], i) => { if (o.skip && o.skip.includes(i)) return; const pr = o.swap && o.swap[0] === i ? o.swap[1] : p; ball(g, x + a*r, y + b*r, r, pr, Array.isArray(o.hi) ? o.hi.includes(i) : o.hi === i); }); return 1.13*Math.sqrt(Z + N)*r + r; }
+const keyPN = (g, x, y, W) => { ball(g, x + 8, y - 5, 7, true); txt(g, 'proton', x + 20, y, C.pale, 12); ball(g, x + 78, y - 5, 7, false); txt(g, 'neutron', x + 90, y, C.pale, 12); };
+const keyE = (g, x, y) => { dot(g, x, y - 5, 6, C.soft); seg(g, x - 3, y - 5, x + 3, y - 5, '#12205a', 2); txt(g, 'electron', x + 10, y, C.pale, 12); };
+// an equation on the canvas. parts: [A, Z, symbol] or a string such as '→' or '+'. A symbol ending in ~ gets a bar on top
+function eq(g, parts, cx, y, size, W){
+  const wd = z => { let w = 0; const L = parts.map(p => { let q; if (typeof p === 'string'){ F(g, z); q = g.measureText(p).width + z*.5; } else { F(g, z*.58); const n = Math.max(g.measureText(mi(p[0])).width, g.measureText(mi(p[1])).width); F(g, z); q = n + 2 + g.measureText(p[2].replace('~', '')).width; } w += q; return q; }); return [w, L]; };
+  let z = size, [w, L] = wd(z); if (w > W - 16){ z = z*(W - 16)/w; [w, L] = wd(z); } let x = cx - w/2;
+  parts.forEach((p, i) => { g.fillStyle = C.white; if (typeof p === 'string'){ F(g, z); g.fillText(p, x + z*.25, y); } else { const s = p[2].replace('~', ''); F(g, z); const sw = g.measureText(s).width, x1 = x + L[i] - sw; g.fillText(s, x1, y); if (p[2].includes('~')) seg(g, x1 + 1, y - z*.66, x1 + sw - 1, y - z*.66, C.white, Math.max(1.5, z*.07)); F(g, z*.58); [[p[0], y - z*.5], [p[1], y + z*.16]].forEach(([n, yy]) => { const t = mi(n); g.fillStyle = C.soft; g.fillText(t, x1 - 2 - g.measureText(t).width, yy); }); } x += L[i]; });
+}
+// ---------------- quarks: charge in thirds of e
+const QK = {u:2, c:2, t:2, d:-1, s:-1, b:-1}, QN = {u:'up', d:'down', s:'strange', c:'charm', t:'top', b:'bottom'};
+const qc = q => q.endsWith('~') ? -QK[q[0]] : QK[q[0]], qName = q => (q.endsWith('~') ? 'anti-' : '') + QN[q[0]], qh = q => q.endsWith('~') ? '<span class="ov">' + q[0] + '</span>' : q;
+const ch = n => n === 0 ? '0' : (n > 0 ? '+' : '−') + (Math.abs(n) % 3 === 0 ? Math.abs(n)/3 : Math.abs(n) === 1 ? '⅓' : Math.abs(n) === 2 ? '⅔' : fr(Math.abs(n), 3)), chT = n => n === 0 ? '0' : (n > 0 ? '+' : '−') + (Math.abs(n) % 3 === 0 ? Math.abs(n)/3 : Math.abs(n) === 1 ? '⅓' : Math.abs(n) === 2 ? '⅔' : Math.abs(n) + '/3');
+function quark(g, x, y, r, q, o = {}){ const anti = q.endsWith('~'), up = QK[q[0]] > 0; g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = anti ? '#12205a' : up ? C.white : '#4a64d8'; g.fill(); g.lineWidth = anti ? 3.5 : 1.5; g.strokeStyle = up ? C.white : C.line; g.stroke(); const col = anti ? C.white : up ? '#2A2A90' : C.white, z = r*.95; F(g, z, 700); const w = g.measureText(q[0]).width; g.fillStyle = col; const tall = anti && 'dtb'.includes(q[0]), yy = (o.nc ? y + z*.33 : y + z*.1) + (tall ? z*.05 : 0); g.fillText(q[0], x - w/2, yy); if (anti) { const b = yy - z*(tall ? .86 : .68), e = Math.max(w/2, z*.24); seg(g, x - e, b, x + e, b, col, Math.max(1.6, z*.08)); } if (!o.nc){ const s = chT(qc(q)) + (r > 24 ? 'e' : ''); F(g, r*.48, 600); g.fillStyle = col; g.fillText(s, x - g.measureText(s).width/2, y + r*.64); } }
+function bag(g, x, y, R, qs, t, o = {}){ g.beginPath(); g.arc(x, y, R, 0, 7); g.fillStyle = 'rgba(127,155,255,.16)'; g.fill(); g.strokeStyle = C.soft; g.lineWidth = 2; g.stroke(); const n = qs.length, r = o.r || (n === 1 ? R*.55 : n === 2 ? R*.38 : R*.35); const P = qs.map((q, i) => { const a = (n === 2 ? Math.PI : -Math.PI/2) + i*2*Math.PI/n + .1*Math.sin(t*1.1 + i), k = n === 1 ? 0 : R*.53; return [x + k*Math.cos(a) + R*.03*Math.sin(t*1.7 + 2*i), y + k*Math.sin(a) + R*.03*Math.cos(t*1.4 + i)]; }); P.forEach(([a, b], i) => quark(g, a, b, r, qs[i], o)); return P; }
+let view = {};
+const MU = {'kg':1, 'u':UM};
+const Q = {
+  A:{l:'Nucleon number A'}, Z:{l:'Proton number Z'}, ion:{l:'Charge of the atom or ion, in e (0 if neutral)'},
+  p:{l:'Number of protons'}, n:{l:'Number of neutrons'}, tot:{l:'Total number of protons, neutrons and electrons in the neutral atom'},
+  r:{l:'Charge ÷ mass', u:{'C kg⁻¹':1}}, ce:{l:'Charge of the particle, in e (for example 1 or 2)'}, m:{l:'Mass', u:{'kg':1, 'u':UM}}
+};
+const pl = (n, s) => n + ' ' + s + (n === 1 ? '' : 's');
+const whole = (o, ks) => { for (const k of ks) if (!isInt(num(raw(k)))){ o.err('Give a whole number for: ' + Q[k].l + '.'); return false; } return true; };
+const okAZ = (o, A, Z) => { if (Z < 0 || A < 1 || Z > A){ o.err('Check the numbers: the proton number cannot be bigger than the nucleon number.'); return false; } if (Z > 118 || A > 300){ o.err('No known nucleus is as big as this. Check the numbers.'); return false; } return true; };
+const MODES = {
+  count:{n:'protons, neutrons and electrons from A and Z', f:['A','Z','ion'], h:'For a neutral atom leave the charge at 0. For an ion with charge +1e type 1.', mis:['The top number A counts <b>protons and neutrons together</b>, not neutrons only.', 'A positive ion has <b>lost</b> electrons. Its protons do not change.'],
+    go(o){ if (!whole(o, ['A','Z'])) return; const A = num(raw('A')), Z = num(raw('Z')), q = num(raw('ion')); if (!okAZ(o, A, Z)) return; if (raw('ion').trim() === ''){ o.err('Type the charge of the atom or ion: 0 for a neutral atom.'); return; } if (q !== 0 && Math.abs(q) < .5){ o.err('Type the charge in e, not in coulombs. For example, +1.60 × 10⁻¹⁹ C is a charge of 1.'); return; } if (!isInt(q) || q > Z){ o.err('The charge must be a whole number, not more than the proton number.'); return; }
+      o.head('In the nucleus'); o.say('protons = Z = <b>' + Z + '</b>'); o.say('neutrons = A − Z = ' + A + ' − ' + Z + ' = <b>' + (A - Z) + '</b>'); o.head('Electrons'); o.say(q === 0 ? 'neutral atom: electrons = protons = <b>' + Z + '</b>' : 'electrons = protons − charge = ' + Z + ' − (' + mi(q) + ') = <b>' + (Z - q) + '</b>'); o.ans(pl(Z, 'proton') + ', ' + pl(A - Z, 'neutron') + ', ' + pl(Z - q, 'electron')); view = {A, Z, e:Z - q}; }},
+  make:{n:'the nuclide notation from protons and neutrons', f:['p','n'], h:'The element is fixed by the number of protons.', mis:['Nucleon number on <b>top</b>, proton number at the <b>bottom</b>.'],
+    go(o){ if (!whole(o, ['p','n'])) return; const Z = num(raw('p')), N = num(raw('n')); if (Z < 1 || N < 0){ o.err('Check the numbers.'); return; } if (!okAZ(o, Z + N, Z)) return; o.head('Nucleon number'); o.say('A = protons + neutrons = ' + Z + ' + ' + N + ' = <b>' + (Z + N) + '</b>'); o.say('Z = number of protons = <b>' + Z + '</b>, which is ' + elName(Z)); o.ans(nuc(Z + N, Z)); view = {A:Z + N, Z, e:Z}; }},
+  total:{n:'the proton number from the total number of particles', f:['A','tot'], h:'For a neutral atom: protons + neutrons + electrons.', mis:['The electrons are extra. They are not counted in A.'],
+    go(o){ if (!whole(o, ['A','tot'])) return; const A = num(raw('A')), T = num(raw('tot')), Z = T - A; if (Z < 1 || Z > A){ o.err('Check the numbers: the total must be bigger than A, but not more than 2A.'); return; } if (!okAZ(o, A, Z)) return; o.head('Electrons'); o.say('total = A + electrons, so electrons = ' + T + ' − ' + A + ' = <b>' + Z + '</b>'); o.say('neutral atom: protons = electrons = <b>' + Z + '</b>'); o.say('neutrons = ' + A + ' − ' + Z + ' = ' + (A - Z)); o.ans('proton number = ' + Z + ', so the nuclide is ' + nuc(A, Z)); view = {A, Z, e:Z}; }},
+  ratio:{n:'charge ÷ mass of a nucleus', f:['A','Z'], h:'An α-particle has A = 4 and Z = 2. The mass is taken as A × u.', mis:['Use the charge of the <b>nucleus</b>, Z × e. Leave out the electrons.', 'Change u to kg: 1 u = 1.66 × 10⁻²⁷ kg.'],
+    go(o){ if (!whole(o, ['A','Z'])) return; const A = num(raw('A')), Z = num(raw('Z')); if (!okAZ(o, A, Z)) return; o.head('Charge'); o.say('charge = Ze = ' + Z + ' × 1.60 × 10⁻¹⁹ = <b>' + sf(Z*EC) + ' C</b>'); o.head('Mass'); o.say('mass = Au = ' + A + ' × 1.66 × 10⁻²⁷ = <b>' + sf(A*UM) + ' kg</b>'); o.head('Ratio'); o.say(fr('charge', 'mass') + ' = ' + fr(sf(Z*EC), sf(A*UM))); o.ans(sf(Z*EC/(A*UM), 2) + ' C kg⁻¹'); view = {A, Z}; }},
+  findp:{n:'the number of protons from charge ÷ mass', f:['A','r'], h:'For a nucleus with a known nucleon number.', mis:['The number of protons must be a <b>whole number</b>: round at the end.'],
+    go(o){ if (!whole(o, ['A'])) return; if (!(si('r') > 0)){ o.err('Give the charge ÷ mass.'); return; } const A = num(raw('A')); if (!okAZ(o, A, 1)) return; const x = si('r')*A*UM/EC, Z = Math.round(x); o.head('Rearrange'); o.say(fr('p × e', 'A × u') + ' = ratio, so p = ' + fr('ratio × A × u', 'e')); o.say('p = ' + fr(given('r').replace(' C kg⁻¹', '') + ' × ' + A + ' × 1.66 × 10⁻²⁷', '1.60 × 10⁻¹⁹') + ' = ' + sf(x)); if (Z < 1 || Z > A || Z > 118){ o.err('This is not a possible number of protons. Check the numbers.'); return; } if (Math.abs(x - Z) > .2){ o.err('p ≈ ' + sf(x) + ' is not close enough to a whole number. For a big nucleus the ratio needs 3 or more figures. Check the numbers.'); return; } o.ans('p = ' + Z + ' (' + elName(Z) + ')'); view = {A, Z}; }},
+  who:{n:'which particle it is, from charge ÷ mass', f:['r','ce'], h:'Type the charge in e, with − for a negative particle.', mis:['The sign matters: an electron and a positron have the same mass but opposite charge.'],
+    go(o){ const q = num(raw('ce')), r = si('r'); if (!(Math.abs(r) > 0) || !isFinite(q) || q === 0){ o.err('Give the charge ÷ mass and the charge.'); return; } if (r*q < 0){ o.err('The charge and the ratio must have the same sign.'); return; } const m = Math.abs(q*EC/r); o.head('Mass'); o.say('mass = ' + fr('charge', 'ratio') + ' = ' + fr(sf(Math.abs(q)*EC), sf(Math.abs(r))) + ' = <b>' + sf(m) + ' kg</b>'); o.say('= ' + sf(m/UM) + ' u'); const near = (a, b) => Math.abs(a/b - 1) < .03, w = near(m, ME) && Math.abs(q) === 1 ? (q > 0 ? 'positron (β⁺)' : 'electron (β⁻)') : near(m, UM) && q === 1 ? 'proton' : near(m, UM) && q === -1 ? 'antiproton' : near(m, 4*UM) && q === 2 ? 'α-particle' : ''; o.ans(w || 'mass = ' + sf(m) + ' kg'); if (!w) o.small('This is not the mass of an electron, a positron, a proton or an α-particle.'); view = {m, q}; }},
+  unit:{n:'a mass in kg and in u', f:['m'], h:'1 u = 1.66 × 10⁻²⁷ kg.', mis:['kg to u: <b>divide</b> by 1.66 × 10⁻²⁷. u to kg: <b>multiply</b>.'],
+    go(o){ if (!(si('m') > 0)){ o.err('Give the mass.'); return; } const k = si('m'); o.head('Change the unit'); if (unitOf('m') === 'kg'){ o.say('mass = ' + fr(given('m').replace(' kg', ''), '1.66 × 10⁻²⁷')); o.ans(sf(k/UM) + ' u'); } else { o.say('mass = ' + given('m').replace(' u', '') + ' × 1.66 × 10⁻²⁷'); o.ans(sf(k) + ' kg'); } view = {m:k}; }}
+};
+const START = {mode:'count', vals:{A:{v:'238'}, Z:{v:'92'}, ion:{v:'0'}}};
+
+// ---------------- path of an α-particle near a fixed nucleus (repulsive inverse-square force, worked out step by step). d = closest distance in a head-on hit, b = how far off-centre it is aimed
+function coul(d, b){ return memo('co' + d.toFixed(1) + '/' + b.toFixed(2), () => { const L = 1800, k = d/2; let x = -L, y = -b, r = Math.hypot(x, y), vx = Math.sqrt(1 - d/r), vy = 0; const P = []; for (let n = 0; n < 2600; n++){ for (let j = 0; j < 12; j++){ const h = .125; let r3 = (x*x + y*y)**1.5; vx += k*x/r3*h; vy += k*y/r3*h; x += vx*2*h; y += vy*2*h; r3 = (x*x + y*y)**1.5; vx += k*x/r3*h; vy += k*y/r3*h; } if (Math.abs(x) < 1000 && Math.abs(y) < 700) P.push([x, y]); else if (P.length) break; } return P; }); }
+const turn = q => 2*Math.atan(1/(2*q))*180/Math.PI;                    // q = b/d
+function fly(g, P, cx, cy, t, w, h, o = {}){ const I = P.filter(([x, y]) => x + cx > -20 && x + cx < w + 20 && y + cy > -20 && y + cy < h + 20); g.strokeStyle = o.col || C.line; g.lineWidth = o.lw || 2; g.setLineDash(o.dash || []); g.beginPath(); I.forEach(([x, y], i) => i ? g.lineTo(x + cx, y + cy) : g.moveTo(x + cx, y + cy)); g.stroke(); g.setLineDash([]); if (o.still) return null; const n = Math.floor((t*(o.sp || 62) + (o.off || 0)) % (I.length + 25)); if (n >= I.length) return null; const q = I[n]; dot(g, q[0] + cx, q[1] + cy, o.r || 6); return q; }
+const LET = [[0, 'α']];
+function atom(g, x, y, R, Z, N, t, r){ const sh = Z <= 2 ? [[Z, .8]] : [[2, .55], [Z - 2, .95]]; sh.forEach(([n, k], j) => { g.beginPath(); g.arc(x, y, R*k, 0, 7); g.strokeStyle = C.grid; g.lineWidth = 1.5; g.stroke(); for (let i = 0; i < n; i++){ const a = i*2*Math.PI/n + t*(j ? .5 : .9); dot(g, x + R*k*Math.cos(a), y + R*k*Math.sin(a), 6, C.soft); seg(g, x + R*k*Math.cos(a) - 3, y + R*k*Math.sin(a), x + R*k*Math.cos(a) + 3, y + R*k*Math.sin(a), '#12205a', 2); } }); nucleus(g, x, y, Z, N, r); }
+const S = [
+ {h:'The experiment', dur:18, t:'A narrow beam of <b>α-particles</b> hits a very thin <b>gold foil</b> in a vacuum. A detector all round the foil gives a flash where each one arrives. Count where they go.',
+  draw(g, w, h, {t}){ const R = Math.min(h*.42, w*.36), cx = w*.54, cy = h*.49, sx = Math.max(54, cx - R - 50), T0 = .16, T = t % 32, sp = Math.max(150, R*1.3); g.beginPath(); g.arc(cx, cy, R, Math.PI + .2, 3*Math.PI - .2); g.strokeStyle = C.grid; g.lineWidth = 7; g.stroke();
+   g.fillStyle = '#34479b'; g.fillRect(sx - 50, cy - 17, 50, 34); lab(g, 'α source', sx - 25, cy - 25, C.pale, 12, 'center', w); seg(g, cx, cy - 34, cx, cy + 34, C.white, 4); lab(g, 'gold foil', cx, cy + 54, C.pale, 12, 'center', w); let a = 0, b = 0, c = 0;
+   for (let n = 0; n*T0 <= T; n++){ const big = n % 18 === 11, mid = n % 7 === 3, s = rnd(n) < .5 ? -1 : 1, th = big ? s*(110 + 55*rnd(n + .5)) : mid ? s*(6 + 16*rnd(n + .3)) : (rnd(n + .1) - .5)*3, q = (T - n*T0)*sp, d1 = cx - sx; let x, y; if (q < d1){ x = sx + q; y = cy; dot(g, x, y, 4); continue; } const e = Math.min(R, q - d1), f = th*Math.PI/180; x = cx + e*Math.cos(f); y = cy - e*Math.sin(f); if (q - d1 >= R){ big ? c++ : mid ? b++ : a++; const old = q - d1 - R; if (old < 50) dot(g, x, y, 11 - old*.12); else dot(g, x, y, 2.5, C.soft); } else dot(g, x, y, 4); }
+   lab(g, 'straight on: ' + a, w - 8, 18, C.white, 13, 'right', w); lab(g, 'small angle: ' + b, w - 8, h - 30, C.white, 13, 'right', w); lab(g, 'turned back: ' + c, 8, h - 30, C.white, 13, 'left', w); lab(g, 'far more turn back here than in reality', w/2, h - 8, C.soft, 12, 'center', w); }},
+ {h:'Most go straight through', t:'Look inside the foil. Each circle is an atom and the small dot is its nucleus, drawn <b>far too big</b>. Most α-particles never come near a nucleus, so they go straight on. The atom is <b>mostly empty space</b>.',
+  draw(g, w, h, {t}){ const rows = 4, s = h/rows, cols = Math.ceil(w*.62/s), x0 = w*.19; for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++){ const x = x0 + s*(i + .5), y = s*(j + .5); g.beginPath(); g.arc(x, y, s*.48, 0, 7); g.fillStyle = 'rgba(127,155,255,.10)'; g.fill(); g.strokeStyle = C.grid; g.lineWidth = 1.5; g.stroke(); dot(g, x, y, 5, C.soft); }
+   [.24, 1.22, 1.79, 2.8, 3.24].forEach((q, i) => { const y = q*s; seg(g, 0, y, w, y, C.mid, 1.5); dot(g, (t*150 + i*167) % (w + 40) - 20, y, 4); }); const nx = x0 + s*.5, ny = s*2.5; const d = Math.max(.9, s*.014); fly(g, coul(d, 1.5*d), nx, ny, t, w, h, {col:C.soft, off:60, r:4}); }},
+ {h:'A few are turned back', dur:20, t:'Now one gold nucleus. Both the nucleus and the α-particle are <b>positive</b>, so they repel. The closer the α-particle is aimed to the centre, the <b>bigger the angle</b>. Only a very close path is turned back.',
+  s:{l:'Aimed off-centre by ', a:0, z:4, d:.25, v:.25, f:v => v === 0 ? '0 (head-on)' : v.toFixed(2) + ' d'}, fx:({v}) => 'The α-particle turns through <b>' + Math.round(turn(v)) + '°</b> &nbsp; ' + (turn(v) > 90 ? 'more than 90°: turned back' : turn(v) > 89.9 ? 'a right angle' : turn(v) > 25 ? 'a clear deflection' : 'a small angle') + '<br><span class="small">d = the closest it can get in a head-on hit</span>',
+  draw(g, w, h, {t, v}){ const d = h*.075, RN = Math.max(11, d*.45), cx = w*.56, cy = h*.5; seg(g, 0, cy, w, cy, C.grid, 1.2, [5, 6]); [.5, 1, 2, 4].forEach(q => [1, -1].forEach(s => { g.save(); if (s < 0){ g.translate(0, 2*cy); g.scale(1, -1); } fly(g, coul(d, q*d), cx, cy, 0, w, h, {still:true, col:C.grid, lw:1.5}); g.restore(); }));
+   const q = fly(g, coul(d, v*d), cx, cy, t, w, h, {lw:3}); dot(g, cx, cy, RN, C.soft); F(g, 15); g.fillStyle = '#12205a'; const pw = g.measureText('+').width; g.fillText('+', cx - pw/2, cy + 5); lab(g, 'gold nucleus', cx + 6, cy + RN + 18, C.pale, 12, 'left', w); if (q){ const r = Math.hypot(...q), f = Math.min(60, 130*(d/r)**2), ux = q[0]/r, uy = q[1]/r, ax = q[0] + cx + ux*(f + 10), ay = q[1] + cy + uy*(f + 10); if (f > 3){ arr(g, q[0] + cx, q[1] + cy, ax, ay, C.white, 2.5, 7); lab(g, 'force', ax + ux*10, ay + (uy < -.3 ? -8 : uy > .3 ? 18 : -10), C.white, 12, ux < -.3 ? 'right' : ux > .3 ? 'left' : 'center', w); } } lab(g, 'faint lines: other α-particles', 8, h - 10, C.soft, 12, 'left', w); if (v) { both(g, 26, cy, 26, cy - v*d); lab(g, 'off-centre distance', 36, cy + 18, C.pale, 12, 'left', w); } }},
+ {h:'What the results tell us', t:({b}) => ({a:'<b>Seen:</b> most α-particles pass straight through or turn through small angles.<br><b>So:</b> most of the atom is <b>empty space</b>.', b:'<b>Seen:</b> α-particles that pass near a nucleus are pushed away.<br><b>So:</b> the nucleus is <b>charged</b>. It repels the positive α-particle, so it is positive.', c:'<b>Seen:</b> a very small proportion turn through more than 90°.<br><b>So:</b> the nucleus is <b>very small</b> and holds <b>most of the mass</b> of the atom. A light object could not turn an α-particle back.'})[b],
+  b:[['a', 'Most go straight'], ['b', 'Some are pushed away'], ['c', 'A few turn back']],
+  draw(g, w, h, {t, b}){ const cx = w*.52, cy = h*.5, R = h*.42; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fillStyle = 'rgba(127,155,255,.10)'; g.fill(); g.strokeStyle = C.grid; g.lineWidth = 2; g.stroke(); lab(g, 'atom', cx, cy - R + 20, C.soft, 12, 'center', w);
+   if (b === 'a') [-.62, -.3, .34, .66].forEach((q, i) => { const y = cy + q*R; seg(g, 0, y, w, y, C.mid, 2); dot(g, (t*170 + i*190) % (w + 60) - 30, y, 5); }); if (b === 'b'){ const d = h*.05; fly(g, coul(d, 1.5*d), cx, cy, t, w, h, {lw:2.5, r:5}); g.save(); g.translate(0, 2*cy); g.scale(1, -1); fly(g, coul(d, 2.5*d), cx, cy, t, w, h, {lw:2.5, off:120, r:5}); g.restore(); } if (b === 'c') fly(g, coul(h*.07, h*.006), cx, cy, t, w, h, {lw:2.5, r:5}); dot(g, cx, cy, 8, C.soft); lab(g, 'nucleus', cx + 10, cy + 24, C.pale, 12, 'left', w); }},
+ {h:'How small is the nucleus?', still:true, t:'An atom is about 10⁻¹⁰ m across. Its nucleus is about 10⁻¹⁴ m across, roughly <b>10 000 times smaller</b>. Move the slider to magnify, and see how long it takes before the nucleus appears.',
+  s:{l:'Magnified ', a:0, z:4, d:.25, v:0, f:v => '× ' + (v === 0 ? '1' : v === 4 ? '10 000' : sf(10**v, 2))}, fx:() => 'If the nucleus were a 1 cm marble, the atom would be about 10 000 cm = <b>100 m</b> across.',
+  draw(g, w, h, {v}){ const H0 = Math.min(w, h)*.42, cx = w/2, cy = h*.48, Ra = H0*10**v, Rn = H0*10**(v - 4); if (Ra < 3000){ g.beginPath(); g.arc(cx, cy, Ra, 0, 7); g.fillStyle = 'rgba(127,155,255,.12)'; g.fill(); g.strokeStyle = C.line; g.lineWidth = 2; g.stroke(); if (v < .2) lab(g, 'atom', cx, cy - Ra + 22, C.pale, 13, 'center', w); } else { g.fillStyle = 'rgba(127,155,255,.12)'; g.fillRect(0, 0, w, h); } if (v > .3) lab(g, 'inside the atom', 10, 20, C.pale, 12, 'left', w);
+   if (Rn > .6){ dot(g, cx, cy, Rn, C.white); Rn > 40 ? lab(g, 'nucleus', cx, cy + 5, '#12205a', 14, 'center', w, C.white) : lab(g, 'nucleus', cx, cy + Rn + 20, C.white, 13, 'center', w); } else { arr(g, cx + 70, cy - 46, cx + 7, cy - 5, C.soft, 2); lab(g, 'nucleus is here,', cx + 74, cy - 58, C.white, 13, 'left', w); lab(g, 'too small to see', cx + 74, cy - 42, C.white, 13, 'left', w); } const c = Math.ceil(v - 1e-9), L = 2*H0*10**(v - c); both(g, 14, h - 14, 14 + L, h - 14); lab(g, '10' + sup(-10 - c) + ' m', 14, h - 24, C.white, 13, 'left', w); }},
+ {h:'A simple model of the atom', t:'The <b>nucleus</b> contains <b>protons</b> (charge +e) and <b>neutrons</b> (no charge). <b>Electrons</b> (charge −e) go round it. A neutral atom has as many electrons as protons. (Not to scale.)',
+  b:[['1,1', 'hydrogen-1'], ['4,2', 'helium-4'], ['7,3', 'lithium-7'], ['12,6', 'carbon-12']], fx:({b}) => { const [A, Z] = b.split(',').map(Number); return '<span class="big">' + nuc(A, Z) + '</span> &nbsp; top: <b>nucleon number</b> A = ' + A + ' &nbsp; bottom: <b>proton number</b> Z = ' + Z + '<br>neutrons = A − Z = ' + A + ' − ' + Z + ' = <b>' + (A - Z) + '</b>, &nbsp; electrons = <b>' + Z + '</b>'; },
+  draw(g, w, h, {t, b}){ const [A, Z] = b.split(',').map(Number); atom(g, w/2, h*.48, Math.min(w, h)*.44, Z, A - Z, t, Math.min(15, h*.036)); keyPN(g, 8, h - 8, w); keyE(g, 168, h - 8); }},
+ {h:'Isotopes', t:'These are all carbon, because they all have <b>6 protons</b>. They have <b>different numbers of neutrons</b>. They are <b>isotopes</b> of carbon. Only the number of neutrons, and so the mass, is different.',
+  b:[['12', 'carbon-12'], ['13', 'carbon-13'], ['14', 'carbon-14']], fx:({b}) => '<span class="big">' + nuc(+b, 6) + '</span> &nbsp; 6 protons (same), &nbsp; neutrons = ' + b + ' − 6 = <b>' + (b - 6) + '</b>',
+  draw(g, w, h, {t, b}){ atom(g, w/2, h*.48, Math.min(w, h)*.44, 6, b - 6, t, Math.min(15, h*.036)); keyPN(g, 8, h - 8, w); keyE(g, 168, h - 8); }},
+ {h:'The mass unit u', still:true, t:'Nuclei are very light, so we use the <b>unified atomic mass unit</b>: 1 u = 1.66 × 10⁻²⁷ kg. A proton or a neutron is about 1 u, so a nucleus has a mass of about A × u.',
+  b:[['p', 'proton'], ['n', 'neutron'], ['a', 'α-particle'], ['b', 'β⁺-particle']], fx:({b}) => ({p:fr('charge', 'mass') + ' = ' + fr('1.60 × 10⁻¹⁹', '1.66 × 10⁻²⁷') + ' = <b>9.6 × 10⁷ C kg⁻¹</b>', n:'charge = 0, so charge ÷ mass = <b>0</b>', a:fr('charge', 'mass') + ' = ' + fr('2 × 1.60 × 10⁻¹⁹', '4 × 1.66 × 10⁻²⁷') + ' = <b>4.8 × 10⁷ C kg⁻¹</b>', b:fr('charge', 'mass') + ' = ' + fr('1.60 × 10⁻¹⁹', '9.11 × 10⁻³¹') + ' = <b>1.76 × 10¹¹ C kg⁻¹</b>'})[b],
+  draw(g, w, h, {t, b}){ const x0 = 16, W = w - 32, y = h*.5, m = {p:1, n:1, a:4, b:.00055}[b], q = {p:'+e', n:'0', a:'+2e', b:'+e'}[b]; for (let i = 0; i <= 4; i++){ const x = x0 + W*i/4.4; seg(g, x, y + 46, x, y + 56, C.soft, 2); lab(g, i + (i ? ' u' : ''), x, y + 74, C.pale, 13, 'center', w); } seg(g, x0, y + 50, x0 + W, y + 50, C.soft, 2); g.fillStyle = C.line; g.fillRect(x0, y, Math.max(2, W*m/4.4), 40); lab(g, b === 'b' ? 'mass = 0.00055 u (too small to show)' : 'mass ≈ ' + m + ' u', x0 + 10, y - 12, C.white, 15, 'left', w);
+   const cy = h*.2; if (b === 'a') nucleus(g, 46, cy, 2, 2, 13); else if (b === 'b'){ dot(g, 46, cy, 6, C.soft); } else ball(g, 46, cy, 15, b === 'p'); lab(g, 'charge = ' + q, 96, cy + 6, C.white, 17, 'left', w); }},
+ {q:true, h:'Your question', t:() => view.A ? nuc(view.A, view.Z) + ' has ' + pl(view.Z, 'proton') + ' and ' + pl(view.A - view.Z, 'neutron') + (view.e != null ? ', with ' + pl(view.e, 'electron') + ' round the nucleus' : '') + '. The nucleus is drawn with every nucleon, but not to scale.' : view.m ? 'The bar compares this mass with 1 u.' : 'Fill in the boxes below to see your own nucleus here.',
+  draw(g, w, h, {t}){ const V = view; if (V.A){ const nar = w < 460, r = Math.min(16, h*(nar ? .27 : .33)/(1.13*Math.sqrt(V.A) + 1)), R = nucleus(g, w/2, h*.44, V.Z, V.A - V.Z, r); if (V.e != null && V.e > 0){ const E = nar ? h*.36 : Math.min(h*.42, w*.46); g.beginPath(); g.arc(w/2, h*.44, E, 0, 7); g.strokeStyle = C.grid; g.lineWidth = 1.5; g.stroke(); for (let i = 0; i < V.e; i++){ const a = i*2*Math.PI/V.e + t*.25; dot(g, w/2 + E*Math.cos(a), h*.44 + E*Math.sin(a), V.e > 40 ? 3 : 5, C.soft); } } eq(g, [[V.A, V.Z, sym(V.Z)]], w - (nar ? 34 : 50), nar ? h*.1 : h*.16, nar ? 24 : 30, w); keyPN(g, 8, h - 8, w); if (V.e) keyE(g, 168, h - 8); return; }
+   if (V.m){ const u = V.m/UM, mx = Math.max(1, u)*1.1, W = w - 32; [[1, '1 u', h*.3], [u, sf(u) + ' u: your particle', h*.62]].forEach(([m, s, y]) => { g.fillStyle = m === u ? C.white : C.line; g.fillRect(16, y, Math.max(2, W*m/mx), 34); lab(g, s, 18, y - 10, C.white, 15, 'left', w); }); return; } txt(g, 'waiting for your numbers', w/2, h/2, C.pale, 15, 'center', w); }}
+];
+const LEARN = [
+ {u:['α-particles are small, fast and positive: 2 protons and 2 neutrons.', 'A vacuum is needed because air would stop the α-particles.', 'In the real experiment only about 1 in 20 000 turned back. The picture shows many more.'], q:'State the results of the α-particle scattering experiment. [2]', a:'A large proportion of the α-particles pass straight through or are deflected by small angles [1]. A very small proportion are deflected through large angles, greater than 90° [1].'},
+ {u:['Most go <b>straight</b> through: that is the evidence for empty space.', 'Write “most” or “a large proportion”. “Some” is not enough.'], q:'What observation shows that the atom is mostly empty space? [1]', a:'Most of the α-particles pass straight through (or have only very small deviations).'},
+ {u:['The force is the electric repulsion of two positive charges.', 'Its charge, proton number and nucleon number do not change. Its <b>direction</b> changes, so its <b>momentum</b> changes.'], q:'An α-particle passes close to a gold nucleus and turns through more than 90°. Which changes: its charge, its momentum, its nucleon number or its proton number?', a:'Its momentum, because momentum is a vector and the direction has changed.'},
+ {u:['Learn each result with its conclusion.', 'The experiment does <b>not</b> show that the nucleus contains protons and neutrons. That was found later.'], q:'State the results that suggest that most of the mass is in a very small region and that most of the atom is empty space. [2]', a:'A very small proportion of α-particles are deflected through angles greater than 90° [1]. A large proportion pass straight through or are deflected by small angles [1].'},
+ {u:['Atom: about 10⁻¹⁰ m. Nucleus: about 10⁻¹⁴ m.', 'Nearly all the mass is in the nucleus.'], q:'About how many times bigger than its nucleus is an atom?', a:'10⁻¹⁰ ÷ 10⁻¹⁴ = 10⁴, so about 10 000 times.'},
+ {u:['A counts protons <b>and</b> neutrons (the nucleons).', 'Z counts protons only. Z decides which element it is.'], q:'Describe the structure of an atom of uranium-238 (Z = 92). [2]', a:'92 protons and 146 neutrons in the nucleus [1], with 92 orbital electrons [1].'},
+ {u:['Isotopes: <b>same</b> number of protons, <b>different</b> number of neutrons.', 'Neutral atoms of isotopes have the same number of electrons.'], q:'What are isotopes?', a:'Nuclei (or atoms) of the same element with different numbers of neutrons. They have the same number of protons.'},
+ {u:['Mass of a nucleus ≈ A × 1.66 × 10⁻²⁷ kg.', 'Charge of a nucleus = Z × 1.60 × 10⁻¹⁹ C.'], q:'Put the α-particle, the β⁺-particle and the proton in order of increasing charge ÷ mass.', a:'α, then proton, then β⁺. The α has 2e for 4 u, the proton has e for 1 u, and the β⁺ has e for a very tiny mass.'}
+];
+function readQ({low}){
+  const one = re => { const m = low.match(re); return m ? m[1] : ''; }, V = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, {v:String(v)}])), N = [], add = (A, Z, i) => { if (Z >= 1 && A >= Z && A <= 300 && !N.some(n => n[0] === A && n[1] === Z)) N.push([A, Z, i]); };
+  for (const m of low.matchAll(new RegExp('\\b(' + ELN.join('|') + ')-(\\d+)', 'g'))) add(+m[2], ELN.indexOf(m[1]) + 1, m.index); for (const m of low.matchAll(/\b(\d+) (\d+) ?([a-z]{1,2})\b/g)) if ((ELS[m[2] - 1] || '').toLowerCase() === m[3]) add(+m[1], +m[2], m.index); N.sort((a, b) => a[2] - b[2]);
+  const ask = /(charge.{0,12}mass|ratio)/.test(low), r = low.match(/([+-]? ?\d+(?:\.\d+)?(?:e-?\d+)?) ?c ?kg ?-? ?1/), al = /α|alpha/.test(low), p = one(/(\d+) protons?\b(?! number)/), n = one(/(\d+) neutrons?\b/);
+  let A = one(/nucleon number (?:of |is |= ?)?(\d+)/) || one(/(\d+) nucleons/) || (p && n ? +p + +n : ''), Z = one(/proton number (?:of |is |= ?)?(\d+)/) || p; if (N.length){ A = A || N[0][0]; Z = Z || N[0][1]; }
+  if (r){ const x = r[1].replace(/ /g, ''), neg = x[0] === '-'; return A ? {mode:'findp', vals:V({A, r:x})} : {mode:'who', vals:V({r:x.replace('+', ''), ce:neg ? -1 : 1}), note:'Check the charge of the particle.'}; }
+  if (ask && N.length > 1){ const a = N[0][0] - N[1][0], z = N[0][1] - N[1][1]; if (a > 0 && z >= 0 && z <= a) return {mode:'ratio', vals:V({A:a, Z:z}), note:'These are A and Z of the particle given out: ' + N[0][0] + ' − ' + N[1][0] + ' = ' + a + ' and ' + N[0][1] + ' − ' + N[1][1] + ' = ' + z + '.'}; }
+  if (ask && /decay|emit/.test(low)) return {mode:'ratio', vals:V({A:al ? 4 : '', Z:al ? 2 : ''}), note:al ? '' : 'First find A and Z of the particle that the question asks about. Then type them in.'};
+  if (ask && !N.length && !A && al) return {mode:'ratio', vals:V({A:4, Z:2})}; if (ask && A && Z) return {mode:'ratio', vals:V({A, Z})};
+  if (p && n) return {mode:'make', vals:V({p, n})};
+  const m = low.match(/(\d+(?:\.\d+)?(?:e-?\d+)?) ?(kg|u)\b(?! ?-)/); if (m && !A) return {mode:'unit', vals:{m:{v:m[1], u:m[2]}}};
+  const ion = /\b(ions?|ionised)\b/.test(low), ce = low.match(/charge (?:of |is |= ?)?([+-]?) ?(\d*) ?e\b/), cc = low.match(/([+-]?) ?(\d+(?:\.\d+)?)e-19 ?c\b/), q = ce ? +((ce[1] === '-' ? '-' : '') + (ce[2] || 1)) : cc ? +((cc[1] === '-' ? '-' : '') + Math.round(cc[2]/1.6)) : '';
+  return {mode:'count', vals:V({A, Z, ion:ion ? q : 0}), note:!(A && Z) ? 'I could not read both A and Z. Type them in.' : ion && q === '' ? 'I could not read the charge of the ion. Type it in.' : ''};
+}
+const V = (v, u) => u ? {v, u} : {v};
+const PP = [
+ {r:'Nov 2023 P21 Q7(a)', q:'State the results of the α-particle scattering experiment that suggested that most of the mass of the atom is in a very small region and most of the atom is empty space. [2]', k:'A very small proportion of α-particles are deflected through angles greater than 90° [1]. A large proportion pass straight through or are deflected by small angles [1].'},
+ {r:'June 2026 P22 Q6(a)', q:'State the observation that shows that the atom is mostly empty space. [1]', k:'Most of the α-particles pass straight through, or most have very small deviations. (Saying only that “some” or “a large number” pass through does not earn the mark.)'},
+ {r:'March 2022 P12 Q38', q:'Why do almost all α-particles pass through gold leaf, and why are a few deviated through large angles?', k:'C: the gold nucleus is very small, so most miss all nuclei; occasionally the path of an α-particle is close to a nucleus.'},
+ {r:'March 2026 P12 Q38', q:'Which conclusion cannot be drawn from the α-particle scattering experiment alone: mostly empty space, most of the mass in the nucleus, the nucleus contains both protons and neutrons, or the nucleus is charged?', k:'C: the nucleus contains both protons and neutrons.'},
+ {r:'Nov 2022 P13 Q38', q:'Which result of the α-particle scattering experiment is evidence for the existence of the nucleus?', k:'A: a tiny proportion of the α-particles are deflected through large angles.'},
+ {r:'March 2023 P12 Q38', q:'Which is a conclusion from the α-particle scattering experiment: about the charges of protons and electrons, the masses of protons and electrons, the mass of the nucleus, or what the nucleus contains?', k:'C: the nucleus contains most of the mass of the atom.'},
+ {r:'Nov 2022 P11 Q38', q:'An α-particle passes close to a gold nucleus and turns through more than 90°. Which property changes: charge, momentum, nucleon number or proton number?', k:'B: momentum'},
+ {r:'March 2026 P22 Q7(a)', q:'Describe the structure of a nuclear atom. [2]', k:'A nucleus containing protons and neutrons [1], surrounded by (orbital) electrons [1].'},
+ {r:'Nov 2022 P22 Q7(a)', q:'Describe the structure of an atom of uranium-238 (proton number 92). [2]', s:{mode:'count', vals:{A:V('238'), Z:V('92'), ion:V('0')}}, k:'92 protons and 146 neutrons (in the nucleus) [1]; 92 (orbital) electrons [1].'},
+ {r:'Nov 2025 P21 Q6(a)(i)', q:'Tritium is hydrogen-3. How many protons, neutrons and electrons are in a neutral atom? [2]', s:{mode:'count', vals:{A:V('3'), Z:V('1'), ion:V('0')}}, k:'1 proton, 2 neutrons, 1 electron'},
+ {r:'Nov 2025 P11 Q39', q:'An ion of plutonium-239 (proton number 94) has a charge of +1.6 × 10⁻¹⁹ C. How many protons, neutrons and electrons are in it?', s:{mode:'count', vals:{A:V('239'), Z:V('94'), ion:V('1')}, note:'+1.6 × 10⁻¹⁹ C is +1e.'}, k:'A: 94 protons, 145 neutrons, 93 electrons'},
+ {r:'June 2024 P21 Q7(a)', q:'Nuclei of an isotope of copper have 29 protons and 37 neutrons. State the nuclide notation. [1]', s:{mode:'make', vals:{p:V('29'), n:V('37')}}, k:nuc(66, 29)},
+ {r:'June 2024 P23 Q6(a)', q:'Nuclei of an isotope of samarium have 62 protons and 85 neutrons. State the nuclide notation. [1]', s:{mode:'make', vals:{p:V('62'), n:V('85')}}, k:nuc(147, 62)},
+ {r:'June 2023 P12 Q38', q:'What are isotopes?', k:'C: nuclei of the same element with different numbers of neutrons'},
+ {r:'June 2023 P13 Q38', q:'Four nuclei have (neutrons, nucleons): P (5, 10), Q (6, 10), R (6, 14), S (8, 16). Which two are isotopes of the same element?', s:{mode:'make', vals:{p:V('8'), n:V('6')}, note:'This loads R: protons = 14 − 6 = 8. Do the same for the others: P has 5, Q has 4, S has 8.'}, k:'D: R and S (both have 8 protons)'},
+ {r:'Nov 2023 P12 Q38', q:'Two nuclides are different isotopes of the same element. What is the same: the electrons in the neutral atoms, the nucleons, or the neutrons?', k:'A: neutral atoms have the same number of electrons'},
+ {r:'Nov 2023 P13 Q38', q:'Neutral atoms have (nucleons, total particles): W (19, 30), X (19, 31), Y (21, 32), Z (22, 31). Which two are isotopes of each other?', s:{mode:'total', vals:{A:V('19'), tot:V('30')}, note:'This loads W, which has 11 protons. X has 12, Y has 11 and Z has 9.'}, k:'B: W and Y (both have 11 protons)'},
+ {r:'June 2024 P11 Q37', q:'Compare hydrogen-1 with deuterium (hydrogen-2). Which is correct about the deuterium nucleus: twice the electrons, a charge when hydrogen has none, less mass, or half the charge per unit mass?', s:{mode:'ratio', vals:{A:V('2'), Z:V('1')}, note:'Change A to 1 for hydrogen-1: the ratio is twice as big.'}, k:'D: half the charge per unit mass of the hydrogen nucleus'},
+ {r:'March 2023 P22 Q7(a)(i)', q:'X and Y are different isotopes of the same element. Is the charge of nucleus X less than, the same as, or greater than that of Y? Explain. [1]', k:'The same, because X has the same number of protons as Y.'},
+ {r:'June 2023 P22 Q8(a)(i)', q:'P and Q are isotopes of the same element. Compare their numbers of protons and of neutrons. [2]', k:'Protons: the same number [1]. Neutrons: different numbers [1].'},
+ {r:'Nov 2022 P22 Q7(b)', q:'Uranium-238 decays to thorium-234 and nucleus X. For X, calculate charge ÷ mass in C kg⁻¹. [3]', s:{mode:'ratio', vals:{A:V('4'), Z:V('2')}, note:'X has A = 238 − 234 = 4 and Z = 92 − 90 = 2: it is an α-particle.'}, k:'4.8 × 10⁷ C kg⁻¹'},
+ {r:'June 2025 P22 Q7(b)(i)', q:'A nucleus has 14 nucleons and p protons. Its charge ÷ mass is 4.1 × 10⁷ C kg⁻¹. Find p. [3]', s:{mode:'findp', vals:{A:V('14'), r:V('4.1e7')}}, k:'p = 6'},
+ {r:'March 2026 P22 Q7(c)', q:'Particle X has a charge ÷ mass of +1.76 × 10¹¹ C kg⁻¹. Identify X and show your working. [2]', s:{mode:'who', vals:{r:V('1.76e11'), ce:V('1')}}, k:'The mass is 9.09 × 10⁻³¹ kg [1], so X is a positron [1].'},
+ {r:'Nov 2023 P12 Q39', q:'Put these in order of increasing charge ÷ mass: α-particle, β⁺-particle, proton.', s:{mode:'ratio', vals:{A:V('4'), Z:V('2')}, note:'This loads the α-particle. For a proton use A = 1, Z = 1. The β⁺ has a far smaller mass, so its ratio is the largest.'}, k:'B: α, p, β⁺'},
+ {r:'Nov 2023 P21 Q7(d)(i)', q:'A hadron has a mass of 2.19 × 10⁻²⁷ kg. Calculate its mass in u. [1]', s:{mode:'unit', vals:{m:V('2.19e-27', 'kg')}}, k:'1.32 u'}
+];
+// ---------------- the solver frame
+$('mode').innerHTML = Object.entries(MODES).map(([k, m]) => '<option value="' + k + '">' + m.n + '</option>').join('');
+function renderFields(){
+  const m = MODES[st.mode];
+  $('fields').innerHTML = m.f.map(k => {
+    const q = Q[k];
+    if (q.opt) return '<label for="in_' + k + '">' + q.l + '</label><select id="in_' + k + '" data-k="' + k + '">' + q.opt.map(([v, l]) => '<option value="' + v + '"' + (raw(k) === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>';
+    const u = Object.keys(q.u || {'':1});
+    return '<label for="in_' + k + '">' + q.l + '</label><div class="fld"' + (u[0] === '' ? ' style="grid-template-columns:minmax(0,1fr)"' : '') + '><input id="in_' + k + '" data-k="' + k + '" inputmode="decimal" autocomplete="off" value="' + raw(k).replace(/"/g, '') + '">' +
+      (u[0] === '' ? '' : '<select data-u="' + k + '" aria-label="unit for ' + q.l.replace(/<[^>]+>/g, '') + '"' + (u.length < 2 ? ' disabled' : '') + '>' + u.map(x => '<option' + (x === unitOf(k) ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>') + '</div>';
+  }).join('');
+  $('mhint').innerHTML = m.h;
+}
+const warnBox = L => L && L.length ? '<div class="warn"><b>Common mistakes</b><ul>' + L.map(x => '<li>' + x + '</li>').join('') + '</ul></div>' : '';
+function solve(){
+  const W = []; view = {};
+  const say = s => W.push(s), err = s => W.push('<span class="err">' + s + '</span>'), head = s => W.push('<div class="st">' + s + '</div>'), ans = s => W.push('<span class="ans">' + s + '</span>'), small = s => W.push('<span class="small">' + s + '</span>');
+  MODES[st.mode].go({say, err, head, ans, small});
+  if (st.note) small(st.note);
+  $('work').innerHTML = W.join('<br>').replace(/<\/div><br>/g, '</div>') + warnBox(MODES[st.mode].mis);
+  if (S[k].q) ui();
+}
+// ---------------- the step player
+const sc = $('scene');
+let rate = 1, k = 0, t = 0, tk = 0, paused = reduce, auto = false, last = performance.now(), val = {}, pick = {};
+function fit(c){ const r = c.getBoundingClientRect(), d = devicePixelRatio || 1, W = Math.round(r.width*d), H = Math.round(r.height*d); if (c.width !== W || c.height !== H){ c.width = W; c.height = H; } const g = c.getContext('2d'); g.setTransform(d,0,0,d,0,0); return [g, r.width, r.height]; }
+$('dots').innerHTML = S.map(() => '<i></i>').join('');
+const ctx = () => ({t, tk, v: val[k] ?? (S[k].s ? S[k].s.v : 0), b: pick[k] ?? (S[k].b ? S[k].b[0][0] : '')});
+function ui(){
+  const s = S[k], c = ctx();
+  $('sh').textContent = (k + 1) + '. ' + s.h; $('st').innerHTML = typeof s.t === 'function' ? s.t(c) : s.t;
+  [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i <= k));
+  ['pause', 'slow'].forEach(i => $(i).hidden = !!s.still);
+  $('back').disabled = k === 0; $('next').disabled = k === S.length - 1;
+  $('pause').textContent = paused ? 'Play' : 'Pause'; $('pause').setAttribute('aria-pressed', paused);
+  $('auto').textContent = auto ? 'Stop watching' : 'Watch all steps'; $('auto').classList.toggle('on', auto); $('auto').setAttribute('aria-pressed', auto);
+  $('slow').textContent = rate === 1 ? 'Slow motion' : rate === .5 ? 'Slow: ½ speed' : 'Slow: ¼ speed'; $('slow').classList.toggle('on', rate < 1); $('slow').setAttribute('aria-pressed', rate < 1);
+  const L = s.q ? null : LEARN[k]; $('learn').hidden = !L;
+  if (L && $('learn').dataset.k !== String(k)){ $('learn').dataset.k = k; $('learn').innerHTML = '<section><h3>What to understand</h3><ul>' + L.u.map(x => '<li>' + x + '</li>').join('') + '</ul></section><section><h3>What questions usually ask</h3><p>' + L.q + '</p><details><summary>Show answer</summary><p>' + L.a + '</p></details></section>'; }
+  let h = '';
+  if (s.b) h += '<div class="btns">' + s.b.map(([v, l]) => '<button data-b="' + v + '" aria-pressed="' + (c.b === v) + '"' + (c.b === v ? ' class="on"' : '') + '>' + l + '</button>').join('') + '</div>';
+  if (s.s) h += '<label for="sl">' + s.s.l + '<span id="slo"></span></label><input type="range" id="sl" min="' + s.s.a + '" max="' + s.s.z + '" step="' + s.s.d + '" value="' + c.v + '">';
+  $('ctl').innerHTML = h; $('ctl').hidden = !h; if (s.s) $('slo').textContent = s.s.f(c.v);
+  live();
+}
+function live(){ const s = S[k], f = s.fx ? s.fx(ctx()) : ''; $('fx').hidden = !f; if ($('fx').innerHTML !== f) $('fx').innerHTML = f; if (typeof s.t === 'function') $('st').innerHTML = s.t(ctx()); }
+function go(i){ k = Math.max(0, Math.min(S.length - 1, i)); t = S[k].t0 || 0; tk = 0; ui(); }
+$('ctl').addEventListener('input', e => { if (e.target.id !== 'sl') return; val[k] = +e.target.value; auto = false; if (S[k].s.on){ S[k].s.on(val[k]); } $('slo').textContent = S[k].s.f(val[k]); $('auto').textContent = 'Watch all steps'; $('auto').classList.remove('on'); $('pause').textContent = paused ? 'Play' : 'Pause'; live(); });
+$('ctl').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (b){ pick[k] = b.dataset.b; auto = false; ui(); } });
+$('back').onclick = () => { auto = false; go(k - 1); }; $('next').onclick = () => { auto = false; go(k + 1); };
+$('pause').onclick = () => { paused = !paused; if (paused) auto = false; ui(); };
+$('slow').onclick = () => { rate = rate === 1 ? .5 : rate === .5 ? .25 : 1; ui(); };
+$('auto').onclick = () => { auto = !auto; if (auto){ paused = false; go(k >= S.length - 2 ? 0 : k); } else ui(); };
+function frame(now){
+  const dt = Math.min(.05, (now - last)/1000); last = now;
+  if (!paused){ t += dt*rate; tk += dt*rate; if (auto && tk > (S[k].dur || 15)){ if (k < S.length - 2) go(k + 1); else { auto = false; ui(); } } }
+  requestAnimationFrame(frame); paint();
+}
+function paint(){ const [g, w, h] = fit(sc); g.clearRect(0, 0, w, h); S[k].draw(g, w, h, ctx()); }
+addEventListener('labdraw', e => { t = tk = e.detail; paint(); });      // used by the test run only
+// ---------------- question reader (rules, no AI): it fills the boxes; you check them
+function tokens(rawText){
+  let s = ' ' + rawText.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, c => ({'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-'})[c]).replace(/[–—−]/g, '-').replace(/µ/g, 'μ').replace(/\s+/g, ' ') + ' ';
+  s = s.replace(/(\d),(\d{3})\b/g, '$1$2').replace(/(\d)\s*[×x]\s*10\s*\^?\s*(-?\d+)/g, (m, a, e) => a + 'e' + e).replace(/\^\s*(-?\d)/g, '$1');
+  const low = s.toLowerCase(), T = [], N = '(\\d+(?:\\.\\d+)?(?:e-?\\d+)?)\\s*';
+  const add = (re, kind, unit) => { for (const m of s.matchAll(new RegExp(N + re, 'g'))){ if (T.some(x => m.index >= x.i && m.index < x.e)) continue; T.push({v:m[1], u:unit(m), kind, i:m.index, e:m.index + m[0].length, b:low.slice(Math.max(0, m.index - 70), m.index), a:low.slice(m.index + m[0].length, m.index + m[0].length + 60)}); } };
+  add('(?:lines|slits)?\\s*(?:per|\\/)\\s*(mm|millimetres?|cm|centimetres?|m|metres?)\\b', 'lines', m => /^mm|^milli/.test(m[2]) ? 'per mm' : /^c/.test(m[2]) ? 'per cm' : 'per m');
+  add('(?:lines|slits)?\\s*(mm|cm|m)\\s*-1\\b', 'lines', m => 'per ' + m[2]);
+  add('(cm\\s*s\\s*-\\s*1|m\\s*s\\s*-\\s*1|m\\/s)', 'v', m => /cm/.test(m[2]) ? 'cm s⁻¹' : 'm s⁻¹');
+  add('(THz|GHz|MHz|kHz|Hz)\\b', 'f', m => m[2]); add('(°|º|degrees?)', 'ang', () => '°');
+  add('(μs|ms|s)\\b', 'T', m => m[2]); add('(nm|μm|mm|cm|m)\\b', 'len', m => m[2]);
+  return {s, low, T: T.sort((a, b) => a.i - b.i)};
+}
+$('pp').innerHTML = PP.map((p, i) => '<div class="pq"><div class="ref">' + p.r + '</div><p>' + p.q + '</p><div class="btns">' + (p.s ? '<button class="hot" data-load="' + i + '">Load</button>' : '') + '<button data-key="' + i + '">Show answer</button></div><p class="key" id="k' + i + '" hidden>' + p.k + '</p></div>').join('');
+function load(s, show){ st = Object.assign({mode:'', vals:{}, note:''}, JSON.parse(JSON.stringify(s))); $('mode').value = st.mode; renderFields(); if (show){ auto = false; k = S.length - 1; t = 0; tk = 0; } solve(); ui(); }
+$('pp').onclick = e => {
+  const L = e.target.closest('[data-load]'), K = e.target.closest('[data-key]');
+  if (L){ load(PP[+L.dataset.load].s, true); $('found').innerHTML = ''; scrollTo({top:0, behavior: reduce ? 'auto' : 'smooth'}); }
+  if (K){ $('k' + K.dataset.key).hidden = false; K.hidden = true; }
+};
+$('mode').onchange = () => { st.mode = $('mode').value; st.note = ''; renderFields(); solve(); };
+$('fields').addEventListener('input', e => { const q = e.target.dataset.k; if (q){ st.vals[q] = Object.assign({}, st.vals[q], {v: e.target.value}); st.note = ''; solve(); } });
+$('fields').addEventListener('change', e => { const q = e.target.dataset.u; if (q){ st.vals[q] = Object.assign({}, st.vals[q], {u: e.target.value}); solve(); } });
+$('see').onclick = () => { auto = false; go(S.length - 1); scrollTo({top:0, behavior: reduce ? 'auto' : 'smooth'}); };
+$('read').onclick = () => {
+  const x = $('qtext').value.trim(); if (!x){ $('found').innerHTML = '<li>Paste a question first.</li>'; return; }
+  const r = readQ(tokens(x)); load({mode: r.mode, vals: r.vals}, false);
+  const notes = ['looks like: ' + MODES[r.mode].n].concat(Object.entries(r.vals).map(([q, o]) => Q[q].l.replace(/<[^>]+>/g, '') + ': ' + (Q[q].opt ? (Q[q].opt.find(z => z[0] === o.v) || ['', o.v])[1] : o.v + ' ' + (o.u || ''))));
+  $('found').innerHTML = '<li><b>I read:</b></li>' + notes.map(n => { const li = document.createElement('li'); li.textContent = n; return li.outerHTML; }).join('') + (r.note ? '<li class="err">' + r.note + '</li>' : '') + '<li><b>Check these boxes against the question and correct anything I got wrong. Values from a diagram must be typed in.</b></li>';
+};
+$('clear').onclick = () => { $('qtext').value = ''; $('found').innerHTML = ''; };
+addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === 'ArrowRight') $('next').click(); if (e.key === 'ArrowLeft') $('back').click(); });
+load(START, false); go(0); requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

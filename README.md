@@ -20,6 +20,9 @@ Printed notes link to each page with a QR code, so **never rename or move a live
 | `diffraction-lab.html` | Diffraction at a gap and round an edge | 8.2 |
 | `double-slit-lab.html` | Two-source interference, coherence, double slit λ = ax/D | 8.3 |
 | `grating-lab.html` | Diffraction grating d sin θ = nλ | 8.4 |
+| `nucleus-lab.html` | α-particle scattering, nuclear atom, isotopes, the unit u | 11.1 |
+| `decay-lab.html` | α, β⁻, β⁺ and γ decay, equations, decay chains, energy spectra | 11.1 |
+| `quark-lab.html` | Quarks, antiquarks, hadrons, leptons, quark change in β-decay | 11.2 |
 | `bright-minds-logo.png` | Logo shown at the top of each page | - |
 
 Each page is one self-contained HTML file: inline CSS and JavaScript, no build step, and no libraries except the Google fonts Outfit and Inter.
@@ -68,6 +71,10 @@ Motion already fixed in these pages:
 - Diffraction: a wave bending round a single edge (the exact solution, not a drawing).
 - Double slit: light waves now move through both slits and build the fringes; sound and microwave versions added.
 
+## Chapter 11 Particle physics (live since 1 Jan 2027)
+
+`nucleus-lab.html`, `decay-lab.html`, `quark-lab.html`, laid out like the Chapter 8 pages. Second-checked on 1 Jan 2027: 104 past-paper questions, no wrong answer found; faults in the question readers, the solvers and some drawings fixed and retested. The fixes made after the second check were checked by their author only.
+
 ## Still to fix or add in the motion
 
 Chapter 8 pages
@@ -84,6 +91,7 @@ Older live pages (waves, CRO, Doppler, Malus)
 - [x] Some drawings still use yellow or orange (points, labels, light beams). Change them to logo blues.
 
 All pages
+- [ ] Chapter 7 and 8 solvers: a typed value such as 2.19e-27 is shown as 2.2 × 10⁻²⁷ in the working line (the answer uses the full value). Already right in Chapter 11.
 - [ ] Test on real phones, including a slow one: so far only phone-size screens on a computer were tested.
 - [ ] No voice yet: students must read the text.
 - [ ] No score or progress: the questions show answers but do not mark the student.
@@ -92,4 +100,4 @@ Tick a line only after the change has been tested.
 
 ## Coming next
 
-Chapter 11 Particle physics, then A Level Chapters 14 to 16.
+A Level Chapters 14 to 16.

@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quark lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{color-scheme:light;background:#f3f5fc;color:#1a1f4d;font:16px/1.55 Inter,Arial,sans-serif;overflow-x:clip}
+main{max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,36px) max(3vw,14px)}
+h1{font:600 clamp(28px,4.5vw,42px)/1.05 Outfit,Inter,sans-serif;margin:0 0 4px}
+h2{font:600 21px/1.2 Outfit,Inter,sans-serif;margin:0 0 10px}
+p{margin:0 0 8px;max-width:72ch}
+.sub{color:#55608f}
+.stage{background:#12205a;border-radius:16px;margin-top:14px;padding-bottom:10px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;margin-top:18px}
+@media(max-width:860px){.row2{grid-template-columns:minmax(0,1fr)}}
+.card{background:#fff;border:1px solid #d5dbf3;border-radius:16px;padding:16px}
+.light{background:#fff;color:#1a1f4d}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input,select,textarea{width:100%;min-height:44px;font:16px Inter,Arial,sans-serif;border-radius:10px;border:1px solid #b9c2ea;background:#fff;color:#1a1f4d;padding:6px 10px}
+textarea{min-height:110px;resize:vertical}
+.fld{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px}
+button{min-height:44px;padding:0 16px;border-radius:10px;font:600 15px Inter,Arial,sans-serif;cursor:pointer;border:1px solid #b9c2ea;background:#fff;color:#1a1f4d}
+button.hot{background:#2A2A90;border-color:#2A2A90;color:#fff}
+button.on{background:#dfe5fb;border-color:#2A2A90;color:#2A2A90}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #3f51c8;outline-offset:2px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.hint{font-size:14px;color:#55608f;margin-top:8px}
+.work{line-height:2;font-size:17px}
+.work .st{font-weight:600;color:#3f51c8;margin-top:6px}
+.work b{font-family:Outfit,Inter,sans-serif;font-size:19px}
+.work .ans{font:600 22px Outfit,Inter,sans-serif;background:#e3e8fb;color:#1d2470;border-radius:8px;padding:2px 10px;display:inline-block;margin-top:6px}
+.work .small{font-size:14px;color:#55608f}
+.err{color:#b3121f;font-weight:600}
+.found{font-size:14px;color:#55608f;margin-top:8px}
+.pp{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:10px}
+.pq{background:#fff;border:1px solid #d5dbf3;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.pq .ref{font-weight:600;color:#3f51c8;font-size:14px}
+.pq p{font-size:15px;margin:0}
+.pq .key{color:#2A2A90;font-weight:600}
+.small{font-size:14px;color:#55608f}
+[hidden]{display:none!important}
+h1,h2{color:#2A2A90}
+.warn{background:#fdecee;border:1px solid #f3b6bc;border-radius:10px;padding:8px 12px;margin-top:12px;color:#5c0a12;font-size:15px;line-height:1.6}
+.warn b{color:#b3121f}
+.warn ul{margin:4px 0 0;padding-left:20px}
+.brand{display:block;height:44px;width:auto;margin:0 0 12px}
+.stage{padding-bottom:16px}
+#scene{display:block;width:100%;height:clamp(300px,40vw,420px)}
+.say{padding:0 16px;color:#eef2ff;min-height:7.2em}
+.say h2{color:#fff;margin:8px 0 4px}
+.say p{color:#dbe3ff;font-size:16.5px;max-width:none;margin:0}
+.dots{display:flex;gap:6px;padding:10px 16px 0;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:#3a4c9c}
+.dots i.on{background:#fff}
+.ctl{padding:4px 16px 0;color:#eef2ff}
+.ctl label{display:flex;justify-content:space-between;gap:10px;margin:6px 0 0}
+.ctl input[type=range]{width:100%;height:44px;min-height:44px;padding:0;border:0;background:transparent;accent-color:#9db4ff}
+.ctl .btns{margin-top:4px}
+.fx{margin:10px 16px 0;background:#fff;color:#1a1f4d;border-radius:12px;padding:10px 14px;line-height:1.9;font-size:17px}
+.fx b{font-family:Outfit,Inter,sans-serif;font-size:19px;color:#2A2A90}
+.fx .big{font:600 24px Outfit,Inter,sans-serif;color:#2A2A90}
+button:disabled{opacity:.4;cursor:default}
+.pq .pc{font-size:13px;color:#55608f}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:3px 2px;white-space:nowrap}
+.fr span{padding:0 4px}
+.fr span+span{border-top:1.6px solid currentColor}
+.warn li b{font:inherit;font-weight:700}
+#scene{height:clamp(320px,40vw,420px)}
+.learn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px;margin:12px 16px 0}
+.learn section{background:#fff;color:#1a1f4d;border-radius:12px;padding:12px 14px}
+.learn h3{font:600 16px Outfit,Inter,sans-serif;color:#3f51c8;margin:0 0 4px}
+.learn ul{margin:0;padding-left:20px;font-size:15.5px}
+.learn p{font-size:15.5px;margin:0}
+.learn details{margin-top:8px}
+.learn summary{min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #2A2A90;border-radius:10px;font-weight:600;color:#2A2A90;cursor:pointer;list-style:none}
+.learn summary::-webkit-details-marker{display:none}
+.learn summary:focus-visible{outline:3px solid #3f51c8;outline-offset:2px}
+.learn details p{margin-top:8px;background:#e3e8fb;border-radius:8px;padding:8px 10px}
+.nu{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:right;font-size:.7em;line-height:1.15;margin:0 1px 0 3px;font-weight:500}
+.ov{display:inline-block;line-height:.8;border-top:1.5px solid;padding-top:1.5px}
+.work .fr .nu,.pq .nu{line-height:1.1}
+.nw{white-space:nowrap}
+.btns button{min-width:46px}
+</style>
+</head>
+<body>
+<main>
+ <img class="brand" src="bright-minds-logo.png" alt="Bright Minds: Let's Make Learning Easy">
+ <h1>Quark lab</h1>
+ <p class="sub">Look inside a proton and a neutron. Meet the six quarks, build baryons and mesons, and see which quark changes in β-decay. Then type your own question below and see the working step by step.</p>
+
+ <div class="stage">
+  <div class="btns" style="padding:10px 12px 10px;margin:0">
+   <button id="pause" aria-pressed="false">Pause</button>
+   <button id="slow" aria-pressed="false">Slow motion</button>
+   <button id="back">◀ Back</button>
+   <button id="next" class="hot" style="border-color:#9db4ff">Next ▶</button>
+   <button id="auto" aria-pressed="false">Watch all steps</button>
+  </div>
+  <canvas id="scene" aria-label="Quarks inside protons, neutrons and other hadrons, with their charges"></canvas>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <div class="say" aria-live="polite"><h2 id="sh"></h2><p id="st"></p></div>
+  <div class="ctl" id="ctl" hidden></div>
+  <div class="fx" id="fx" hidden></div>
+  <div class="learn" id="learn" hidden></div>
+ </div>
+
+ <div class="row2">
+  <div class="card">
+   <h2>Solve your numerical</h2>
+   <label for="mode">What do you need to find?</label>
+   <select id="mode"></select>
+   <div id="fields"></div>
+   <p class="hint" id="mhint"></p>
+   <h2 style="margin-top:22px">Or paste a question</h2>
+   <textarea id="qtext" placeholder="Paste or type the question, e.g. A hadron consists of two charm quarks and one bottom quark. Find its charge."></textarea>
+   <div class="btns"><button class="hot" id="read">Read the question</button><button id="clear">Clear</button></div>
+   <ul class="found" id="found"></ul>
+  </div>
+  <div class="card light">
+   <h2>Working</h2>
+   <div class="work" id="work" aria-live="polite"></div>
+   <div class="btns"><button id="see">See it in the picture</button></div>
+  </div>
+ </div>
+
+ <h2 style="margin-top:26px">Past-paper questions (Cambridge 9702)</h2>
+ <p class="sub">Press Load to set the question up, try it yourself, then compare with the working.</p>
+ <div class="pp" id="pp"></div>
+ <p class="small" style="margin-top:14px">The questions are summarised, not copied; see the original paper for the full wording and figure. Where the paper gives a diagram, the values read from it are typed in for you.</p>
+</main>
+<script>
+{
+const $ = i => document.getElementById(i);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SUP = {'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const sup = e => String(e).split('').map(c => SUP[c]).join('');
+function sf(x, n = 3){
+  if (!isFinite(x)) return '—'; if (x === 0) return '0';
+  const e = Math.floor(Math.log10(Math.abs(x)));
+  if (e >= 5 || e <= -4){ let m = +(x/10**e).toFixed(n-1), ee = e; if (Math.abs(m) >= 10){ m /= 10; ee++; } return m.toFixed(n-1) + ' × 10' + sup(ee); }
+  if (e >= n) return String(+x.toPrecision(n));
+  return x.toPrecision(n).replace(/e\+?(-?\d+)/, (_, p) => ' × 10' + sup(p));
+}
+function num(s){
+  if (s == null) return NaN; s = String(s).trim().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, c => ({'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-'})[c]);
+  s = s.replace(/[×x]\s*10\s*\^?\s*([−-]?\d+)/i, 'e$1').replace(/−/g, '-').replace(/\s+/g, '').replace(/(\d),(?=\d{3}(\D|$))/g, '$1');
+  const f = s.match(/^(-?\d*\.?\d+)\/(\d*\.?\d+)$/); if (f) return +f[1] / +f[2];
+  return s === '' ? NaN : +s;
+}
+const fr = (a, b) => '<span class="fr"><span>' + a + '</span><span>' + b + '</span></span>';
+const LENU = {'m':1, 'cm':0.01, 'mm':1e-3, 'μm':1e-6, 'nm':1e-9}, FU = {'Hz':1, 'kHz':1e3, 'MHz':1e6, 'GHz':1e9, 'THz':1e12}, VU = {'m s⁻¹':1, 'cm s⁻¹':0.01}, TU = {'s':1, 'ms':1e-3, 'μs':1e-6};
+// ---------------- drawing helpers (logo blues only)
+const C = {pale:'#dbe3ff', soft:'#a9bbff', line:'#7f9bff', mid:'#5573ee', dim:'#8290cc', grid:'#34479b', white:'#ffffff'};
+const F = (g, s = 13, b = 600) => { g.font = b + ' ' + s + 'px Inter, Arial, sans-serif'; };
+function txt(g, s, x, y, col = C.pale, size = 13, al = 'left', W = 1e9){ F(g, size); g.fillStyle = col; const w = g.measureText(s).width; let X = al === 'center' ? x - w/2 : al === 'right' ? x - w : x; X = Math.max(4, Math.min(W - w - 4, X)); g.fillText(s, X, y); return w; }
+function seg(g, x1, y1, x2, y2, col = C.pale, lw = 2, dash){ g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash || []); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.setLineDash([]); }
+function arr(g, x1, y1, x2, y2, col = C.white, lw = 2, hd = 9){ seg(g, x1, y1, x2, y2, col, lw); const a = Math.atan2(y2 - y1, x2 - x1); g.fillStyle = col; g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - hd*Math.cos(a - .42), y2 - hd*Math.sin(a - .42)); g.lineTo(x2 - hd*Math.cos(a + .42), y2 - hd*Math.sin(a + .42)); g.fill(); }
+function both(g, x1, y1, x2, y2, col = C.white, lw = 1.6){ const mx = (x1 + x2)/2, my = (y1 + y2)/2; arr(g, mx, my, x1, y1, col, lw, 7); arr(g, mx, my, x2, y2, col, lw, 7); }
+function dimH(g, x1, x2, y, lab, W, below){ both(g, x1, y, x2, y); txt(g, lab, (x1 + x2)/2, below ? y + 16 : y - 6, C.white, 13, 'center', W); }
+function curve(g, x0, x1, fn, col, lw = 3, dash){ g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash || []); g.beginPath(); for (let x = x0; x <= x1 + .01; x += 2){ const y = fn(x); x === x0 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); g.setLineDash([]); }
+function dot(g, x, y, r = 6, col = C.white){ g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+// ---------------- state of the solver
+let st = {mode:'', vals:{}, note:''};
+const unitOf = k => (st.vals[k] && st.vals[k].u) || Object.keys(Q[k].u || {'':1})[0];
+const raw = k => (st.vals[k] && st.vals[k].v) || '';
+const si = k => { const v = num(raw(k)); return isFinite(v) ? v * (Q[k].u ? Q[k].u[unitOf(k)] : 1) : NaN; };
+const has = k => isFinite(si(k));
+const given = k => { const r = raw(k).trim(), u = unitOf(k); return (/e/i.test(r) ? sf(num(r), figs(r)) : r) + (u && u !== '°' ? ' ' + u : u); };
+function best(x, U){                                   // a length or frequency in a friendly unit
+  const L = Object.entries(U).filter(([u]) => u !== 'cm' || (x >= .01 && x < 1)).sort((a, b) => b[1] - a[1]);
+  const p = L.find(([u, f]) => Math.abs(x)/f >= 0.9999) || L[L.length - 1]; return sf(x/p[1]) + ' ' + p[0];
+}
+const ansU = (k, x) => { const a = sf(x/Q[k].u[unitOf(k)]) + ' ' + unitOf(k); if (st.vals[k] && st.vals[k].u) return a; const b = best(x, Q[k].u); return a === b ? a : a + ' (= ' + b + ')'; };
+// ---------------- a wave field on a grid: re + i·im at every cell, animated as Re(U e^(−iωt)); values from adding wavelets, not drawn by hand
+function field(nx, ny, fn){ const a = new Float32Array(nx*ny), b = new Float32Array(nx*ny); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++){ const u = fn((i + .5)/nx, (j + .5)/ny); a[j*nx + i] = u[0]; b[j*nx + i] = u[1]; } const c = document.createElement('canvas'); c.width = nx; c.height = ny; return {nx, ny, a, b, c, im:c.getContext('2d').createImageData(nx, ny)}; }
+function showField(g, f, x, y, w, h, ph, gain = 1, keep = 1){ const C0 = Math.cos(ph), S0 = Math.sin(ph), d = f.im.data; for (let i = 0; i < f.a.length; i++){ let v = gain*(f.a[i]*C0 + f.b[i]*S0); v = Math.max(-1, Math.min(1, v))*.5 + .5; d[4*i] = 18 + v*190; d[4*i + 1] = 32 + v*185; d[4*i + 2] = 90 + v*165; d[4*i + 3] = 255; } f.c.getContext('2d').putImageData(f.im, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(f.c, x, y, w, h); }
+const cache = {}; const memo = (key, make) => { if (!cache[key]){ const K = Object.keys(cache); if (K.length > 14) delete cache[K[0]]; cache[key] = make(); } return cache[key]; };
+// ---------------- Chapter 11 tools: nuclides, nuclei, quarks (logo blues only)
+const ELS = 'H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr'.split(' ');
+const ELN = 'hydrogen helium lithium beryllium boron carbon nitrogen oxygen fluorine neon sodium magnesium aluminium silicon phosphorus sulfur chlorine argon potassium calcium scandium titanium vanadium chromium manganese iron cobalt nickel copper zinc gallium germanium arsenic selenium bromine krypton rubidium strontium yttrium zirconium niobium molybdenum technetium ruthenium rhodium palladium silver cadmium indium tin antimony tellurium iodine xenon caesium barium lanthanum cerium praseodymium neodymium promethium samarium europium gadolinium terbium dysprosium holmium erbium thulium ytterbium lutetium hafnium tantalum tungsten rhenium osmium iridium platinum gold mercury thallium lead bismuth polonium astatine radon francium radium actinium thorium protactinium uranium neptunium plutonium americium curium berkelium californium einsteinium fermium mendelevium nobelium lawrencium'.split(' ');
+const sym = Z => Z === 0 ? 'n' : ELS[Z - 1] || 'X', elName = Z => Z === 0 ? 'a neutron' : ELN[Z - 1] || 'element with proton number ' + Z, EC = 1.60e-19, UM = 1.66e-27, ME = 9.11e-31;
+const figs = s => Math.max(2, Math.min(5, String(s).split(/e/i)[0].replace(/[^\d]/g, '').replace(/^0+/, '').length));
+const mi = n => String(n).replace('-', '−');
+const nuc = (A, Z, s) => '<span class="nw"><span class="nu"><span>' + mi(A) + '</span><span>' + mi(Z) + '</span></span>' + (s || sym(Z)) + '</span>';
+const AL = nuc(4, 2, 'α'), BM = nuc(0, -1, 'β⁻'), BP = nuc(0, 1, 'β⁺'), ANU = nuc(0, 0, '<span class="ov">ν</span>'), NU = nuc(0, 0, 'ν');
+const isInt = x => isFinite(x) && Math.abs(x - Math.round(x)) < 1e-9;
+const rnd = n => { const x = Math.sin(n*127.1 + 311.7)*43758.5453; return x - Math.floor(x); };
+// label with a navy edge: a line behind it never crosses the letters
+const lab = (g, s, x, y, col = C.white, size = 13, al = 'center', W = 1e9, bg = '#12205a') => { F(g, size); const w = g.measureText(s).width, X = Math.max(4, Math.min(W - w - 4, al === 'center' ? x - w/2 : al === 'right' ? x - w : x)); g.save(); g.lineJoin = 'round'; g.lineWidth = 6; g.strokeStyle = bg; g.strokeText(s, X, y); g.restore(); g.fillStyle = col; g.fillText(s, X, y); };
+// nucleons packed in a disc; protons spread evenly. Returns [[x, y, isProton]] in units of the nucleon radius
+const pack = (Z, N) => memo('pk' + Z + ',' + N, () => { const A = Z + N, L = [], R = Array.from({length:A}, (_, i) => i).sort((a, b) => rnd(a + 1) - rnd(b + 1)), P = new Set(R.slice(0, Z)), sm = {1:[[0, 0]], 2:[[-.95, 0], [.95, 0]], 3:[[0, -1.05], [-.95, .6], [.95, .6]], 4:[[-.95, -.95], [.95, -.95], [-.95, .95], [.95, .95]]}[A]; if (sm) return sm.map(([x, y], i) => [x, y, A === 4 && Z === 2 ? i === 0 || i === 3 : i < Z]); for (let i = 0; i < A; i++){ const r = 1.08*Math.sqrt(i + .4), a = i*2.39996; L.push([r*Math.cos(a), r*Math.sin(a), P.has(i)]); } return L; });
+function ball(g, x, y, r, proton, hi){ g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = proton ? C.white : '#4a64d8'; g.fill(); g.lineWidth = hi ? 3 : 1; g.strokeStyle = hi ? C.white : '#12205a'; g.stroke(); if (hi){ g.beginPath(); g.arc(x, y, r + 4, 0, 7); g.strokeStyle = C.soft; g.lineWidth = 2; g.stroke(); } if (proton && r > 6) { seg(g, x - r*.45, y, x + r*.45, y, '#2A2A90', Math.max(1.5, r*.16)); seg(g, x, y - r*.45, x, y + r*.45, '#2A2A90', Math.max(1.5, r*.16)); } }
+function nucleus(g, x, y, Z, N, r, o = {}){ pack(Z, N).forEach(([a, b, p], i) => { if (o.skip && o.skip.includes(i)) return; const pr = o.swap && o.swap[0] === i ? o.swap[1] : p; ball(g, x + a*r, y + b*r, r, pr, Array.isArray(o.hi) ? o.hi.includes(i) : o.hi === i); }); return 1.13*Math.sqrt(Z + N)*r + r; }
+const keyPN = (g, x, y, W) => { ball(g, x + 8, y - 5, 7, true); txt(g, 'proton', x + 20, y, C.pale, 12); ball(g, x + 78, y - 5, 7, false); txt(g, 'neutron', x + 90, y, C.pale, 12); };
+const keyE = (g, x, y) => { dot(g, x, y - 5, 6, C.soft); seg(g, x - 3, y - 5, x + 3, y - 5, '#12205a', 2); txt(g, 'electron', x + 10, y, C.pale, 12); };
+// an equation on the canvas. parts: [A, Z, symbol] or a string such as '→' or '+'. A symbol ending in ~ gets a bar on top
+function eq(g, parts, cx, y, size, W){
+  const wd = z => { let w = 0; const L = parts.map(p => { let q; if (typeof p === 'string'){ F(g, z); q = g.measureText(p).width + z*.5; } else { F(g, z*.58); const n = Math.max(g.measureText(mi(p[0])).width, g.measureText(mi(p[1])).width); F(g, z); q = n + 2 + g.measureText(p[2].replace('~', '')).width; } w += q; return q; }); return [w, L]; };
+  let z = size, [w, L] = wd(z); if (w > W - 16){ z = z*(W - 16)/w; [w, L] = wd(z); } let x = cx - w/2;
+  parts.forEach((p, i) => { g.fillStyle = C.white; if (typeof p === 'string'){ F(g, z); g.fillText(p, x + z*.25, y); } else { const s = p[2].replace('~', ''); F(g, z); const sw = g.measureText(s).width, x1 = x + L[i] - sw; g.fillText(s, x1, y); if (p[2].includes('~')) seg(g, x1 + 1, y - z*.66, x1 + sw - 1, y - z*.66, C.white, Math.max(1.5, z*.07)); F(g, z*.58); [[p[0], y - z*.5], [p[1], y + z*.16]].forEach(([n, yy]) => { const t = mi(n); g.fillStyle = C.soft; g.fillText(t, x1 - 2 - g.measureText(t).width, yy); }); } x += L[i]; });
+}
+// ---------------- quarks: charge in thirds of e
+const QK = {u:2, c:2, t:2, d:-1, s:-1, b:-1}, QN = {u:'up', d:'down', s:'strange', c:'charm', t:'top', b:'bottom'};
+const qc = q => q.endsWith('~') ? -QK[q[0]] : QK[q[0]], qName = q => (q.endsWith('~') ? 'anti-' : '') + QN[q[0]], qh = q => q.endsWith('~') ? '<span class="ov">' + q[0] + '</span>' : q;
+const ch = n => n === 0 ? '0' : (n > 0 ? '+' : '−') + (Math.abs(n) % 3 === 0 ? Math.abs(n)/3 : Math.abs(n) === 1 ? '⅓' : Math.abs(n) === 2 ? '⅔' : fr(Math.abs(n), 3)), chT = n => n === 0 ? '0' : (n > 0 ? '+' : '−') + (Math.abs(n) % 3 === 0 ? Math.abs(n)/3 : Math.abs(n) === 1 ? '⅓' : Math.abs(n) === 2 ? '⅔' : Math.abs(n) + '/3');
+function quark(g, x, y, r, q, o = {}){ const anti = q.endsWith('~'), up = QK[q[0]] > 0; g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = anti ? '#12205a' : up ? C.white : '#4a64d8'; g.fill(); g.lineWidth = anti ? 3.5 : 1.5; g.strokeStyle = up ? C.white : C.line; g.stroke(); const col = anti ? C.white : up ? '#2A2A90' : C.white, z = r*.95; F(g, z, 700); const w = g.measureText(q[0]).width; g.fillStyle = col; const tall = anti && 'dtb'.includes(q[0]), yy = (o.nc ? y + z*.33 : y + z*.1) + (tall ? z*.05 : 0); g.fillText(q[0], x - w/2, yy); if (anti) { const b = yy - z*(tall ? .86 : .68), e = Math.max(w/2, z*.24); seg(g, x - e, b, x + e, b, col, Math.max(1.6, z*.08)); } if (!o.nc){ const s = chT(qc(q)) + (r > 24 ? 'e' : ''); F(g, r*.48, 600); g.fillStyle = col; g.fillText(s, x - g.measureText(s).width/2, y + r*.64); } }
+function bag(g, x, y, R, qs, t, o = {}){ g.beginPath(); g.arc(x, y, R, 0, 7); g.fillStyle = 'rgba(127,155,255,.16)'; g.fill(); g.strokeStyle = C.soft; g.lineWidth = 2; g.stroke(); const n = qs.length, r = o.r || (n === 1 ? R*.55 : n === 2 ? R*.38 : R*.35); const P = qs.map((q, i) => { const a = (n === 2 ? Math.PI : -Math.PI/2) + i*2*Math.PI/n + .1*Math.sin(t*1.1 + i), k = n === 1 ? 0 : R*.53; return [x + k*Math.cos(a) + R*.03*Math.sin(t*1.7 + 2*i), y + k*Math.sin(a) + R*.03*Math.cos(t*1.4 + i)]; }); P.forEach(([a, b], i) => quark(g, a, b, r, qs[i], o)); return P; }
+let view = {};
+const QL = ['u','d','s','c','t','b'], ALLQ = [...QL, ...QL.map(q => q + '~')], qOpt = [['', 'none'], ...ALLQ.map(q => [q, (q.endsWith('~') ? 'anti-' : '') + QN[q[0]] + ' (' + chT(qc(q)) + 'e)'])];
+const CL = {p:['proton', 'a baryon, so also a hadron', 'It is made of three quarks (uud), so it is not fundamental.'], n:['neutron', 'a baryon, so also a hadron', 'It is made of three quarks (udd), so it is not fundamental.'], m:['meson (for example a pion)', 'a hadron', 'It is made of one quark and one antiquark, so it is not fundamental.'], e:['electron (β⁻)', 'a lepton', 'It is a fundamental particle.'], e2:['positron (β⁺)', 'a lepton', 'It is a fundamental particle. It is the antiparticle of the electron.'], v:['neutrino', 'a lepton', 'It is a fundamental particle with no charge.'], v2:['antineutrino', 'a lepton', 'It is a fundamental particle with no charge.'], q:['quark', 'a fundamental particle', 'Quarks join together to make hadrons. They are not leptons.'], ap:['antiproton', 'an antibaryon, so also a hadron', 'It is made of three antiquarks (two anti-up and one anti-down), so it is not fundamental.'], a:['α-particle', 'a nucleus made of 4 baryons', 'It has 2 protons and 2 neutrons, so it is not fundamental.']};
+const Q = {
+  q1:{l:'First quark', opt:qOpt}, q2:{l:'Second quark', opt:qOpt}, q3:{l:'Third quark (none for a meson)', opt:qOpt},
+  kind:{l:'Type of hadron', opt:[['b', 'baryon (three quarks)'], ['m', 'meson (quark + antiquark)']]}, tot:{l:'Charge of the hadron', opt:[['', 'choose'], ['-2', '−2e'], ['-1', '−1e'], ['0', '0'], ['1', '+1e'], ['2', '+2e']]}, k1:{l:'A quark you know', opt:qOpt}, k2:{l:'Another quark you know', opt:qOpt},
+  A:{l:'Nucleon number A'}, Z:{l:'Proton number Z'}, dec:{l:'Does it decay first?', opt:[['', 'no'], ['m', 'yes, one β⁻ decay'], ['p', 'yes, one β⁺ decay']]}, who:{l:'Particle', opt:Object.entries(CL).map(([k, v]) => [k, v[0]])}
+};
+const par = n => '(' + ch(n) + ')', NM = qs => qs.map(qName).join(' + '), candidates = c => ALLQ.filter(q => qc(q) === c);
+const spell = (L) => L.map(q => (q.endsWith('~') ? 'anti-' : '') + QN[q[0]]).join(', ').replace(/, ([^,]*)$/, ' or $1');
+function classOf(qs){ const a = qs.filter(q => q.endsWith('~')).length, n = qs.length; return n === 3 && a === 0 ? 'baryon' : n === 3 && a === 3 ? 'antibaryon' : n === 2 && a === 1 ? 'meson' : ''; }
+const MODES = {
+  charge:{n:'the charge of a hadron from its quarks', f:['q1','q2','q3'], h:'Choose three quarks for a baryon, or a quark and an antiquark for a meson.', mis:['An antiquark has the <b>opposite</b> charge of its quark.', 'Give the answer with its sign and in terms of e: +1e, not 1.'],
+    go(o){ const qs = ['q1','q2','q3'].map(raw).filter(Boolean); if (qs.length < 2){ o.err('Choose at least two quarks.'); return; } const c = classOf(qs); o.head('Charge of each quark'); o.say(qs.map(q => qh(q) + ' = ' + ch(qc(q)) + 'e').join(', &nbsp; ')); const s = qs.reduce((a, q) => a + qc(q), 0); o.head('Add them'); o.say('total = ' + qs.map(q => par(qc(q))).join(' + ') + ' = <b>' + ch(s) + '</b>'); if (!c){ o.err(qs.length === 3 ? 'Three quarks must be all quarks or all antiquarks to make a hadron here.' : 'A meson needs one quark and one antiquark.'); return; } o.ans('charge = ' + ch(s) + (s ? 'e' : '')); o.say('This is ' + (c === 'meson' ? 'a <b>meson</b>: one quark and one antiquark.' : c === 'baryon' ? 'a <b>baryon</b>: three quarks.' : 'an <b>antibaryon</b>: three antiquarks.')); view = {qs, s, c}; }},
+  one:{n:'the charge of one quark or antiquark', f:['q1'], h:'Choose the quark.', mis:['A quark and its antiquark have <b>opposite</b> charges.'],
+    go(o){ const q = raw('q1'); if (!q){ o.err('Choose a quark.'); return; } const a = q.endsWith('~'); o.head('Learn the two groups'); o.say('up, charm, top: +⅔e. &nbsp; down, strange, bottom: −⅓e.'); if (a){ o.head('Antiquark: change the sign'); o.say(qh(q[0]) + ' is ' + ch(qc(q[0])) + 'e, so ' + qh(q) + ' is the opposite.'); } o.ans('charge = ' + ch(qc(q)) + 'e'); view = {qs:[q], s:qc(q), c:qName(q)}; }},
+  find:{n:'the missing quark, or a possible quark composition', f:['kind','tot','k1','k2'], h:'Choose the quarks you know. Leave the others as none.', mis:['First find the <b>charge</b> of the missing quark. Then name a quark with that charge.', 'In a meson, the missing one is an <b>antiquark</b> if you have a quark, and a quark if you have an antiquark.'],
+    go(o){ const m = raw('kind') === 'm', T = num(raw('tot')), k = ['k1','k2'].map(raw).filter(Boolean); if (!isInt(T)){ o.err('Choose the charge of the hadron.'); return; } const need = m ? 2 : 3; if (k.length >= need){ o.err('A meson has only two quarks. Leave one box as none.'); return; } const anti = k.length ? k[0].endsWith('~') : false; if (!m && k.some(q => q.endsWith('~') !== anti)){ o.err('A baryon is made of quarks only (or antiquarks only). Do not mix them.'); return; }
+      if (k.length === need - 1){ const s = k.reduce((a, q) => a + qc(q), 0), c = 3*T - s; o.head('Charges that you know'); o.say(k.map(q => qh(q) + ' = ' + ch(qc(q)) + 'e').join(', &nbsp; ')); o.head('Charge of the missing one'); o.say(k.map(q => par(qc(q))).join(' + ') + ' + q = ' + ch(3*T)); o.say('q = <b>' + ch(c) + '</b> e'); const wantA = m ? !k[0].endsWith('~') : anti, L = candidates(c).filter(q => q.endsWith('~') === wantA); if (!L.length){ o.err('No ' + (wantA ? 'antiquark' : 'quark') + ' has this charge, so this hadron cannot exist.'); return; } o.ans('the missing one is ' + spell(L)); view = {qs:[...k, L[0]], s:3*T, c:m ? 'meson' : anti ? 'antibaryon' : 'baryon'}; return; }
+      let best = null, W = []; const P = ALLQ.filter(q => 'ud'.includes(q[0])); const rec = (a, i) => { if (a.length === need){ const c = classOf(a); if ((m ? c === 'meson' : c === 'baryon' || c === 'antibaryon') && a.reduce((x, q) => x + qc(q), 0) === 3*T && (!best || (c !== 'antibaryon' && classOf(best) === 'antibaryon'))) best = a.slice(); return; } for (const q of P) rec([...a, q], i + 1); }; rec(k, 0);
+      if (!best){ o.err(m ? 'A meson can only have a charge of −1e, 0 or +1e.' : k.length ? 'No baryon that contains ' + (k.length > 1 ? 'these quarks' : 'this quark') + ' can have this charge.' : 'No three quarks give this charge.'); return; } o.head(m ? 'One quark and one antiquark' : 'Three quarks (or three antiquarks)'); o.say('Each quark is +⅔e or −⅓e. Each antiquark is −⅔e or +⅓e.'); o.say(best.map(q => par(qc(q))).join(' + ') + ' = <b>' + ch(3*T) + '</b>'); o.ans(best.map(qh).join(' ') + ' &nbsp;(' + NM(best) + ')'); const qk = 'up, charm and top are +⅔e; down, strange and bottom are −⅓e', aq = 'anti-up, anti-charm and anti-top are −⅔e; anti-down, anti-strange and anti-bottom are +⅓e'; o.small('Other flavours with the same charges are also right. ' + ({meson:'Quarks: ' + qk + '. Antiquarks: ' + aq, antibaryon:'All three must be antiquarks: ' + aq, baryon:'Quarks: ' + qk})[classOf(best)] + '.'); view = {qs:best, s:3*T, c:classOf(best)}; }},
+  count:{n:'how many up and down quarks are in a nucleus', f:['A','Z','dec'], h:'Each proton is uud. Each neutron is udd.', mis:['Use the number of <b>neutrons</b>, A − Z, not A.', 'Check: the total number of quarks must be 3 × A.'],
+    go(o){ let A = num(raw('A')), Z = num(raw('Z')); if (!isInt(A) || !isInt(Z) || Z < 0 || A < 1 || Z > A){ o.err('Give whole numbers, with Z not bigger than A.'); return; } if (A > 300){ o.err('No known nucleus has more than about 300 nucleons. Check A.'); return; } const d = raw('dec'); if (d){ const Z2 = Z + (d === 'm' ? 1 : -1); if (Z2 < 0 || Z2 > A || (A === 1 && d === 'p')){ o.err('This nucleus cannot decay in this way.'); return; } o.head('After the decay'); o.say((d === 'm' ? 'β⁻: a neutron becomes a proton' : 'β⁺: a proton becomes a neutron') + ', so Z = ' + Z + (d === 'm' ? ' + 1' : ' − 1') + ' = <b>' + Z2 + '</b> and A is still ' + A); Z = Z2; } const N = A - Z, u = 2*Z + N, w = Z + 2*N; o.head('Protons and neutrons'); o.say('protons = ' + Z + ', neutrons = ' + A + ' − ' + Z + ' = ' + N); o.head('Up quarks: 2 in each proton, 1 in each neutron'); o.say('2 × ' + Z + ' + ' + N + ' = <b>' + u + '</b>'); o.head('Down quarks: 1 in each proton, 2 in each neutron'); o.say(Z + ' + 2 × ' + N + ' = <b>' + w + '</b>'); o.say('check: ' + u + ' + ' + w + ' = ' + (u + w) + ' = 3 × ' + A); o.ans(u + ' up, ' + w + ' down'); view = {A, Z}; }},
+  kind:{n:'which group a particle belongs to', f:['who'], h:'Lepton or hadron? Baryon or meson? Fundamental or not?', mis:['Protons and neutrons are <b>not</b> fundamental. They are made of quarks.', 'A neutrino is a lepton. A neutron is a hadron. Do not mix them up.'],
+    go(o){ const c = CL[raw('who') || 'p']; o.head(c[0][0] === 'α' ? c[0] : c[0][0].toUpperCase() + c[0].slice(1)); o.ans(c[1]); o.say(c[2]); view = {who:raw('who') || 'p'}; }}
+};
+const START = {mode:'charge', vals:{q1:{v:'u'}, q2:{v:'u'}, q3:{v:'d'}}};
+
+// ---------------- pictures
+const nuBar = (g, x, y, anti, z, W) => { F(g, z); const w = g.measureText('ν').width; if (x > W - w - 4) return; g.fillStyle = C.white; g.fillText('ν', x, y); if (anti) seg(g, x, y - z*.68, x + w, y - z*.68, C.white, 1.8); };
+const arrowKeep = (g, x1, y1, x2, y2) => arr(g, x1, y1, x2, y2, C.white, 2.5);
+function sumLine(g, qs, x, y, w, z = 19){ const s = qs.reduce((a, q) => a + qc(q), 0); let Z = z; const T = qs.map(q => '(' + chT(qc(q)) + ')').join(' + ') + ' = ' + chT(s) + (s ? 'e' : ''); F(g, Z); while (g.measureText(T).width > w - 24 && Z > 11){ Z--; F(g, Z); } lab(g, T, x, y, C.white, Z, 'center', w); }
+function betaQ(g, w, h, t, minus){
+  const T = t % 7, q = Math.max(0, T - 2), R = Math.min(h*.27, w*.24), cx = w*.3, cy = h*.42, A = minus ? ['u','d','d'] : ['u','u','d'], B = minus ? ['u','u','d'] : ['u','d','d'], ix = 1, qs = q > 0 ? [A[0], B[minus ? 1 : 1], A[2]] : A, P = bag(g, cx, cy, R, qs, t);
+  if (T > .7){ const [x, y] = P[ix]; g.beginPath(); g.arc(x, y, R*.35 + 5 + 2*Math.sin(t*7), 0, 7); g.strokeStyle = C.white; g.lineWidth = 2.5; g.stroke(); }
+  lab(g, (q > 0) === minus ? 'proton' : 'neutron', cx, cy + R + 26, C.white, 17, 'center', w); lab(g, q > 0 ? 'after' : 'before', cx, cy - R - 14, C.soft, 13, 'center', w);
+  if (q > 0){ const s = Math.max(66, w*.2), [x, y] = P[ix], ex = x + R*.4 + q*s*.94, ey = y - q*s*.3, vx = x + R*.4 + q*s, vy = y + q*s*.36; if (ex < w + 20){ dot(g, ex, ey, 9, C.soft); seg(g, ex - 5, ey, ex + 5, ey, '#12205a', 2); if (!minus) seg(g, ex, ey - 5, ex, ey + 5, '#12205a', 2); lab(g, minus ? 'β⁻ (−e)' : 'β⁺ (+e)', ex + 14, ey - 8, C.white, 14, 'left', w + 90); g.beginPath(); g.arc(vx, vy, 5, 0, 7); g.strokeStyle = C.white; g.lineWidth = 1.8; g.stroke(); nuBar(g, vx + 12, vy + 6, minus, 17, w); } }
+  lab(g, minus ? 'd  →  u' : 'u  →  d', w*.72, h*.86, C.white, 22, 'center', w);
+}
+function tree(g, w, h, on){ const z = w < 460 ? 11.5 : 14, box = (s, x, y, hot, sub) => { F(g, z); const W = Math.max(g.measureText(s).width, sub ? g.measureText(sub).width : 0) + 14, H = sub ? 42 : 27; g.fillStyle = hot ? C.white : '#22347f'; g.fillRect(x*w - W/2, y*h - H/2, W, H); const col = hot ? '#2A2A90' : C.pale; g.fillStyle = col; g.fillText(s, x*w - g.measureText(s).width/2, y*h + (sub ? -3 : 5)); if (sub) g.fillText(sub, x*w - g.measureText(sub).width/2, y*h + 14); };
+  const N = {top:['particles', .5, .09], f:['fundamental', .27, .3], h:['hadrons', .76, .3, 'made of quarks'], q:['quarks', .15, .54, 'u d s c t b'], l:['leptons', .41, .54], b:['baryons', .63, .54, '3 quarks'], m:['mesons', .87, .54, 'q and anti-q'], e:['electron, positron', .2, .74], v:['neutrinos', .43, .9], p:['proton, neutron', .65, .78], pi:['pions', .9, .78]}, E = ['top-f', 'top-h', 'f-q', 'f-l', 'h-b', 'h-m', 'l-e', 'l-v', 'b-p', 'm-pi'], R = {p:'top h b p', n:'top h b p', ap:'top h b', m:'top h m pi', e:'top f l e', e2:'top f l e', v:'top f l v', v2:'top f l v', q:'top f q', a:''}[on].split(' ');
+  E.forEach(s => { const [a, b] = s.split('-').map(k => N[k]), hot = s.split('-').every(k => R.includes(k)); seg(g, a[1]*w, a[2]*h, b[1]*w, b[2]*h, hot ? C.white : C.grid, hot ? 3 : 1.6); }); Object.entries(N).forEach(([k, n]) => box(n[0], n[1], n[2], R.includes(k), n[3])); }
+function quarksIn(g, w, h, t, Z, N){ const A = Z + N, cols = A <= 4 ? Math.min(A, w < 460 ? 2 : 4) : Math.ceil(Math.sqrt(A*w/h)), rows = Math.ceil(A/cols), R = Math.min((w - 16)/cols/2 - 5, (h - 62)/rows/2 - 5); for (let i = 0; i < A; i++){ const c = i % cols, r = Math.floor(i/cols), n = r === rows - 1 ? A - cols*(rows - 1) : cols, x = w/2 + (c - (n - 1)/2)*(2*R + 10), y = Math.max(10, (h - 40 - rows*(2*R + 10))/2) + R + r*(2*R + 10); R > 15 ? bag(g, x, y, R, i < Z ? ['u','u','d'] : ['u','d','d'], t + i, {nc:R < 52}) : dot(g, x, y, R, i < Z ? C.white : '#4a64d8'); } lab(g, (2*Z + N) + ' up, ' + (Z + 2*N) + ' down', w/2, h - 14, C.white, 18, 'center', w); }
+const S = [
+ {h:'Inside a proton and a neutron', t:'A proton and a neutron are not the smallest things. Each one is made of <b>three quarks</b>. A proton is <b>up, up, down</b>. A neutron is <b>up, down, down</b>.', b:[['p', 'proton'], ['n', 'neutron']], fx:({b}) => b === 'p' ? 'uud: (+⅔) + (+⅔) + (−⅓) = <b>+1e</b>' : 'udd: (+⅔) + (−⅓) + (−⅓) = <b>0</b>',
+  draw(g, w, h, {t, b}){ bag(g, w/2, h*.5, Math.min(h*.43, w*.42), b === 'p' ? ['u','u','d'] : ['u','d','d'], t); lab(g, b === 'p' ? 'proton' : 'neutron', 12, 24, C.white, 17, 'left', w); }},
+ {h:'The six quarks', t:'Quarks come in <b>six flavours</b>. Three have a charge of <b>+⅔e</b>. The other three have a charge of <b>−⅓e</b>. Quarks are <b>fundamental</b>: they are not made of anything smaller.',
+  draw(g, w, h, {t}){ [['u','c','t'], ['d','s','b']].forEach((L, j) => L.forEach((q, i) => { const x = w*(.2 + .3*i), y = h*(j ? .68 : .24) + 3*Math.sin(t*1.6 + i + j*2), r = Math.min(h*.135, w*.11); quark(g, x, y, r, q); lab(g, QN[q], x, h*(j ? .68 : .24) + r + 24, C.white, 15, 'center', w); })); }},
+ {h:'Antiquarks', t:'Every quark has an <b>antiquark</b>. It has the same mass but the <b>opposite charge</b>. We write it with a <b>bar on top</b>, for example ' + qh('u~') + '.', b:[['u', 'up'], ['d', 'down'], ['s', 'strange'], ['c', 'charm'], ['t', 'top'], ['b', 'bottom']], fx:({b}) => qh(b) + ' = ' + ch(qc(b)) + 'e &nbsp;&nbsp; ' + qh(b + '~') + ' = <b>' + ch(-qc(b)) + 'e</b>',
+  draw(g, w, h, {t, b}){ [b, b + '~'].forEach((q, i) => { const x = w*(i ? .72 : .28), r = Math.min(h*.24, w*.17); quark(g, x, h*.42 + 3*Math.sin(t*1.6 + i*2), r, q); lab(g, (i ? 'anti-' : '') + QN[b] + (i ? '' : ' quark'), x, h*.42 + r + 34, C.white, 16, 'center', w); }); }},
+ {h:'Hadrons: baryons and mesons', t:'A particle made of quarks is called a <b>hadron</b>. There are two kinds. A <b>baryon</b> has <b>three quarks</b>. A <b>meson</b> has <b>one quark and one antiquark</b>.',
+  draw(g, w, h, {t}){ const R = Math.min(h*.31, w*.22); [['baryon', 'three quarks', ['u','d','s']], ['meson', 'quark + antiquark', ['u','d~']]].forEach(([n, s, q], i) => { const x = w*(i ? .75 : .25); bag(g, x, h*.4, R, q, t + i*2); lab(g, n, x, h*.4 + R + 30, C.white, 18, 'center', w); lab(g, s, x, h*.4 + R + 52, C.pale, 13, 'center', w); }); }},
+ {h:'Find the charge', t:'To find the charge of a hadron, <b>add the charges of its quarks</b>.', b:[['uuu', 'u u u'], ['ddd', 'd d d'], ['uds', 'u d s'], ['ud~', 'u + anti-d'], ['du~', 'd + anti-u'], ['us~', 'u + anti-s']], fx:({b}) => { const q = b.match(/.~?/g); return (classOf(q) === 'meson' ? 'Meson ' : 'Baryon ') + q.map(qh).join(' ') + ': &nbsp; ' + q.map(x => par(qc(x))).join(' + ') + ' = <b>' + ch(q.reduce((a, x) => a + qc(x), 0)) + (q.reduce((a, x) => a + qc(x), 0) ? 'e' : '') + '</b>'; },
+  draw(g, w, h, {t, b}){ const q = b.match(/.~?/g); bag(g, w/2, h*.42, Math.min(h*.36, w*.36), q, t); sumLine(g, q, w/2, h*.93, w); }},
+ {h:'Which charges are possible?', t:'Choose how many of the three quarks in a baryon are +⅔e quarks. The rest are −⅓e quarks. The charge can only be <b>−1e, 0, +1e or +2e</b>. A charge of +2e needs <b>three</b> quarks of +⅔e. A meson can only have −1e, 0 or +1e.',
+  s:{l:'Quarks with +⅔e: ', a:0, z:3, d:1, v:3, f:v => v + ' of 3'}, draw(g, w, h, {t, v}){ const q = ['u','c','t'].slice(0, v).concat(['d','s','b'].slice(0, 3 - v)); bag(g, w/2, h*.42, Math.min(h*.36, w*.36), q, t); sumLine(g, q, w/2, h*.93, w); }},
+ {h:'β⁻ decay: a down becomes an up', t:'In β⁻ decay <b>one down quark changes into an up quark</b>. The neutron (udd) becomes a proton (uud). An electron and an antineutrino are emitted.', fx:() => 'd → u + ' + BM + ' + ' + ANU + '<br>charge: −⅓ = (+⅔) + (−1) + 0', draw(g, w, h, {t}){ betaQ(g, w, h, t, true); }},
+ {h:'β⁺ decay: an up becomes a down', t:'In β⁺ decay <b>one up quark changes into a down quark</b>. The proton (uud) becomes a neutron (udd). A positron and a neutrino are emitted.', fx:() => 'u → d + ' + BP + ' + ' + NU + '<br>charge: +⅔ = (−⅓) + (+1) + 0', draw(g, w, h, {t}){ betaQ(g, w, h, t, false); }},
+ {h:'The particle family', still:true, t:({b}) => ({p:'A <b>proton</b> is a baryon, so it is a hadron. It is made of quarks, so it is not fundamental.', m:'A <b>pion</b> is a meson, so it is a hadron. It is made of a quark and an antiquark.', e:'An <b>electron</b> is a lepton. Leptons are fundamental. They are not made of quarks.', v:'A <b>neutrino</b> is a lepton. Do not mix it up with a neutron, which is a hadron.'})[b], b:[['p', 'proton'], ['m', 'pion'], ['e', 'electron'], ['v', 'neutrino']], draw(g, w, h, {b}){ tree(g, w, h, b); }},
+ {h:'Count the quarks in a nucleus', t:'Count the protons and the neutrons first. Each <b>proton gives 2 up and 1 down</b>. Each <b>neutron gives 1 up and 2 down</b>.', b:[['2,1', 'hydrogen-2'], ['3,1', 'hydrogen-3'], ['4,2', 'α-particle']], fx:({b}) => { const [A, Z] = b.split(',').map(Number), N = A - Z; return 'up = 2 × ' + Z + ' + ' + N + ' = <b>' + (2*Z + N) + '</b> &nbsp;&nbsp; down = ' + Z + ' + 2 × ' + N + ' = <b>' + (Z + 2*N) + '</b>'; }, draw(g, w, h, {t, b}){ const [A, Z] = b.split(',').map(Number); quarksIn(g, w, h, t, Z, A - Z); }},
+ {q:true, h:'Your question', t:() => view.qs ? view.qs.length === 1 ? 'Your quark. A filled circle is a quark. A ring is an antiquark.' : 'Your hadron. Filled circles are quarks. Rings are antiquarks.' : view.A ? 'Every proton and neutron in your nucleus.' : view.who === 'a' ? 'An α-particle: 2 protons and 2 neutrons.' : view.who ? 'The path to your particle.' : 'Fill in the boxes below to see your own hadron here.',
+  draw(g, w, h, {t}){ const V = view; if (V.qs){ bag(g, w/2, h*.42, Math.min(h*.36, w*.36), V.qs, t); sumLine(g, V.qs, w/2, h*.93, w); lab(g, V.c, 12, 24, C.white, 16, 'left', w); } else if (V.A){ if (V.A > 24){ const r = Math.min(13, h*.38/(1.13*Math.sqrt(V.A) + 1)); nucleus(g, w/2, h*.42, V.Z, V.A - V.Z, r); lab(g, (V.A + V.Z) + ' up, ' + (2*V.A - V.Z) + ' down', w/2, h - 14, C.white, 18, 'center', w); keyPN(g, 8, 20, w); } else quarksIn(g, w, h, t, V.Z, V.A - V.Z); } else if (V.who === 'a') quarksIn(g, w, h, t, 2, 2); else if (V.who) tree(g, w, h, V.who); else txt(g, 'waiting for your choice', w/2, h/2, C.pale, 15, 'center', w); }}
+];
+const LEARN = [
+ {u:['Proton = uud. Neutron = udd. Learn these.', 'The quark charges must add up to +e for a proton and 0 for a neutron.'], q:'What combination of up and down quarks forms a neutron?', a:'One up and two down: u d d.'},
+ {u:['+⅔e: up, charm, top. &nbsp; −⅓e: down, strange, bottom.', '“Fundamental” means it has no internal structure. It cannot be broken down into anything smaller.'], q:'State what is meant by a fundamental particle. [1]', a:'A particle with no internal structure, or one that cannot be divided into anything smaller.'},
+ {u:['Same mass, opposite charge.', 'Anti-up is −⅔e. Anti-down is +⅓e.'], q:'Compare the properties of an up quark and an up antiquark. [2]', a:'Any two: same mass; same size of charge; opposite sign of charge; both are fundamental; one is matter and the other is antimatter.'},
+ {u:['Hadron is the big group. Baryons and mesons are both hadrons.', 'A baryon can also be made of three antiquarks, such as the antiproton.'], q:'Explain why the neutron is classed as a baryon and the π⁰ as a meson. [2]', a:'The neutron consists of three quarks [1]. The π⁰ consists of one quark and one antiquark [1].'},
+ {u:['Show each charge, then add them. “Show that” questions need this line.', 'The quarks in a baryon do not have to be the same flavour.'], q:'A hadron consists of two charm quarks and one bottom quark. Find its charge. [2]', a:'(+⅔) + (+⅔) + (−⅓) [1] = +1e [1]'},
+ {u:['Three quarks of +⅔e give +2e. Three antiquarks of −⅔e give −2e.', 'A charge of 2e is too big for a meson.'], q:'A hadron has a charge of −2e. Is it a meson or a baryon? Explain. [2]', a:'A meson can only have a charge of 0 or ±1e, so it needs three (anti)quarks [1]. It is a baryon [1].'},
+ {u:['Write d → u, or udd → uud. Both are accepted.', 'Charge is conserved: −⅓ on both sides.'], q:'State the equation for β⁻ decay in terms of the fundamental particles involved. [1]', a:'d → u + e⁻ + <span class="ov">ν</span>'},
+ {u:['It is the opposite change: u → d, or uud → udd.', 'The charge of the nucleon goes down by e, and the positron carries this +e away.'], q:'Describe β⁺ decay in terms of the fundamental particles involved. [2]', a:'An up quark changes to a down quark [1]. A positron and an (electron) neutrino are emitted [1].'},
+ {u:['Leptons: electron, positron, neutrino, antineutrino.', 'Quarks and leptons are fundamental. Hadrons are not.'], q:'Which of these are not fundamental: antineutrino, baryon, nucleon, positron? [1]', a:'Baryon and nucleon.'},
+ {u:['Up quarks = 2 × protons + neutrons.', 'Down quarks = protons + 2 × neutrons.'], q:'Determine the quark composition of an α-particle. [3]', a:'It has 2 protons and 2 neutrons [1]. Proton = uud, or neutron = udd [1]. So it has 6 up and 6 down [1].'}
+];
+const NOREAD = 'I could not read this question. Choose what to find at the top and fill in the boxes.';
+function readQ({low}){
+  low = low.replace(/\bma(?:de|king|kes?) up\b/g, 'made').replace(/anti-? ?(?=proton|neutron|neutrino)/g, 'anti').replace(/⅔/g, '2/3').replace(/⅓/g, '1/3');
+  const V = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, {v:String(v)}])), none = (note = NOREAD) => ({mode:'charge', vals:V({q1:'', q2:'', q3:''}), note});
+  const W = {two:2, three:3}, re = /(?:\b(two|three) (?:identical )?)?(anti-? ?)?\b(up|down|strange|charm|top|bottom)\b( anti-?quarks?)?/g, find = str => { const qs = []; for (const m of str.replace(/anti-? ?(?=up|down|strange|charm|top|bottom)/g, 'anti- ').matchAll(re)){ const k = {up:'u', down:'d', strange:'s', charm:'c', top:'t', bottom:'b'}[m[3]] + (m[2] || m[4] ? '~' : ''); for (let i = 0; i < (W[m[1]] || 1); i++) qs.push(k); } return qs; }, qs = find(low);
+  const s3 = low.match(/\b([uds]{3}|cdd|uuc|ccb|ucb|uct)\b/); if (qs.length < 2 && s3) qs.splice(0, 9, ...s3[1]);
+  const ask = low.match(/what (?:is|are) the charge[^?]*/), aq = ask ? find(ask[0]) : []; if (aq.length === 1) return {mode:'one', vals:V({q1:aq[0]})};
+  const sy = [...low.matchAll(/\b(\d+) (\d+) ?([a-z]{1,2})\b/g)].find(m => +m[1] >= +m[2] && (ELS[m[2] - 1] || '').toLowerCase() === m[3]), A = low.match(new RegExp('\\b(' + ELN.join('|') + ')-(\\d+)')), al = /(alpha|α)/.test(low);
+  if (A || sy || (al && /(how many|number of|composition)/.test(low))) return {mode:'count', vals:V({A:A ? A[2] : sy ? sy[1] : 4, Z:A ? ELN.indexOf(A[1]) + 1 : sy ? sy[2] : 2, dec:/(β|beta) ?-? ?(\+|plus)|positron emission/.test(low) ? 'p' : /(β|beta) ?-? ?(-|minus)/.test(low) ? 'm' : ''})};
+  const c = low.match(/charge(?: (?:of|on) the \w+)? (?:of|is|=) ?([+-]?) ?([0-3]?) ?e?\b(?!\d|\.\d|\/)/), zero = /(zero|no|no overall|neutral)( overall)? charge|charge(?: of the \w+)? (?:of|is) zero|neutral (baryon|meson|hadron)/.test(low), m1 = /meson|one other quark|(one|a) quark and (one|an) antiquark/.test(low), had = m1 || /baryon|hadron|particle|quarks/.test(low), T = zero ? 0 : c && (c[1] || c[2]) ? +((c[1] === '-' ? '-' : '') + (c[2] || 1)) : NaN;
+  const same = low.match(/(two|three) quarks[^.]{0,20}same flavour/);
+  if (isFinite(T) && had && qs.length < (m1 ? 2 : 3)) return Math.abs(T) > 2 ? none() : {mode:'find', vals:V({kind:m1 ? 'm' : 'b', tot:T, k1:qs[0] || '', k2:qs[1] || ''}), note:same || /same flavour|identical/.test(low) ? 'The question says that the quarks are the same flavour: check that your answer fits this.' : ''};
+  if (qs.length > 3) return none('I read more than three quarks. The question may give several choices. Fill in one choice at a time.');
+  if (qs.length === 3 || (qs.length === 2 && classOf(qs))) return {mode:'charge', vals:V({q1:qs[0], q2:qs[1], q3:qs[2] || ''})};
+  const pn = low.match(/(?:form|composition of|quarks in)s? (?:an? |the )?(proton|neutron)\b/); if (pn) return {mode:'charge', vals:V({q1:'u', q2:pn[1] === 'proton' ? 'u' : 'd', q3:'d'})};
+  if (/charge/.test(low) && qs.length && !/change/.test(low) && (qs.length === 1 || qs[0][0] === qs[1][0])) return {mode:'one', vals:V({q1:qs[qs.length - 1]})};
+  const P = [['antineutrino', 'v2'], ['neutrino', 'v'], ['positron', 'e2'], ['electron', 'e'], ['antiproton', 'ap'], ['proton', 'p'], ['neutron', 'n'], ['pion', 'm'], ['meson', 'm'], ['quark', 'q']].filter(([x]) => new RegExp('\\b' + x + 's?\\b').test(low)); return P.length && !qs.length && /(lepton|hadron|baryon|fundamental|class|group|type)/.test(low) && !/(how many|composition|charge)/.test(low) && (P.length === 1 || P[1][1] === P[0][1]) ? {mode:'kind', vals:V({who:P[0][1]})} : none();
+}
+const V = v => ({v:String(v)}), cg = (a, b, c = '', note) => ({mode:'charge', vals:{q1:V(a), q2:V(b), q3:V(c)}, note}), fd = (k, T, a = '', b = '', note) => ({mode:'find', vals:{kind:V(k), tot:V(T), k1:V(a), k2:V(b)}, note}), ct = (A, Z, d = '') => ({mode:'count', vals:{A:V(A), Z:V(Z), dec:V(d)}}), wh = (k, note) => ({mode:'kind', vals:{who:V(k)}, note});
+const PP = [
+ {r:'June 2025 P22 Q7(a)', q:'State what is meant by a fundamental particle. [1]', k:'A particle that cannot be divided (into smaller particles).'},
+ {r:'Nov 2023 P12 Q40', q:'Which combination of up (u) and down (d) quarks forms a neutron: uuu, uud, udd or ddd?', s:cg('u','d','d'), k:'C: u d d'},
+ {r:'March 2023 P12 Q40', q:'A top quark has a charge of +⅔e. What is the charge of an anti-top quark?', k:'A: −⅔e'},
+ {r:'March 2024 P12 Q38', q:'Which flavours have a charge of +⅔e: charm, strange, top, bottom?', k:'A: charm and top'},
+ {r:'June 2025 P13 Q39', q:'What are the charges on an antidown quark and on an antistrange quark?', k:'A: both are +⅓e'},
+ {r:'June 2023 P23 Q7(b)', q:'State a possible quark combination for (i) a neutral baryon, (ii) a meson with a charge of +e. Use up, down and charm. [2]', s:fd('b', 0), k:'(i) udd or cdd. (ii) ' + 'u' + qh('d~') + ' or c' + qh('d~') + '.'},
+ {r:'March 2022 P12 Q40', q:'A positive meson is a quark and an antiquark. Which could it be: charm and antiup, down and antitop, strange and antibottom, or up and antistrange?', s:cg('u','s~','', 'This loads up and antistrange. Try the other three pairs: each gives 0 or −1e.'), k:'D: up and antistrange'},
+ {r:'June 2023 P12 Q40', q:'A π⁺ meson has a charge of +e. It has an up quark and one other. What could the other be?', s:fd('m', 1, 'u'), k:'A: anti-down'},
+ {r:'June 2022 P21 Q7(b)', q:'Particle P is an up quark and a down antiquark. (i) Calculate its charge in terms of e. (ii) Name the two classes that it belongs to. [4]', s:cg('u','d~'), k:'(i) (+⅔) + (+⅓) = +1e. (ii) Hadrons and mesons.'},
+ {r:'June 2022 P22 Q7(b)', q:'Y is ddd. Z is ' + qh('u~') + 'd. (i) Show that their charges are equal. (ii) Explain which is a meson and which is a baryon. [4]', s:cg('d','d','d', 'Then choose anti-up and down to check Z.'), k:'(i) Y: (−⅓) + (−⅓) + (−⅓) = −1e. Z: (−⅔) + (−⅓) = −1e. (ii) Z is a meson: a quark and an antiquark. Y is a baryon: three quarks.'},
+ {r:'Nov 2022 P21 Q6(b)', q:'A Λ⁰ particle consists of an up, a down and a strange quark. Show that its charge is zero. [2]', s:cg('u','d','s'), k:'(+⅔) + (−⅓) + (−⅓) = 0'},
+ {r:'Nov 2022 P13 Q40', q:'A particle consists of two up quarks and a charm quark. What is its charge?', s:cg('u','u','c'), k:'D: +2e'},
+ {r:'June 2023 P22 Q8(b)', q:'A hadron consists of two charm quarks and one bottom quark. Determine its charge. [2]', s:cg('c','c','b'), k:'(+⅔) + (+⅔) + (−⅓) = +1e'},
+ {r:'Nov 2023 P11 Q40', q:'A hadron has three quarks and zero charge. Which could it be: dds, uds, uud or uus?', s:cg('u','d','s'), k:'B: up, down, strange'},
+ {r:'Nov 2023 P13 Q40', q:'Which does not give a charge of +e or zero: udd, uss, uud or uuu?', s:cg('u','u','u'), k:'D: up, up, up (+2e)'},
+ {r:'June 2025 P11 Q40', q:'A hadron consists of antiquarks that are all identical. Which charge is possible: 0, +1e, +2e or +3e?', s:cg('d~','d~','d~'), k:'B: +1e (for example three anti-down quarks)'},
+ {r:'March 2022 P22 Q7(b)', q:'A baryon has three quarks of the same flavour and a charge of −2e. (i) Calculate the charge of each quark. (ii) State a possible flavour. [2]', s:fd('b', -2, 'u~', 'u~'), k:'(i) −⅔e. (ii) Antiup, anticharm or antitop.'},
+ {r:'June 2022 P23 Q7(b)', q:'A hadron has a charge of −2e. (i) Is it a meson or a baryon? Explain. (ii) State a possible quark composition. [3]', s:fd('b', -2), k:'(i) Mesons can only have a charge of 0 or ±1e [1], so it is a baryon [1]. (ii) Any three from antiup, anticharm and antitop.'},
+ {r:'Nov 2022 P22 Q7(c)', q:'P and Q each have three quarks, up or down. P has no charge. Q has a charge of +2e. State the quarks in each. [2]', s:fd('b', 2), k:'P: u d d. Q: u u u.'},
+ {r:'Nov 2023 P21 Q7(d)(ii)', q:'Determine a possible quark composition of a hadron with a charge of +2e. Explain. [2]', s:fd('b', 2), k:'It needs 3 quarks, each with a charge of +⅔e [1]. Any three from up, charm and top [1].'},
+ {r:'Nov 2023 P22 Q7(c)', q:'A meson has a charge of −1e and includes a charm antiquark. State and explain a possible flavour of the other quark. [2]', s:fd('m', -1, 'c~'), k:'−⅔e + q = −1e, so q = −⅓e [1]: down, strange or bottom [1].'},
+ {r:'March 2024 P22 Q8(b)', q:'Hadron P has a charge of +1e. It is a down antiquark and only one other quark. (i) Give a possible flavour. (ii) What type of hadron is P? [2]', s:fd('m', 1, 'd~'), k:'(i) Up, charm or top. (ii) Meson.'},
+ {r:'June 2024 P22 Q7(b)', q:'Q and R are each one quark and one antiquark. Q has a charge of −1e and includes strange. R has no charge and includes anti-up. Give a possible partner in each. [2]', s:fd('m', -1, 's', '', 'This loads Q. For R choose a charge of 0 and anti-up.'), k:'Q: anti-up, anti-charm or anti-top. R: up, charm or top.'},
+ {r:'June 2024 P23 Q6(c)', q:'A baryon of charge 0 has three different flavours. Two are up and bottom. (i) Find the charge of the third quark. (ii) State a possible flavour. [3]', s:fd('b', 0, 'u', 'b', 'The flavours must be different, so it cannot be bottom again.'), k:'(i) −⅓e. (ii) Down or strange.'},
+ {r:'June 2022 P12 Q40', q:'A neutron decays to a proton and emits a β-particle. What is the change in the quarks?', k:'B: d → u + β⁻ + <span class="ov">ν</span>'},
+ {r:'Nov 2022 P23 Q6(b)', q:'(i) State the equation for β⁻ decay in terms of the fundamental particles. (ii) Show how charge is conserved. [2]', k:'(i) d → u + e⁻ + <span class="ov">ν</span>. (ii) −⅓ = (+⅔) + (−1) + 0.'},
+ {r:'March 2024 P12 Q40', q:nuc(10, 6) + ' decays to ' + nuc(10, 5) + '. What happens to a nucleon, and to its quarks?', k:'B: a proton becomes a neutron, and an up quark becomes a down quark.'},
+ {r:'Nov 2025 P12 Q38', q:'An up quark in a hadron changes to a down quark. What is the size of the change in the charge of the hadron?', k:'C: e. It goes from +⅔e to −⅓e.'},
+ {r:'Nov 2024 P23 Q7(c)', q:'Describe β⁺ decay in terms of the fundamental particles involved. [2]', k:'An up quark changes to a down quark [1]. A positron and an (electron) neutrino are emitted [1].'},
+ {r:'June 2022 P11 Q40', q:'How many hadrons, baryons and mesons are there in a nucleus of ' + nuc(9, 4) + '?', k:'C: 9 hadrons, 9 baryons, 0 mesons'},
+ {r:'June 2023 P13 Q40', q:'What is the quark composition of a hydrogen-3 nucleus (Z = 1)?', s:ct(3, 1), k:'A: 4 up, 5 down'},
+ {r:'Nov 2024 P21 Q5(b)', q:'Determine the quark composition of an α-particle. [3]', s:ct(4, 2), k:'6 up, 6 down'},
+ {r:'June 2026 P22 Q6(c)', q:'Determine the number of up quarks in a nucleus of ' + nuc(2, 1) + '. [1]', s:ct(2, 1), k:'3'},
+ {r:'June 2025 P12 Q40', q:'Carbon-11 (6 protons, 5 neutrons) decays by β⁺ emission. How many up and down quarks are in the product?', s:ct(11, 6, 'p'), k:'B: 16 up, 17 down'},
+ {r:'June 2025 P21 Q7(b)(iii)', q:'State the flavour and charge of the three antiquarks in an antiproton. [3]', s:cg('u~','u~','d~'), k:'Anti-up −⅔e, anti-up −⅔e, anti-down +⅓e'},
+ {r:'June 2025 P23 Q8(a)', q:'State the flavour and charge of the three antiquarks in an antineutron. [3]', s:cg('u~','d~','d~'), k:'Anti-up −⅔e, anti-down +⅓e, anti-down +⅓e'},
+ {r:'Nov 2022 P11 Q40', q:'Which list has only fundamental particles: antineutrino, beta, meson; baryon, neutrino, positron; electron, neutrino, alpha; or lepton, quark, positron?', k:'D: lepton, quark, positron'},
+ {r:'June 2024 P11 Q39', q:'Which is not a fundamental particle: electron, neutrino, neutron or top quark?', s:wh('n'), k:'C: neutron'},
+ {r:'Nov 2025 P11 Q40', q:'Which particle is a lepton: meson, positron, proton or quark?', s:wh('e2'), k:'B: positron'},
+ {r:'Nov 2023 P21 Q7(c)', q:'Classify each as baryon, hadron or lepton: neutrino, neutron, positron. [2]', s:wh('n', 'This loads the neutron.'), k:'Neutrino: lepton only. Positron: lepton only. Neutron: baryon and hadron.'},
+ {r:'June 2022 P13 Q40', q:'Which is not correct: a meson consists of three quarks; a proton is a baryon; a quark is fundamental; there are six flavours?', k:'A: a meson consists of three quarks. (It is one quark and one antiquark.)'}
+];
+// ---------------- the solver frame
+$('mode').innerHTML = Object.entries(MODES).map(([k, m]) => '<option value="' + k + '">' + m.n + '</option>').join('');
+function renderFields(){
+  const m = MODES[st.mode];
+  $('fields').innerHTML = m.f.map(k => {
+    const q = Q[k];
+    if (q.opt) return '<label for="in_' + k + '">' + q.l + '</label><select id="in_' + k + '" data-k="' + k + '">' + q.opt.map(([v, l]) => '<option value="' + v + '"' + (raw(k) === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>';
+    const u = Object.keys(q.u || {'':1});
+    return '<label for="in_' + k + '">' + q.l + '</label><div class="fld"' + (u[0] === '' ? ' style="grid-template-columns:minmax(0,1fr)"' : '') + '><input id="in_' + k + '" data-k="' + k + '" inputmode="decimal" autocomplete="off" value="' + raw(k).replace(/"/g, '') + '">' +
+      (u[0] === '' ? '' : '<select data-u="' + k + '" aria-label="unit for ' + q.l.replace(/<[^>]+>/g, '') + '"' + (u.length < 2 ? ' disabled' : '') + '>' + u.map(x => '<option' + (x === unitOf(k) ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>') + '</div>';
+  }).join('');
+  $('mhint').innerHTML = m.h;
+}
+const warnBox = L => L && L.length ? '<div class="warn"><b>Common mistakes</b><ul>' + L.map(x => '<li>' + x + '</li>').join('') + '</ul></div>' : '';
+function solve(){
+  const W = []; view = {};
+  const say = s => W.push(s), err = s => W.push('<span class="err">' + s + '</span>'), head = s => W.push('<div class="st">' + s + '</div>'), ans = s => W.push('<span class="ans">' + s + '</span>'), small = s => W.push('<span class="small">' + s + '</span>');
+  MODES[st.mode].go({say, err, head, ans, small});
+  if (st.note) small(st.note);
+  $('work').innerHTML = W.join('<br>').replace(/<\/div><br>/g, '</div>') + warnBox(MODES[st.mode].mis);
+  if (S[k].q) ui();
+}
+// ---------------- the step player
+const sc = $('scene');
+let rate = 1, k = 0, t = 0, tk = 0, paused = reduce, auto = false, last = performance.now(), val = {}, pick = {};
+function fit(c){ const r = c.getBoundingClientRect(), d = devicePixelRatio || 1, W = Math.round(r.width*d), H = Math.round(r.height*d); if (c.width !== W || c.height !== H){ c.width = W; c.height = H; } const g = c.getContext('2d'); g.setTransform(d,0,0,d,0,0); return [g, r.width, r.height]; }
+$('dots').innerHTML = S.map(() => '<i></i>').join('');
+const ctx = () => ({t, tk, v: val[k] ?? (S[k].s ? S[k].s.v : 0), b: pick[k] ?? (S[k].b ? S[k].b[0][0] : '')});
+function ui(){
+  const s = S[k], c = ctx();
+  $('sh').textContent = (k + 1) + '. ' + s.h; $('st').innerHTML = typeof s.t === 'function' ? s.t(c) : s.t;
+  [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i <= k));
+  ['pause', 'slow'].forEach(i => $(i).hidden = !!s.still);
+  $('back').disabled = k === 0; $('next').disabled = k === S.length - 1;
+  $('pause').textContent = paused ? 'Play' : 'Pause'; $('pause').setAttribute('aria-pressed', paused);
+  $('auto').textContent = auto ? 'Stop watching' : 'Watch all steps'; $('auto').classList.toggle('on', auto); $('auto').setAttribute('aria-pressed', auto);
+  $('slow').textContent = rate === 1 ? 'Slow motion' : rate === .5 ? 'Slow: ½ speed' : 'Slow: ¼ speed'; $('slow').classList.toggle('on', rate < 1); $('slow').setAttribute('aria-pressed', rate < 1);
+  const L = s.q ? null : LEARN[k]; $('learn').hidden = !L;
+  if (L && $('learn').dataset.k !== String(k)){ $('learn').dataset.k = k; $('learn').innerHTML = '<section><h3>What to understand</h3><ul>' + L.u.map(x => '<li>' + x + '</li>').join('') + '</ul></section><section><h3>What questions usually ask</h3><p>' + L.q + '</p><details><summary>Show answer</summary><p>' + L.a + '</p></details></section>'; }
+  let h = '';
+  if (s.b) h += '<div class="btns">' + s.b.map(([v, l]) => '<button data-b="' + v + '" aria-pressed="' + (c.b === v) + '"' + (c.b === v ? ' class="on"' : '') + '>' + l + '</button>').join('') + '</div>';
+  if (s.s) h += '<label for="sl">' + s.s.l + '<span id="slo"></span></label><input type="range" id="sl" min="' + s.s.a + '" max="' + s.s.z + '" step="' + s.s.d + '" value="' + c.v + '">';
+  $('ctl').innerHTML = h; $('ctl').hidden = !h; if (s.s) $('slo').textContent = s.s.f(c.v);
+  live();
+}
+function live(){ const s = S[k], f = s.fx ? s.fx(ctx()) : ''; $('fx').hidden = !f; if ($('fx').innerHTML !== f) $('fx').innerHTML = f; if (typeof s.t === 'function') $('st').innerHTML = s.t(ctx()); }
+function go(i){ k = Math.max(0, Math.min(S.length - 1, i)); t = S[k].t0 || 0; tk = 0; ui(); }
+$('ctl').addEventListener('input', e => { if (e.target.id !== 'sl') return; val[k] = +e.target.value; auto = false; if (S[k].s.on){ S[k].s.on(val[k]); } $('slo').textContent = S[k].s.f(val[k]); $('auto').textContent = 'Watch all steps'; $('auto').classList.remove('on'); $('pause').textContent = paused ? 'Play' : 'Pause'; live(); });
+$('ctl').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (b){ pick[k] = b.dataset.b; auto = false; ui(); } });
+$('back').onclick = () => { auto = false; go(k - 1); }; $('next').onclick = () => { auto = false; go(k + 1); };
+$('pause').onclick = () => { paused = !paused; if (paused) auto = false; ui(); };
+$('slow').onclick = () => { rate = rate === 1 ? .5 : rate === .5 ? .25 : 1; ui(); };
+$('auto').onclick = () => { auto = !auto; if (auto){ paused = false; go(k >= S.length - 2 ? 0 : k); } else ui(); };
+function frame(now){
+  const dt = Math.min(.05, (now - last)/1000); last = now;
+  if (!paused){ t += dt*rate; tk += dt*rate; if (auto && tk > (S[k].dur || 15)){ if (k < S.length - 2) go(k + 1); else { auto = false; ui(); } } }
+  requestAnimationFrame(frame); paint();
+}
+function paint(){ const [g, w, h] = fit(sc); g.clearRect(0, 0, w, h); S[k].draw(g, w, h, ctx()); }
+addEventListener('labdraw', e => { t = tk = e.detail; paint(); });      // used by the test run only
+// ---------------- question reader (rules, no AI): it fills the boxes; you check them
+function tokens(rawText){
+  let s = ' ' + rawText.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, c => ({'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-'})[c]).replace(/[–—−]/g, '-').replace(/µ/g, 'μ').replace(/\s+/g, ' ') + ' ';
+  s = s.replace(/(\d),(\d{3})\b/g, '$1$2').replace(/(\d)\s*[×x]\s*10\s*\^?\s*(-?\d+)/g, (m, a, e) => a + 'e' + e).replace(/\^\s*(-?\d)/g, '$1');
+  const low = s.toLowerCase(), T = [], N = '(\\d+(?:\\.\\d+)?(?:e-?\\d+)?)\\s*';
+  const add = (re, kind, unit) => { for (const m of s.matchAll(new RegExp(N + re, 'g'))){ if (T.some(x => m.index >= x.i && m.index < x.e)) continue; T.push({v:m[1], u:unit(m), kind, i:m.index, e:m.index + m[0].length, b:low.slice(Math.max(0, m.index - 70), m.index), a:low.slice(m.index + m[0].length, m.index + m[0].length + 60)}); } };
+  add('(?:lines|slits)?\\s*(?:per|\\/)\\s*(mm|millimetres?|cm|centimetres?|m|metres?)\\b', 'lines', m => /^mm|^milli/.test(m[2]) ? 'per mm' : /^c/.test(m[2]) ? 'per cm' : 'per m');
+  add('(?:lines|slits)?\\s*(mm|cm|m)\\s*-1\\b', 'lines', m => 'per ' + m[2]);
+  add('(cm\\s*s\\s*-\\s*1|m\\s*s\\s*-\\s*1|m\\/s)', 'v', m => /cm/.test(m[2]) ? 'cm s⁻¹' : 'm s⁻¹');
+  add('(THz|GHz|MHz|kHz|Hz)\\b', 'f', m => m[2]); add('(°|º|degrees?)', 'ang', () => '°');
+  add('(μs|ms|s)\\b', 'T', m => m[2]); add('(nm|μm|mm|cm|m)\\b', 'len', m => m[2]);
+  return {s, low, T: T.sort((a, b) => a.i - b.i)};
+}
+$('pp').innerHTML = PP.map((p, i) => '<div class="pq"><div class="ref">' + p.r + '</div><p>' + p.q + '</p><div class="btns">' + (p.s ? '<button class="hot" data-load="' + i + '">Load</button>' : '') + '<button data-key="' + i + '">Show answer</button></div><p class="key" id="k' + i + '" hidden>' + p.k + '</p></div>').join('');
+function load(s, show){ st = Object.assign({mode:'', vals:{}, note:''}, JSON.parse(JSON.stringify(s))); $('mode').value = st.mode; renderFields(); if (show){ auto = false; k = S.length - 1; t = 0; tk = 0; } solve(); ui(); }
+$('pp').onclick = e => {
+  const L = e.target.closest('[data-load]'), K = e.target.closest('[data-key]');
+  if (L){ load(PP[+L.dataset.load].s, true); $('found').innerHTML = ''; scrollTo({top:0, behavior: reduce ? 'auto' : 'smooth'}); }
+  if (K){ $('k' + K.dataset.key).hidden = false; K.hidden = true; }
+};
+$('mode').onchange = () => { st.mode = $('mode').value; st.note = ''; renderFields(); solve(); };
+$('fields').addEventListener('input', e => { const q = e.target.dataset.k; if (q){ st.vals[q] = Object.assign({}, st.vals[q], {v: e.target.value}); st.note = ''; solve(); } });
+$('fields').addEventListener('change', e => { const q = e.target.dataset.u; if (q){ st.vals[q] = Object.assign({}, st.vals[q], {u: e.target.value}); solve(); } });
+$('see').onclick = () => { auto = false; go(S.length - 1); scrollTo({top:0, behavior: reduce ? 'auto' : 'smooth'}); };
+$('read').onclick = () => {
+  const x = $('qtext').value.trim(); if (!x){ $('found').innerHTML = '<li>Paste a question first.</li>'; return; }
+  const r = readQ(tokens(x)); load({mode: r.mode, vals: r.vals}, false);
+  const notes = ['looks like: ' + MODES[r.mode].n].concat(Object.entries(r.vals).map(([q, o]) => Q[q].l.replace(/<[^>]+>/g, '') + ': ' + (Q[q].opt ? (Q[q].opt.find(z => z[0] === o.v) || ['', o.v])[1] : o.v + ' ' + (o.u || ''))));
+  $('found').innerHTML = '<li><b>I read:</b></li>' + notes.map(n => { const li = document.createElement('li'); li.textContent = n; return li.outerHTML; }).join('') + (r.note ? '<li class="err">' + r.note + '</li>' : '') + '<li><b>Check these boxes against the question and correct anything I got wrong. Values from a diagram must be typed in.</b></li>';
+};
+$('clear').onclick = () => { $('qtext').value = ''; $('found').innerHTML = ''; };
+addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === 'ArrowRight') $('next').click(); if (e.key === 'ArrowLeft') $('back').click(); });
+load(START, false); go(0); requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
