@@ -150,7 +150,14 @@ const $ = i => document.getElementById(i);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SUP = {'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
 const sup = e => String(e).split('').map(c => SUP[c]).join('');
-function sf(x, n = 3){
+let TYPED = () => [];                                  // the numbers typed in the boxes: the working shows them with every figure that was typed
+const digits = s => String(s).split(/[e×x*^]/i)[0].replace(/\D/g, '').replace(/^0+/, '');
+const figs = s => Math.max(2, Math.min(10, digits(s).length));
+function keep(x){                                      // 3 figures, or more when x is a typed number that has more
+  const m = digits(Math.abs(x).toExponential(11)).replace(/0+$/, '');
+  return Math.max(3, ...TYPED().map(s => String(s ?? '').includes('/') ? '' : digits(s).replace(/0+$/, '')).filter(d => d.length < 11 && d === m).map(d => d.length));
+}
+function sf(x, n = keep(x)){
   if (!isFinite(x)) return '—'; if (x === 0) return '0';
   const e = Math.floor(Math.log10(Math.abs(x)));
   if (e >= 5 || e <= -4){ let m = +(x/10**e).toFixed(n-1), ee = e; if (Math.abs(m) >= 10){ m /= 10; ee++; } return m.toFixed(n-1) + ' × 10' + sup(ee); }
@@ -191,6 +198,7 @@ const MODES = {
 $('mode').innerHTML = Object.entries(MODES).map(([k, m]) => '<option value="' + k + '">' + m.n + '</option>').join('');
 const DEF = () => ({mode:'vfl', kind:'T', vals:{}, note:''});
 let st = Object.assign(DEF(), {vals:{v:{v:'340'}, f:{v:'500'}}});
+TYPED = () => Object.values(st.vals).map(q => q.v);
 const unitOf = k => (st.vals[k] && st.vals[k].u) || Object.keys(Q[k].u)[0];
 const raw = k => (st.vals[k] && st.vals[k].v) || '';
 const si = k => { const v = num(raw(k)); return isFinite(v) ? v * Q[k].u[unitOf(k)] : NaN; };
@@ -202,7 +210,7 @@ const showU = (k, x) => {
   if (!(st.vals[k] && st.vals[k].u) && ['x','A','lam'].includes(k) && x > 0 && x < 1){ const u = x >= 0.01 ? 'cm' : 'mm'; return main + ' (= ' + sf(x/Q[k].u[u]) + ' ' + u + ')'; }
   return main;
 };
-const given = k => { const r = raw(k).trim(); return (/e/i.test(r) ? sf(num(r), 2) : r) + ' ' + unitOf(k); };
+const given = k => { const r = raw(k).trim(); return (/[e×x^]/i.test(r) && isFinite(num(r)) ? sf(num(r), figs(r)) : r) + ' ' + unitOf(k); };
 
 function renderFields(){
   const m = MODES[st.mode], keys = m.f.concat(m.extra || []);
@@ -495,7 +503,14 @@ const $ = i => document.getElementById(i);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SUP = {'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
 const sup = e => String(e).split('').map(c => SUP[c]).join('');
-function sf(x, n = 3){
+let TYPED = () => [];                                  // the numbers typed in the boxes: the working shows them with every figure that was typed
+const digits = s => String(s).split(/[e×x*^]/i)[0].replace(/\D/g, '').replace(/^0+/, '');
+const figs = s => Math.max(2, Math.min(10, digits(s).length));
+function keep(x){                                      // 3 figures, or more when x is a typed number that has more
+  const m = digits(Math.abs(x).toExponential(11)).replace(/0+$/, '');
+  return Math.max(3, ...TYPED().map(s => String(s ?? '').includes('/') ? '' : digits(s).replace(/0+$/, '')).filter(d => d.length < 11 && d === m).map(d => d.length));
+}
+function sf(x, n = keep(x)){
   if (!isFinite(x)) return '—'; if (x === 0) return '0';
   const e = Math.floor(Math.log10(Math.abs(x)));
   if (e >= 5 || e <= -4){ let m = +(x/10**e).toFixed(n-1), ee = e; if (Math.abs(m) >= 10){ m /= 10; ee++; } return m.toFixed(n-1) + ' × 10' + sup(ee); }
@@ -522,11 +537,12 @@ function curve(g, x0, x1, fn, col, lw = 3, dash){ g.strokeStyle = col; g.lineWid
 function dot(g, x, y, r = 6, col = C.white){ g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
 // ---------------- state of the solver
 let st = {mode:'', vals:{}, note:''};
+TYPED = () => Object.values(st.vals).map(q => q.v);
 const unitOf = k => (st.vals[k] && st.vals[k].u) || Object.keys(Q[k].u || {'':1})[0];
 const raw = k => (st.vals[k] && st.vals[k].v) || '';
 const si = k => { const v = num(raw(k)); return isFinite(v) ? v * (Q[k].u ? Q[k].u[unitOf(k)] : 1) : NaN; };
 const has = k => isFinite(si(k));
-const given = k => { const r = raw(k).trim(), u = unitOf(k); return (/e/i.test(r) ? sf(num(r), 2) : r) + (u && u !== '°' ? ' ' + u : u); };
+const given = k => { const r = raw(k).trim(), u = unitOf(k); return (/[e×x^]/i.test(r) && isFinite(num(r)) ? sf(num(r), figs(r)) : r) + (u && u !== '°' ? ' ' + u : u); };
 function best(x, U){                                   // a length or frequency in a friendly unit
   const L = Object.entries(U).filter(([u]) => u !== 'cm' || (x >= .01 && x < 1)).sort((a, b) => b[1] - a[1]);
   const p = L.find(([u, f]) => Math.abs(x)/f >= 0.9999) || L[L.length - 1]; return sf(x/p[1]) + ' ' + p[0];

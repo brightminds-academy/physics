@@ -159,7 +159,14 @@ const $ = i => document.getElementById(i);
 const rad = d => d*Math.PI/180, deg = r => r*180/Math.PI;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SUP = {'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
-function sf(x, n=3){                          // n significant figures, keeps trailing zeros, × 10ⁿ for big/small
+let TYPED = () => [];                                  // the numbers typed in the boxes: the working shows them with every figure that was typed
+const digits = s => String(s).split(/[e×x*^]/i)[0].replace(/\D/g, '').replace(/^0+/, '');
+const figs = s => Math.max(2, Math.min(10, digits(s).length));
+function keep(x){                                      // 3 figures, or more when x is a typed number that has more
+  const m = digits(Math.abs(x).toExponential(11)).replace(/0+$/, '');
+  return Math.max(3, ...TYPED().map(s => String(s ?? '').includes('/') ? '' : digits(s).replace(/0+$/, '')).filter(d => d.length < 11 && d === m).map(d => d.length));
+}
+function sf(x, n = keep(x)){                          // n significant figures, keeps trailing zeros, × 10ⁿ for big/small
   if (!isFinite(x)) return '—'; if (x === 0) return '0';
   const e = Math.floor(Math.log10(Math.abs(x)));
   if (e >= 5 || e <= -4){ let m = +(x/10**e).toFixed(n-1), ee = e; if (Math.abs(m) >= 10){ m /= 10; ee++; } return m.toFixed(n-1) + ' × 10' + String(ee).split('').map(c => SUP[c]).join(''); }
@@ -176,6 +183,7 @@ function num(s){                               // "0.75", "1/3", "3.2e4", "3.2 x
 // ---------------- state
 const DEF = () => ({mode:'int', i0:'', unit:'W m⁻²', plane:0, filters:[0], target:'', step:30, ratio:'0.24', note:'', ask:'', ansText:''});
 let st = Object.assign(DEF(), {filters:[50, 20]});
+TYPED = () => [st.i0, st.target, st.ratio];
 function renderFilters(){
   $('flist').innerHTML = st.filters.map((a, i) => '<div class="flt"><span>filter ' + (i+1) + (st.mode === 'ang' && i === st.filters.length - 1 ? ' (?)' : '') + '</span>' +
     '<input type="number" data-i="' + i + '" value="' + (st.mode === 'ang' && i === st.filters.length - 1 ? '' : a) + '"' + (st.mode === 'ang' && i === st.filters.length - 1 ? ' placeholder="to find" disabled' : '') + ' aria-label="filter ' + (i+1) + ' axis angle">' +
@@ -194,7 +202,7 @@ function fromForm(){
 
 // ---------------- the physics (all numbers come from here)
 let view = null;                                 // what the pictures draw: {plane, axes:[...], I:[I0, I1, ...] as fractions}
-function given(){ const v = String(st.i0).trim(); return /e/i.test(v) ? sf(num(v), 2) : v; }   // I₀ written as the question gives it
+function given(){ const v = String(st.i0).trim(); return /[e×x^]/i.test(v) && isFinite(num(v)) ? sf(num(v), figs(v)) : v; }   // I₀ written as the question gives it
 function targetFrac(sym, I0){                    // target as a fraction of I₀: "0.75 I₀", "I₀/3", "1/3" are fractions; a plain number is in I₀'s unit
   let r = String(st.target).trim(); if (!r) return NaN;
   const isFrac = sym || /I|₀|\//.test(r);

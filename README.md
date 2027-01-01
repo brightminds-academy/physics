@@ -91,7 +91,8 @@ Older live pages (waves, CRO, Doppler, Malus)
 - [x] Some drawings still use yellow or orange (points, labels, light beams). Change them to logo blues.
 
 All pages
-- [ ] Chapter 7 and 8 solvers: a typed value such as 2.19e-27 is shown as 2.2 × 10⁻²⁷ in the working line (the answer uses the full value). Already right in Chapter 11.
+- [x] Chapter 7 and 8 solvers: the working now shows a typed number with all its figures (up to 10). Calculated answers stay at 3 significant figures.
+- [ ] Nucleus and decay labs: a typed number in powers of ten with 6 or more figures is still cut to 5 figures in the working (the answer uses the full value).
 - [ ] Test on real phones, including a slow one: so far only phone-size screens on a computer were tested.
 - [ ] No voice yet: students must read the text.
 - [ ] No score or progress: the questions show answers but do not mark the student.

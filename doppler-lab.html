@@ -160,7 +160,14 @@ const $ = i => document.getElementById(i);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SUP = {'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
 const sup = e => String(e).split('').map(c => SUP[c]).join('');
-function sf(x, n = 3){
+let TYPED = () => [];                                  // the numbers typed in the boxes: the working shows them with every figure that was typed
+const digits = s => String(s).split(/[e×x*^]/i)[0].replace(/\D/g, '').replace(/^0+/, '');
+const figs = s => Math.max(2, Math.min(10, digits(s).length));
+function keep(x){                                      // 3 figures, or more when x is a typed number that has more
+  const m = digits(Math.abs(x).toExponential(11)).replace(/0+$/, '');
+  return Math.max(3, ...TYPED().map(s => String(s ?? '').includes('/') ? '' : digits(s).replace(/0+$/, '')).filter(d => d.length < 11 && d === m).map(d => d.length));
+}
+function sf(x, n = keep(x)){
   if (!isFinite(x)) return '—'; if (x === 0) return '0';
   const e = Math.floor(Math.log10(Math.abs(x)));
   if (e >= 5 || e <= -4){ let m = +(x/10**e).toFixed(n-1), ee = e; if (Math.abs(m) >= 10){ m /= 10; ee++; } return m.toFixed(n-1) + ' × 10' + sup(ee); }
@@ -173,6 +180,7 @@ function num(s){
 const fr = (a, b) => '<span class="fr"><span>' + a + '</span><span>' + b + '</span></span>';
 const DEF = () => ({mode:'fo', fs:'', fo:'', v:'', vs:'', dir:'t', note:''});
 let st = Object.assign(DEF(), {fs:'400', v:'340', vs:'30'});
+TYPED = () => [st.fs, st.fo, st.v, st.vs];
 const NEED = {fo:['fs','v','vs','dir'], vs:['fs','fo','v'], fs:['fo','v','vs','dir'], v:['fs','fo','vs','dir'], pass:['fs','v','vs'], stat:['fs','v','vs','dir']};
 const HINT = {fo:'f_o = f_s v / (v − v_s) towards, (v + v_s) away.', vs:'The direction comes out of the answer: a higher observed frequency means the source is coming towards the observer.', fs:'Rearrange: f_s = f_o (v ± v_s) / v.', v:'Rearrange f_o (v − v_s) = f_s v (towards) to find v.', pass:'Towards first (higher), then away (lower): change = f(towards) − f(away).', stat:'With the source still, the observer hears f_s itself.'};
 function toForm(){ ['fs','fo','v','vs','dir'].forEach(k => $(k).value = st[k]); $('mode').value = st.mode; const n = NEED[st.mode]; ['fs','fo','v','vs','dir'].forEach(k => $('b_' + k).hidden = !n.includes(k)); $('mhint').textContent = HINT[st.mode].replace(/_s/g, 'ₛ').replace(/_o/g, 'ₒ'); solve(); }
@@ -199,7 +207,7 @@ function solve(){
     if (m === 'fo') W.push('<span class="ans">f<sub>o</sub> = ' + sf(fo) + ' Hz</span> <span class="small">(' + (vs === 0 ? 'equal to' : fo > fs ? 'higher than' : 'lower than') + ' f<sub>s</sub> = ' + sf(fs) + ' Hz)</span>');
     else {
       W.push('<div class="st">Difference</div>Source not moving: the observer hears f<sub>s</sub> = ' + sf(fs) + ' Hz');
-      W.push('difference = ' + sf(Math.max(fo, fs)) + ' − ' + sf(Math.min(fo, fs)) + ' = <b>' + sf(Math.abs(fo - fs)) + ' Hz</b>');
+      W.push('difference = ' + sf(Math.max(fo, fs), 5) + ' − ' + sf(Math.min(fo, fs), 5) + ' = <b>' + sf(Math.abs(fo - fs)) + ' Hz</b>');
       W.push('<span class="ans">difference = ' + sf(Math.abs(fo - fs)) + ' Hz</span>');
     }
   }
@@ -376,7 +384,14 @@ const $ = i => document.getElementById(i);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SUP = {'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
 const sup = e => String(e).split('').map(c => SUP[c]).join('');
-function sf(x, n = 3){
+let TYPED = () => [];                                  // the numbers typed in the boxes: the working shows them with every figure that was typed
+const digits = s => String(s).split(/[e×x*^]/i)[0].replace(/\D/g, '').replace(/^0+/, '');
+const figs = s => Math.max(2, Math.min(10, digits(s).length));
+function keep(x){                                      // 3 figures, or more when x is a typed number that has more
+  const m = digits(Math.abs(x).toExponential(11)).replace(/0+$/, '');
+  return Math.max(3, ...TYPED().map(s => String(s ?? '').includes('/') ? '' : digits(s).replace(/0+$/, '')).filter(d => d.length < 11 && d === m).map(d => d.length));
+}
+function sf(x, n = keep(x)){
   if (!isFinite(x)) return '—'; if (x === 0) return '0';
   const e = Math.floor(Math.log10(Math.abs(x)));
   if (e >= 5 || e <= -4){ let m = +(x/10**e).toFixed(n-1), ee = e; if (Math.abs(m) >= 10){ m /= 10; ee++; } return m.toFixed(n-1) + ' × 10' + sup(ee); }
@@ -403,11 +418,12 @@ function curve(g, x0, x1, fn, col, lw = 3, dash){ g.strokeStyle = col; g.lineWid
 function dot(g, x, y, r = 6, col = C.white){ g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
 // ---------------- state of the solver
 let st = {mode:'', vals:{}, note:''};
+TYPED = () => Object.values(st.vals).map(q => q.v);
 const unitOf = k => (st.vals[k] && st.vals[k].u) || Object.keys(Q[k].u || {'':1})[0];
 const raw = k => (st.vals[k] && st.vals[k].v) || '';
 const si = k => { const v = num(raw(k)); return isFinite(v) ? v * (Q[k].u ? Q[k].u[unitOf(k)] : 1) : NaN; };
 const has = k => isFinite(si(k));
-const given = k => { const r = raw(k).trim(), u = unitOf(k); return (/e/i.test(r) ? sf(num(r), 2) : r) + (u && u !== '°' ? ' ' + u : u); };
+const given = k => { const r = raw(k).trim(), u = unitOf(k); return (/[e×x^]/i.test(r) && isFinite(num(r)) ? sf(num(r), figs(r)) : r) + (u && u !== '°' ? ' ' + u : u); };
 function best(x, U){                                   // a length or frequency in a friendly unit
   const L = Object.entries(U).filter(([u]) => u !== 'cm' || (x >= .01 && x < 1)).sort((a, b) => b[1] - a[1]);
   const p = L.find(([u, f]) => Math.abs(x)/f >= 0.9999) || L[L.length - 1]; return sf(x/p[1]) + ' ' + p[0];
