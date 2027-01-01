@@ -79,9 +79,9 @@ Chapter 8 pages
 - [ ] Grating: white light splitting into spectra (asked in past papers). Needs real colours, so the teacher must first allow an exception to the blues-only rule.
 
 Older live pages (waves, CRO, Doppler, Malus)
-- [ ] Add slow motion, and the "What to understand" and "What questions usually ask" boxes.
-- [ ] Waves, CRO and Doppler labs: add guided steps like the Chapter 8 pages.
-- [ ] Some drawings still use yellow or orange (points, labels, light beams). Change them to logo blues.
+- [x] Add slow motion, and the "What to understand" and "What questions usually ask" boxes.
+- [x] Waves, CRO and Doppler labs: add guided steps like the Chapter 8 pages.
+- [x] Some drawings still use yellow or orange (points, labels, light beams). Change them to logo blues.
 
 All pages
 - [ ] Test on real phones, including a slow one: so far only phone-size screens on a computer were tested.

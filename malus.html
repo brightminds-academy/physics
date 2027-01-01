@@ -39,17 +39,33 @@ button:focus-visible,input:focus-visible{outline:3px solid #3f51c8;outline-offse
 [hidden]{display:none!important}
 h1,h2{color:#2A2A90}
 .brand{display:block;height:44px;width:auto;margin:0 0 12px}
+.learn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px;margin:12px 16px 0}
+.learn section{background:#fff;color:#1a1f4d;border-radius:12px;padding:12px 14px}
+.learn h3{font:600 16px Outfit,Inter,sans-serif;color:#3f51c8;margin:0 0 4px}
+.learn ul{margin:0;padding-left:20px;font-size:15.5px}
+.learn p{font-size:15.5px;margin:0}
+.learn details{margin-top:8px}
+.learn summary{min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #2A2A90;border-radius:10px;font-weight:600;color:#2A2A90;cursor:pointer;list-style:none}
+.learn summary::-webkit-details-marker{display:none}
+.learn summary:focus-visible{outline:3px solid #3f51c8;outline-offset:2px}
+.learn details p{margin-top:8px;background:#e3e8fb;border-radius:8px;padding:8px 10px}
+.learn{margin:12px 0 0}
+.learn section{border:1px solid #d5dbf3}
+.mot{display:flex;gap:8px;padding:10px 12px 0;flex-wrap:wrap}
+.mot button{min-height:44px;padding:0 16px;border-radius:10px;font:600 15px Inter,Arial,sans-serif;cursor:pointer;border:1px solid #b9c2ea;background:#fff;color:#1a1f4d}
+.mot button.on{background:#dfe5fb;color:#2A2A90}
 </style>
 </head>
 <body>
 <main>
  <img class="brand" src="bright-minds-logo.png" alt="Bright Minds: Let's Make Learning Easy">
  <div class="head"><h1>Malus's law</h1><div class="dots" id="dots" aria-hidden="true"></div></div>
- <div class="stage"><canvas id="c" aria-label="Picture for this step"></canvas></div>
+ <div class="stage"><div class="mot"><button id="pause" aria-pressed="false">Pause</button><button id="slow" aria-pressed="false">Slow motion</button></div><canvas id="c" aria-label="Picture for this step"></canvas></div>
  <div class="say" aria-live="polite"><h2 id="sh"></h2><p id="st"></p></div>
  <div class="ctl" id="c1"><label for="t1">Filter axis: angle from the vertical <span id="t1o"></span></label><input type="range" id="t1" min="0" max="90" step="5" value="30"></div>
  <div class="ctl" id="c2"><label for="t2">Second filter axis: angle from the vertical <span id="t2o"></span></label><input type="range" id="t2" min="0" max="90" step="5" value="90"></div>
  <div class="box" id="fx"></div>
+ <div class="learn" id="learn"></div>
  <ol class="qs" id="qs" hidden></ol>
  <div class="nav"><button id="back">Back</button><button id="next">Next</button></div>
 </main>
@@ -63,7 +79,7 @@ const S = [
  {h:'3. Turn the filter', t:'Turn the filter. θ is the angle between the light’s vibration and the filter’s axis. As θ grows, less light gets through. At 90° no light gets through at all.', show:'one', s1:true},
  {h:'4. Why it gets dimmer', t:'Split the amplitude A₀ into two parts, as you would split a vector. The part along the filter’s axis, A₀ cos θ, gets through. The part across the axis, A₀ sin θ, is blocked.', show:'split', s1:true},
  {h:'5. The formula', t:'The amplitude that gets through is A₀ cos θ (step 4). Intensity ∝ (amplitude)², so the intensity that gets through is I₀ cos²θ. This is Malus’s law.', show:'one', s1:true, fx:'law'},
- {h:'6. Two filters', t:'Use Malus’s law once for each filter. For the second filter, θ is the angle between the two filters, because the light leaving filter 1 vibrates along filter 1’s axis.', show:'two', s1:true, s2:true, fx:'two'},
+ {h:'6. Two filters', t:'Filter 1 stays at 30° to the vertical. Turn filter 2. Use Malus’s law once for each filter. For the second filter, θ is the angle between the two filters, because the light leaving filter 1 vibrates along filter 1’s axis.', show:'two', fixed:30, s2:true, fx:'two'},
  {h:'7. Check yourself', t:'Work each one out, then tap to see the answer.', show:'none', qs:true}];
 const Q = [
  ['Polarised light of intensity 80 W m⁻² meets a filter whose axis is at 60° to the plane of polarisation. What intensity gets through?', '80 × cos²60° = 80 × 0.25 = 20 W m⁻²'],
@@ -85,71 +101,82 @@ function arrowLine(x, y, L, ang, col, lw){            // double-headed arrow thr
   [[x+dx, y+dy, 1], [x-dx, y-dy, -1]].forEach(([px, py, s]) => { const a = Math.atan2(dy*s, dx*s); g.beginPath(); g.moveTo(px, py);
     g.lineTo(px - hd*Math.cos(a-.45), py - hd*Math.sin(a-.45)); g.lineTo(px - hd*Math.cos(a+.45), py - hd*Math.sin(a+.45)); g.fill(); });
 }
-function disc(x, y, R, bright){ g.fillStyle = 'rgba(255,236,150,' + (0.6*bright) + ')'; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); g.strokeStyle = 'rgba(255,236,150,.35)'; g.lineWidth = 1.5; g.stroke(); }
+function disc(x, y, R, bright){ g.fillStyle = 'rgba(219,227,255,' + (0.36*bright) + ')'; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); g.strokeStyle = 'rgba(219,227,255,.35)'; g.lineWidth = 1.5; g.stroke(); }
 function filter(x, y, R, ang){
-  g.fillStyle = 'rgba(160,170,180,.18)'; g.strokeStyle = '#c8d2da'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); g.stroke();
-  g.save(); g.beginPath(); g.arc(x, y, R, 0, 7); g.clip(); g.translate(x, y); g.rotate(rad(ang)); g.strokeStyle = 'rgba(200,210,218,.7)'; g.lineWidth = 2;
+  g.fillStyle = 'rgba(169,187,255,.18)'; g.strokeStyle = '#dbe3ff'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); g.stroke();
+  g.save(); g.beginPath(); g.arc(x, y, R, 0, 7); g.clip(); g.translate(x, y); g.rotate(rad(ang)); g.strokeStyle = 'rgba(169,187,255,.7)'; g.lineWidth = 2;
   for (let i = -4; i <= 4; i++){ g.beginPath(); g.moveTo(i*R/5, -R); g.lineTo(i*R/5, R); g.stroke(); } g.restore();
 }
-function label(x, y, l, col){ g.fillStyle = col || '#f2f7fa'; g.font = '600 15px Inter, Arial, sans-serif'; const w = g.measureText(l).width; g.fillText(l, Math.max(4, Math.min(W - w - 4, x - w/2)), y); }
-function beam(x1, x2, y, bright){ g.fillStyle = 'rgba(255,236,150,' + (0.4*bright) + ')'; g.fillRect(x1, y - 10, x2 - x1, 20); }
+function label(x, y, l, col, sz = 15){ g.fillStyle = col || '#ffffff'; g.font = '600 ' + sz + 'px Inter, Arial, sans-serif'; const w = g.measureText(l).width; g.fillText(l, Math.max(4, Math.min(W - w - 4, x - w/2)), y); }
+function beam(x1, x2, y, bright){ g.fillStyle = 'rgba(219,227,255,' + (0.4*bright) + ')'; g.fillRect(x1, y - 10, x2 - x1, 20); }
 
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; let mt = 0, rate = 1, paused = reduce, last = performance.now();
+function vib(x, y, L, ang){                            // the light's vibration: faint line = how far it swings, bright arrow = the field at this moment
+  arrowLine(x, y, L, ang, 'rgba(255,255,255,.4)', 2); const q = L*Math.cos(mt*2.4), dx = Math.sin(rad(ang))*q, dy = -Math.cos(rad(ang))*q; if (Math.abs(q) > 2){ g.strokeStyle = '#ffffff'; g.lineWidth = 5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + dx, y + dy); g.stroke(); if (Math.abs(q) > 9) one(x, y, x + dx, y + dy, '#ffffff', 5); } }
+function loop(now){ const dt = Math.min(.05, (now - last)/1000); last = now; if (!paused){ mt += dt*rate; if (S[k].show !== 'split' && S[k].show !== 'none') draw(); } requestAnimationFrame(loop); }
 function draw(){
   if (!g) return;
   const s = S[k], a = s.fixed ?? +$('t1').value, b = +$('t2').value, y = H*0.46, R = Math.min(H*0.27, W*0.12);
   g.clearRect(0, 0, W, H);
-  if (s.show === 'none'){ label(W/2, H/2, 'Questions below', '#a9c4d6'); return; }
+  if (s.show === 'none'){ label(W/2, H/2, 'Questions below', '#c3cdf5'); return; }
   if (s.show === 'split'){ split(a); return; }
   const I1 = Math.cos(rad(a))**2, I2 = I1*Math.cos(rad(b - a))**2;
   const xs = s.show === 'arrive' ? [W/2] : s.show === 'one' ? [W*0.17, W*0.5, W*0.83] : [W*0.1, W*0.3, W*0.5, W*0.7, W*0.9];
-  const RR = s.show === 'two' ? Math.min(R, W*0.085) : R;
+  const RR = s.show === 'two' ? Math.min(R, W*0.085) : R, two = s.show === 'two', nr = W < 640, z = two && nr ? 12 : 15, ly = y + RR + 28, lz = ly + (nr ? 22 : 20);
   if (s.show !== 'arrive'){ beam(0, xs[1], y, 1); beam(xs[1], s.show === 'two' ? xs[3] : W, y, I1); if (s.show === 'two') beam(xs[3], W, y, I2); }
-  disc(xs[0], y, RR, 1); arrowLine(xs[0], y, RR*0.8, 0, '#5fd3e6', 4);
-  label(xs[0], y + RR + 28, 'light arriving'); if (s.show !== 'two') label(xs[0], y + RR + 48, 'intensity I₀ = 100%', '#a9c4d6');
-  if (s.show === 'arrive'){ label(W/2, 30, 'looking along the beam', '#a9c4d6'); return; }
-  filter(xs[1], y, RR*1.1, a); label(xs[1], y + RR + 28, s.show === 'two' ? 'filter 1' : 'filter'); label(xs[1], y + RR + 48, s.show === 'two' ? 'axis ' + a + '° from vertical' : 'θ = ' + a + '°', '#ffb347');
-  disc(xs[2], y, RR, I1); arrowLine(xs[2], y, RR*0.8*Math.cos(rad(a)), a, '#5fd3e6', 4);
-  label(xs[2], y + RR + 28, s.show === 'two' ? 'after filter 1' : 'light leaving'); label(xs[2], y + RR + 48, fmt(I1*100, 1) + '% of I₀', '#7dffaf');
+  disc(xs[0], y, RR, 1); vib(xs[0], y, RR*0.8, 0);
+  label(xs[0], ly, nr && s.show !== 'arrive' ? (two ? 'light' : 'arriving') : 'light arriving', '', z); if (two && nr) label(xs[0], lz, '100%', '#a9bbff', z); if (!two) label(xs[0], lz, nr && s.show !== 'arrive' ? 'I₀ = 100%' : 'intensity I₀ = 100%', '#c3cdf5');
+  if (s.show === 'arrive'){ label(W/2, 30, 'looking along the beam', '#c3cdf5'); return; }
+  filter(xs[1], y, RR*1.1, a); label(xs[1], ly, two ? 'filter 1' : 'filter', '', z); label(xs[1], lz, two ? (nr ? a + '°' : 'axis ' + a + '° from vertical') : 'θ = ' + a + '°', '#ffffff', z);
+  disc(xs[2], y, RR, I1); vib(xs[2], y, RR*0.8*Math.cos(rad(a)), a);
+  label(xs[2], ly, two ? (nr ? 'after 1' : 'after filter 1') : nr ? 'leaving' : 'light leaving', '', z); label(xs[2], lz, fmt(I1*100, 1) + (two && nr ? '%' : '% of I₀'), '#a9bbff', z);
   if (s.show === 'two'){
-    filter(xs[3], y, RR*1.1, b); label(xs[3], y + RR + 28, 'filter 2'); label(xs[3], y + RR + 48, 'axis ' + b + '° from vertical', '#ffb347');
-    disc(xs[4], y, RR, I2); arrowLine(xs[4], y, RR*0.8*Math.cos(rad(a))*Math.abs(Math.cos(rad(b - a))), b, '#5fd3e6', 4);
-    label(xs[4], y + RR + 28, 'after filter 2'); label(xs[4], y + RR + 48, fmt(I2*100, 1) + '% of I₀', '#7dffaf');
+    filter(xs[3], y, RR*1.1, b); label(xs[3], ly, 'filter 2', '', z); label(xs[3], lz, nr ? b + '°' : 'axis ' + b + '° from vertical', '#ffffff', z);
+    disc(xs[4], y, RR, I2); vib(xs[4], y, RR*0.8*Math.cos(rad(a))*Math.abs(Math.cos(rad(b - a))), b);
+    label(xs[4], ly, nr ? 'after 2' : 'after filter 2', '', z); label(xs[4], lz, fmt(I2*100, 1) + (nr ? '%' : '% of I₀'), '#a9bbff', z); if (nr) label(W/2, lz + 24, 'filter angles are from the vertical; % is of I₀', '#c3cdf5', 12);
   }
 }
 function split(a){
-  const ox = W*0.5, oy = H*0.86, L = H*0.66, th = rad(a), ax = [Math.sin(th), -Math.cos(th)], pp = [-Math.cos(th), -Math.sin(th)], c0 = Math.cos(th), s0 = Math.sin(th);
-  g.strokeStyle = '#ffb347'; g.lineWidth = 2; g.setLineDash([8,6]); g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + ax[0]*L*1.15, oy + ax[1]*L*1.15); g.stroke(); g.setLineDash([]);
-  label(ox + ax[0]*L*1.15 + 46, oy + ax[1]*L*1.15 + 4, 'filter axis', '#ffb347');
+  const nr = W < 640, ox = W*0.5, L = Math.min(H*0.66, W*0.36), oy = Math.min(H*0.86, H*0.5 + L*0.62), th = rad(a), ax = [Math.sin(th), -Math.cos(th)], pp = [-Math.cos(th), -Math.sin(th)], c0 = Math.cos(th), s0 = Math.sin(th);
+  g.strokeStyle = '#a9bbff'; g.lineWidth = 2; g.setLineDash([8,6]); g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + ax[0]*L*1.15, oy + ax[1]*L*1.15); g.stroke(); g.setLineDash([]);
+  label(ox + ax[0]*L*1.15 + 46, oy + ax[1]*L*1.15 + 4 - 18*Math.sin(th)**4, 'filter axis', '#ffffff');
   const px = ox + ax[0]*L*c0, py = oy + ax[1]*L*c0, qx = ox + pp[0]*L*s0, qy = oy + pp[1]*L*s0;
-  g.strokeStyle = 'rgba(242,247,250,.35)'; g.lineWidth = 1.5; g.setLineDash([4,5]);
+  g.strokeStyle = 'rgba(219,227,255,.35)'; g.lineWidth = 1.5; g.setLineDash([4,5]);
   g.beginPath(); g.moveTo(px, py); g.lineTo(ox, oy - L); g.lineTo(qx, qy); g.stroke(); g.setLineDash([]);
-  one(ox, oy, ox, oy - L, '#f2f7fa', 4); g.font = '600 15px Inter, Arial, sans-serif'; g.fillStyle = '#f2f7fa'; g.fillText('A₀ (arriving)', ox + 12, oy - L + 6);
-  one(ox, oy, px, py, '#7dffaf', 6);
-  if (a > 0 && a < 90) one(ox, oy, qx, qy, '#8fa3b1', 4);
-  if (a === 90) one(ox, oy, ox, oy - L, '#8fa3b1', 4);
+  one(ox, oy, ox, oy - L, '#ffffff', 4); g.font = '600 15px Inter, Arial, sans-serif'; g.fillStyle = '#ffffff'; g.fillText(nr ? 'A₀' : 'A₀ (arriving)', nr && a > 0 && a < 25 ? ox - 32 : ox + 12, oy - L + 6);
+  one(ox, oy, px, py, '#a9bbff', 6);
+  if (a > 0 && a < 90) one(ox, oy, qx, qy, '#8290cc', 4);
+  if (a === 90) one(ox, oy, ox, oy - L, '#8290cc', 4);
   g.font = '600 16px Inter, Arial, sans-serif';
-  g.fillStyle = '#7dffaf'; g.fillText(a === 90 ? 'gets through: 0' : 'gets through: A₀ cos θ', px + 12, py + 22);
-  if (a > 0){ const t = a === 90 ? 'blocked: all of A₀' : 'blocked: A₀ sin θ'; g.fillStyle = '#a9c4d6'; g.fillText(t, Math.max(4, qx - g.measureText(t).width - 10), qy + 4); }
-  if (a > 0){ g.strokeStyle = '#f2f7fa'; g.lineWidth = 2; g.beginPath(); g.arc(ox, oy, 46, -Math.PI/2, -Math.PI/2 + th); g.stroke();
-    g.fillStyle = '#f2f7fa'; g.fillText('θ', ox + 10 + 50*Math.sin(th/2), oy - 52*Math.cos(th/2) + 6); }
+  g.fillStyle = '#a9bbff'; const gy = py + 22 + Math.max(0, 18 - a); if (nr && a < 90){ g.font = '600 14px Inter, Arial, sans-serif'; g.fillText('gets through', px + 12, gy); g.fillText('A₀ cos θ', px + 12, gy + 18); } else g.fillText(a === 90 ? 'gets through: 0' : 'gets through: A₀ cos θ', px + 12, gy);
+  if (a > 0){ const t = a === 90 ? 'blocked: all of A₀' : 'blocked: A₀ sin θ'; g.fillStyle = '#c3cdf5'; const T = nr ? t.split(': ') : [t]; T.forEach((l, i) => g.fillText(l, Math.max(4, qx - g.measureText(l).width - 10), qy + 4 + i*18)); }
+  if (a > 0){ g.strokeStyle = '#ffffff'; g.lineWidth = 2; g.beginPath(); g.arc(ox, oy, 46, -Math.PI/2, -Math.PI/2 + th); g.stroke();
+    g.fillStyle = '#ffffff'; if (a >= 15) g.fillText('θ', ox - 5 + 72*Math.sin(th/2), oy - 72*Math.cos(th/2) + 6); }
 }
 function one(x1, y1, x2, y2, col, lw){ const a = Math.atan2(y2-y1, x2-x1); g.strokeStyle = col; g.fillStyle = col; g.lineWidth = lw; g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2,y2); g.stroke();
-  if (Math.hypot(x2-x1, y2-y1) < 8) return; g.beginPath(); g.moveTo(x2,y2); g.lineTo(x2 - 15*Math.cos(a-.4), y2 - 15*Math.sin(a-.4)); g.lineTo(x2 - 15*Math.cos(a+.4), y2 - 15*Math.sin(a+.4)); g.fill(); }
+  const hl = Math.hypot(x2-x1, y2-y1), hd = Math.min(15, hl*.6); if (hl < 8) return; g.beginPath(); g.moveTo(x2,y2); g.lineTo(x2 - hd*Math.cos(a-.4), y2 - hd*Math.sin(a-.4)); g.lineTo(x2 - hd*Math.cos(a+.4), y2 - hd*Math.sin(a+.4)); g.fill(); }
 
 function fx(){
-  const s = S[k], a = +$('t1').value, b = +$('t2').value, c1 = Math.cos(rad(a))**2, d = Math.abs(b - a), c2 = Math.cos(rad(d))**2;
+  const s = S[k], a = s.fixed ?? +$('t1').value, b = +$('t2').value, c1 = Math.cos(rad(a))**2, d = Math.abs(b - a), c2 = Math.cos(rad(d))**2;
   if (s.fx === 'law') $('fx').innerHTML = '<span class="big">I = I₀ cos²θ</span><br>I = 100% × cos²' + a + '° = 100% × ' + c1.toFixed(3) + ' = <b>' + (c1*100).toFixed(1) + '% of I₀</b>';
   else if (s.fx === 'two') $('fx').innerHTML = 'filter 1: θ = ' + a + '°<br>I₁ = I₀ cos²' + a + '° = 100% × ' + c1.toFixed(3) + ' = <b>' + (c1*100).toFixed(1) + '% of I₀</b><br>filter 2: θ = angle between the filters = ' + Math.max(a,b) + '° − ' + Math.min(a,b) + '° = ' + d + '°<br>I₂ = I₁ cos²' + d + '° = ' + (c1*100).toFixed(1) + '% × ' + c2.toFixed(3) + ' = <b>' + (c1*c2*100).toFixed(1) + '% of I₀</b>';
 }
 function show(){
   const s = S[k];
   $('sh').textContent = s.h; $('st').textContent = s.t;
+  document.querySelector('.mot').style.visibility = s.show === 'split' || s.show === 'none' ? 'hidden' : '';
   $('c1').hidden = !s.s1; $('c2').hidden = !s.s2; $('fx').hidden = !s.fx; $('qs').hidden = !s.qs;
   $('back').disabled = k === 0; $('next').disabled = k === S.length - 1;
   [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i <= k));
   $('t1o').textContent = $('t1').value + '°'; $('t2o').textContent = $('t2').value + '°';
+  const L = LEARN[k]; $('learn').hidden = !L; if (L && $('learn').dataset.k !== String(k)){ $('learn').dataset.k = k; $('learn').innerHTML = '<section><h3>What to understand</h3><ul>' + L[0].map(x => '<li>' + x + '</li>').join('') + '</ul></section><section><h3>What questions usually ask</h3><p>' + L[1] + '</p><details><summary>Show answer</summary><p>' + L[2] + '</p></details></section>'; }
   fx(); draw();
 }
+const LEARN = [[["The vibration is at <b>right angles</b> to the direction the light travels.", "Only <b>transverse</b> waves can be polarised."], "State what is meant by a plane polarised wave. [1]", "The oscillations (of the electric field) are in one direction only, in a plane that contains the direction in which the wave travels."], [["The filter passes the part of the vibration <b>along its axis</b>.", "Any light that leaves a filter is polarised <b>along its axis</b>."], "State why light can be polarised but sound cannot. [1]", "Light is a transverse wave and sound is a longitudinal wave."], [["Maximum at θ = 0° and 180°. Zero at 90° and 270°."], "A filter is turned through 360° in polarised light. How many times is the intensity zero?", "Twice: when the axis is at 90° and at 270° to the plane of polarisation."], [["Treat the amplitude like a vector: only the part along the axis gets through.", "Amplitude after the filter = A₀ cos θ (<b>no</b> square)."], "Light meets a filter at θ = 20°. Find the ratio of the amplitudes, transmitted ÷ incident.", "cos 20° = 0.94"], [["Intensity ∝ amplitude², so the cosine is <b>squared</b>.", "To find θ, take the square root first, then cos⁻¹."], "The transmitted intensity is 0.75 of the incident intensity. Find θ.", "cos²θ = 0.75, cos θ = 0.866, so θ = 30°."], [["For filter 2, use the angle <b>between the two filters</b>.", "Two crossed filters let nothing through, but a third filter between them lets some light through."], "Vertically polarised light meets filter 1 at 45° and then a horizontal filter 2. Find the final intensity in terms of I₀.", "I = I₀ cos²45° × cos²45° = 0.5 × 0.5 × I₀ = 0.25 I₀"]];
+$('pause').textContent = paused ? 'Play' : 'Pause';
+$('pause').onclick = () => { paused = !paused; $('pause').textContent = paused ? 'Play' : 'Pause'; $('pause').setAttribute('aria-pressed', paused); };
+$('slow').onclick = () => { rate = rate === 1 ? .5 : rate === .5 ? .25 : 1; $('slow').textContent = rate === 1 ? 'Slow motion' : rate === .5 ? 'Slow: ½ speed' : 'Slow: ¼ speed'; $('slow').classList.toggle('on', rate < 1); $('slow').setAttribute('aria-pressed', rate < 1); };
+requestAnimationFrame(loop);
 $('back').onclick = () => { if (k > 0){ k--; show(); } };
 $('next').onclick = () => { if (k < S.length - 1){ k++; show(); } };
 addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (e.key === 'ArrowRight') $('next').click(); if (e.key === 'ArrowLeft') $('back').click(); });

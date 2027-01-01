@@ -18,7 +18,7 @@ p{margin:0 0 8px;max-width:72ch}
 .sub{color:#55608f}
 .stage{background:#12205a;border-radius:16px;margin-top:14px;padding-bottom:10px}
 #scene{display:block;width:100%;height:clamp(280px,40vw,420px)}
-.cap{color:#a9c4d6;font-size:15px;padding:0 14px;margin:6px 0 0;max-width:none}
+.cap{color:#c3cdf5;font-size:15px;padding:0 14px;margin:6px 0 0;max-width:none}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;margin-top:18px}
 @media(max-width:860px){.row2{grid-template-columns:minmax(0,1fr)}}
 .card{background:#fff;border:1px solid #d5dbf3;border-radius:16px;padding:16px}
@@ -48,6 +48,38 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .pq .key{color:#2A2A90;font-weight:600}
 .small{font-size:14px;color:#55608f}
 [hidden]{display:none!important}
+#lesson{padding-bottom:16px}
+#g_scene{display:block;width:100%;height:clamp(300px,40vw,420px)}
+.say{padding:0 16px;color:#eef2ff;min-height:7.2em}
+.say h2{color:#fff;margin:8px 0 4px}
+.say p{color:#dbe3ff;font-size:16.5px;max-width:none;margin:0}
+.dots{display:flex;gap:6px;padding:10px 16px 0;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:#3a4c9c}
+.dots i.on{background:#fff}
+.ctl{padding:4px 16px 0;color:#eef2ff}
+.ctl label{display:flex;justify-content:space-between;gap:10px;margin:6px 0 0}
+.ctl input[type=range]{width:100%;height:44px;min-height:44px;padding:0;border:0;background:transparent;accent-color:#9db4ff}
+.ctl .btns{margin-top:4px}
+.fx{margin:10px 16px 0;background:#fff;color:#1a1f4d;border-radius:12px;padding:10px 14px;line-height:1.9;font-size:17px}
+.fx b{font-family:Outfit,Inter,sans-serif;font-size:19px;color:#2A2A90}
+.fx .big{font:600 24px Outfit,Inter,sans-serif;color:#2A2A90}
+button:disabled{opacity:.4;cursor:default}
+.pq .pc{font-size:13px;color:#55608f}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:3px 2px;white-space:nowrap}
+.fr span{padding:0 4px}
+.fr span+span{border-top:1.6px solid currentColor}
+.warn li b{font:inherit;font-weight:700}
+#g_scene{height:clamp(320px,40vw,420px)}
+.learn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px;margin:12px 16px 0}
+.learn section{background:#fff;color:#1a1f4d;border-radius:12px;padding:12px 14px}
+.learn h3{font:600 16px Outfit,Inter,sans-serif;color:#3f51c8;margin:0 0 4px}
+.learn ul{margin:0;padding-left:20px;font-size:15.5px}
+.learn p{font-size:15.5px;margin:0}
+.learn details{margin-top:8px}
+.learn summary{min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #2A2A90;border-radius:10px;font-weight:600;color:#2A2A90;cursor:pointer;list-style:none}
+.learn summary::-webkit-details-marker{display:none}
+.learn summary:focus-visible{outline:3px solid #3f51c8;outline-offset:2px}
+.learn details p{margin-top:8px;background:#e3e8fb;border-radius:8px;padding:8px 10px}
 </style>
 </head>
 <body>
@@ -56,7 +88,29 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  <h1>Oscilloscope (CRO) lab</h1>
  <p class="sub">A cathode-ray oscilloscope draws voltage (up the screen) against time (across the screen). The spot sweeps from left to right at a steady speed set by the time-base. Set up any question below: the screen uses your settings, and the working is written out like a mark scheme.</p>
 
- <div class="stage">
+ <div class="stage" id="lesson">
+  <div class="btns" style="padding:10px 12px 10px;margin:0">
+   <button id="g_pause" aria-pressed="false">Pause</button>
+   <button id="g_slow" aria-pressed="false">Slow motion</button>
+   <button id="g_back">◀ Back</button>
+   <button id="g_next" class="hot" style="border-color:#9db4ff">Next ▶</button>
+   <button id="g_auto" aria-pressed="false">Watch all steps</button>
+  </div>
+  <canvas id="g_scene" aria-label="Moving picture for this step"></canvas>
+  <div class="dots" id="g_dots" aria-hidden="true"></div>
+  <div class="say" aria-live="polite"><h2 id="g_sh"></h2><p id="g_st"></p></div>
+  <div class="ctl" id="g_ctl" hidden></div>
+  <div class="fx" id="g_fx" hidden></div>
+  <div class="learn" id="g_learn"></div>
+ </div>
+
+ <h2 style="margin-top:26px">Your question, in motion</h2>
+ <p class="sub">This picture uses the numbers you type below, or a past-paper question that you load.</p>
+ <div class="stage" id="mystage">
+  <div class="btns" style="padding:10px 12px 0;margin:0">
+   <button id="pause" aria-pressed="false">Pause</button>
+   <button id="slow" aria-pressed="false">Slow motion</button>
+  </div>
   <canvas id="scene" aria-label="Oscilloscope screen with a grid of divisions and a wave trace"></canvas>
   <p class="cap" id="cap"></p>
  </div>
@@ -223,31 +277,31 @@ function out(W){ $('work').innerHTML = W.join('<br>').replace(/<\/div><br>/g, '<
 // ---------------- the screen
 const sc = $('scene');
 function fit(c){ const r = c.getBoundingClientRect(), d = devicePixelRatio || 1, W = Math.round(r.width*d), H = Math.round(r.height*d); if (c.width !== W || c.height !== H){ c.width = W; c.height = H; } const g = c.getContext('2d'); g.setTransform(d,0,0,d,0,0); return [g, r.width, r.height]; }
-let t = 0, last = performance.now();
+let t = 0, last = performance.now(), paused = reduce, rate = 1;
 function drawScene(){
   const [g, w, h] = fit(sc); g.clearRect(0,0,w,h);
   const top = 34, side = 14, div = Math.min((w - 2*side)/10, (h - top - 44)/8), X0 = (w - 10*div)/2, Y0 = top, cy = Y0 + 4*div;
   g.fillStyle = '#0a1840'; g.fillRect(X0, Y0, 10*div, 8*div);
-  g.strokeStyle = 'rgba(169,196,214,.28)'; g.lineWidth = 1;
+  g.strokeStyle = 'rgba(169,187,255,.28)'; g.lineWidth = 1;
   for (let i = 0; i <= 10; i++){ g.beginPath(); g.moveTo(X0 + i*div, Y0); g.lineTo(X0 + i*div, Y0 + 8*div); g.stroke(); }
   for (let j = 0; j <= 8; j++){ g.beginPath(); g.moveTo(X0, Y0 + j*div); g.lineTo(X0 + 10*div, Y0 + j*div); g.stroke(); }
-  g.strokeStyle = 'rgba(169,196,214,.6)'; g.beginPath(); g.moveTo(X0, cy); g.lineTo(X0 + 10*div, cy); g.moveTo(X0 + 5*div, Y0); g.lineTo(X0 + 5*div, Y0 + 8*div); g.stroke();
-  g.font = '13px Inter, Arial, sans-serif'; g.fillStyle = '#a9c4d6';
+  g.strokeStyle = 'rgba(169,187,255,.6)'; g.beginPath(); g.moveTo(X0, cy); g.lineTo(X0 + 10*div, cy); g.moveTo(X0 + 5*div, Y0); g.lineTo(X0 + 5*div, Y0 + 8*div); g.stroke();
+  g.font = '13px Inter, Arial, sans-serif'; g.fillStyle = '#c3cdf5';
   if (view.P == null){ g.fillText('Set up a question to see the trace.', X0 + 10, cy - 10); return; }
   const P = view.P, Hd = view.H;
   const yAt = (x, Hh) => cy - Math.max(-4.3, Math.min(4.3, Hh*Math.sin(2*Math.PI*x/P)))*div;
   g.save(); g.beginPath(); g.rect(X0, Y0, 10*div, 8*div); g.clip();
-  if (view.old != null){ g.strokeStyle = 'rgba(255,209,102,.7)'; g.setLineDash([5,5]); g.lineWidth = 2; g.beginPath(); for (let x = 0; x <= 10; x += 0.02){ const X = X0 + x*div, Y = yAt(x, view.old); x ? g.lineTo(X, Y) : g.moveTo(X, Y); } g.stroke(); g.setLineDash([]); }
+  if (view.old != null){ g.strokeStyle = 'rgba(219,227,255,.7)'; g.setLineDash([5,5]); g.lineWidth = 2; g.beginPath(); for (let x = 0; x <= 10; x += 0.02){ const X = X0 + x*div, Y = yAt(x, view.old); x ? g.lineTo(X, Y) : g.moveTo(X, Y); } g.stroke(); g.setLineDash([]); }
   // the spot sweeps across at the time-base speed (slowed down so it can be seen); the trace glows where it has been
-  const sweep = reduce ? 10 : (t % 2.2)/2*10;
-  g.strokeStyle = '#5fd3e6'; g.lineWidth = 2.6; g.beginPath();
+  const sweep = paused && !t ? 10 : (t % 2.2)/2*10;
+  g.strokeStyle = '#7f9bff'; g.lineWidth = 2.6; g.beginPath();
   for (let x = 0; x <= 10; x += 0.02){ const X = X0 + x*div, Y = yAt(x, Hd); x ? g.lineTo(X, Y) : g.moveTo(X, Y); } g.stroke();
   if (sweep < 10){ g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X0 + sweep*div, yAt(sweep, Hd), 5, 0, 7); g.fill(); }
   g.restore();
   // one cycle marked from a peak to the next peak (or, if that does not fit, from one upward crossing to the next); only when the width comes from the question
   const xp = P/4, nice = x => (x >= 100 && x < 1000) ? String(+x.toPrecision(3)) : Math.abs(+x.toPrecision(2) - x) > 1e-9*Math.abs(x) ? sf(x, 3) : sf(x, 2);
   if (!view.fakeP && P <= 10.001){
-    const a = xp + P <= 10.001 ? xp : 0, yb = Y0 + 8*div + 16; g.strokeStyle = '#ffb347'; g.fillStyle = '#ffb347'; g.lineWidth = 2;
+    const a = xp + P <= 10.001 ? xp : 0, yb = Y0 + 8*div + 16; g.strokeStyle = '#ffffff'; g.fillStyle = '#ffffff'; g.lineWidth = 2;
     const x1 = X0 + a*div, x2 = X0 + (a + P)*div, lab = 'one cycle = ' + sf(P, 2) + ' div';
     const onS = y => Math.max(Y0, Math.min(Y0 + 8*div, y));
     g.setLineDash([3,4]); g.beginPath(); g.moveTo(x1, onS(yAt(a, Hd))); g.lineTo(x1, yb); g.moveTo(x2, onS(yAt(a + P, Hd))); g.lineTo(x2, yb); g.stroke(); g.setLineDash([]);
@@ -255,11 +309,11 @@ function drawScene(){
     const lw = g.measureText(lab).width; g.fillText(lab, Math.max(X0, Math.min(X0 + 10*div - lw, (x1 + x2)/2 - lw/2)), yb + 16);
   }
   if (view.showH && Hd > 0 && Hd <= 4 && xp <= 10){   // amplitude: centre line straight up to the first peak
-    const xa = X0 + xp*div, ya = yAt(xp, Hd); g.strokeStyle = '#7dffaf'; g.fillStyle = '#7dffaf'; g.lineWidth = 2.5;
+    const xa = X0 + xp*div, ya = yAt(xp, Hd); g.strokeStyle = '#a9bbff'; g.fillStyle = '#a9bbff'; g.lineWidth = 2.5;
     g.beginPath(); g.moveTo(xa, cy); g.lineTo(xa, ya); g.stroke(); g.beginPath(); g.moveTo(xa, ya); g.lineTo(xa - 5, ya + 8); g.lineTo(xa + 5, ya + 8); g.fill();
     g.font = '600 13px Inter, Arial, sans-serif'; const lab = 'peak = ' + sf(Hd, 2) + ' div', lw = g.measureText(lab).width, lx = Math.min(X0 + 10*div - lw - 6, xa + 8), ly = (cy + ya)/2 + 4;
-    g.fillStyle = '#0a1840'; g.fillRect(lx - 3, ly - 13, lw + 6, 18); g.fillStyle = '#7dffaf'; g.fillText(lab, lx, ly); }
-  g.font = '13px Inter, Arial, sans-serif'; g.fillStyle = '#a9c4d6';
+    g.fillStyle = '#0a1840'; g.fillRect(lx - 3, ly - 13, lw + 6, 18); g.fillStyle = '#a9bbff'; g.fillText(lab, lx, ly); }
+  g.font = '13px Inter, Arial, sans-serif'; g.fillStyle = '#c3cdf5';
   const tbTxt = view.tb ? 'time-base ' + (() => { const [x, u] = tUnit(view.tb); return nice(x) + ' ' + u; })() + ' div⁻¹' : '';
   const ygTxt = view.yg ? 'y-gain ' + (view.yg < 1e-3 ? nice(view.yg*1e6) + ' μV' : view.yg < 0.1 ? nice(view.yg*1e3) + ' mV' : nice(view.yg) + ' V') + ' div⁻¹' : '';
   const both = g.measureText(tbTxt).width + g.measureText(ygTxt).width + 24;
@@ -270,10 +324,10 @@ function cap(){
   let s = 'Across: time (each division = the time-base). Up: voltage (each division = the y-gain). The white spot sweeps left to right, slowed down here so you can follow it.';
   if (view.fakeH) s += ' The height of the wave is not given in this question, so it is drawn at any height.';
   if (view.fakeP) s += ' The width of a cycle is not given in this question, so it is drawn at any width and no cycle is marked.';
-  if (st.mode === 'inten' && view.old != null) s += ' Dashed yellow: the trace before; blue: after.';
+  if (st.mode === 'inten' && view.old != null) s += ' Dashed line: the trace before. Solid line: after.';
   $('cap').textContent = s;
 }
-function frame(now){ const dt = Math.min(.05, (now - last)/1000); last = now; t += dt; drawScene(); requestAnimationFrame(frame); }
+function frame(now){ const dt = Math.min(.05, (now - last)/1000); last = now; if (!paused) t += dt*rate; drawScene(); requestAnimationFrame(frame); }
 
 // ---------------- question reader (rules, no AI): it fills the boxes; you check them
 function readQuestion(rawText){
@@ -362,17 +416,20 @@ const PP = [
  {r:'March 2025 P22 5(a)', q:'Sound in air (330 m s⁻¹): one cycle covers 5.8 cm (from the figure); time-base 5.0 × 10⁻⁴ s cm⁻¹. Determine the wavelength.', s:{mode:'freq', vals:{P:{v:'5.8'}, tb:{v:'5.0e-4', u:'s div⁻¹'}, v:{v:'330'}}}, k:'0.96 m (mark scheme)'},
  {r:'June 2023 P23 4(b)(i)', q:'One cycle covers 4.0 cm (from the figure); time-base 0.50 ms cm⁻¹. Frequency of the wave?', s:{mode:'freq', vals:{P:{v:'4.0'}, tb:{v:'0.50'}}}, k:'500 Hz (mark scheme)'},
  {r:'June 2023 P23 4(b)(ii)', q:'The peak is 2.8 cm above the centre (from the figure); y-gain 0.20 V cm⁻¹. Amplitude?', s:{mode:'amp', vals:{H:{v:'2.8'}, yg:{v:'0.20'}}}, k:'0.56 V (mark scheme)'},
- {r:'June 2023 P23 4(c)', q:'The intensity falls to a quarter of its value; the peak was 2.8 cm. New height of the trace?', s:{mode:'inten', vals:{H:{v:'2.8'}, ir:{v:'0.25'}}}, k:'1.4 cm (mark scheme)'},
+ {r:'June 2023 P23 4(c)', q:'The intensity falls to a quarter of its value; the peak was 2.8 cm (1 division = 1 cm). New height of the trace?', s:{mode:'inten', vals:{H:{v:'2.8'}, ir:{v:'0.25'}}}, k:'1.4 cm (mark scheme)'},
  {r:'March 2023 P22 5(a)(i)', q:'A 5000 Hz signal: one cycle covers 4.0 cm (from the figure). Calculate the time-base setting.', s:{mode:'tb', vals:{f:{v:'5000'}, P:{v:'4.0'}}}, k:'5.0 × 10⁻⁵ s cm⁻¹ (mark scheme)'},
  {r:'March 2023 P22 5(a)(ii)', q:'The intensity increases from I to 3I; the peak was 1.0 cm. New peak height?', s:{mode:'inten', vals:{H:{v:'1.0'}, ir:{v:'3'}}}, k:'1.7 cm (mark scheme)'},
  {r:'March 2024 P22 5(c)', q:'An electromagnetic wave: one cycle covers 6.0 cm (from the figure); time-base 5.0 × 10⁻¹⁵ s cm⁻¹. Wavelength? (Use c = 3.00 × 10⁸ m s⁻¹ from the data list.)', s:{mode:'freq', vals:{P:{v:'6.0'}, tb:{v:'5.0e-15', u:'s div⁻¹'}, v:{v:'3.0e8'}}}, k:'9.0 × 10⁻⁶ m (mark scheme)'}];
 $('pp').innerHTML = PP.map((p, i) => '<div class="pq"><div class="ref">' + p.r + '</div><p>' + p.q + '</p><div class="btns"><button class="hot" data-load="' + i + '">Load</button><button data-key="' + i + '">Show answer</button></div><p class="key" id="k' + i + '" hidden>' + p.k + '</p></div>').join('');
 
 // ---------------- events
+$('pause').onclick = () => { paused = !paused; $('pause').textContent = paused ? 'Play' : 'Pause'; $('pause').setAttribute('aria-pressed', paused); };
+$('pause').textContent = paused ? 'Play' : 'Pause'; $('pause').setAttribute('aria-pressed', paused);
+$('slow').onclick = () => { rate = rate === 1 ? .5 : rate === .5 ? .25 : 1; $('slow').textContent = rate === 1 ? 'Slow motion' : rate === .5 ? 'Slow: ½ speed' : 'Slow: ¼ speed'; $('slow').classList.toggle('on', rate < 1); $('slow').setAttribute('aria-pressed', rate < 1); };
 function load(s){ st = Object.assign(DEF(), JSON.parse(JSON.stringify(s))); $('mode').value = st.mode; renderFields(); solve(); }
 $('pp').onclick = e => {
   const L = e.target.closest('[data-load]'), K = e.target.closest('[data-key]');
-  if (L){ load(PP[+L.dataset.load].s); $('found').innerHTML = ''; scrollTo({top:0, behavior: reduce ? 'auto' : 'smooth'}); }
+  if (L){ load(PP[+L.dataset.load].s); $('found').innerHTML = ''; $('mystage').scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'start'}); }
   if (K){ $('k' + K.dataset.key).hidden = false; K.hidden = true; }
 };
 $('mode').onchange = () => { st.mode = $('mode').value; st.note = ''; st.alert = ''; renderFields(); solve(); };
@@ -388,6 +445,123 @@ $('clear').onclick = () => { $('qtext').value = ''; $('found').innerHTML = ''; }
 window.claude?.hot?.snapshot?.(() => ({st, q: $('qtext').value}));
 const start = d => { if (d && d.st) { st = d.st; $('qtext').value = d.q || ''; } $('mode').value = st.mode; renderFields(); solve(); requestAnimationFrame(frame); };
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+<script>
+{
+const $ = i => document.getElementById(i);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SUP = {'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const sup = e => String(e).split('').map(c => SUP[c]).join('');
+function sf(x, n = 3){
+  if (!isFinite(x)) return '—'; if (x === 0) return '0';
+  const e = Math.floor(Math.log10(Math.abs(x)));
+  if (e >= 5 || e <= -4){ let m = +(x/10**e).toFixed(n-1), ee = e; if (Math.abs(m) >= 10){ m /= 10; ee++; } return m.toFixed(n-1) + ' × 10' + sup(ee); }
+  if (e >= n) return String(+x.toPrecision(n));
+  return x.toPrecision(n).replace(/e\+?(-?\d+)/, (_, p) => ' × 10' + sup(p));
+}
+function num(s){
+  if (s == null) return NaN; s = String(s).trim().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, c => ({'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-'})[c]);
+  s = s.replace(/[×x]\s*10\s*\^?\s*([−-]?\d+)/i, 'e$1').replace(/−/g, '-').replace(/\s+/g, '').replace(/(\d),(?=\d{3}(\D|$))/g, '$1');
+  const f = s.match(/^(-?\d*\.?\d+)\/(\d*\.?\d+)$/); if (f) return +f[1] / +f[2];
+  return s === '' ? NaN : +s;
+}
+const fr = (a, b) => '<span class="fr"><span>' + a + '</span><span>' + b + '</span></span>';
+const LENU = {'m':1, 'cm':0.01, 'mm':1e-3, 'μm':1e-6, 'nm':1e-9}, FU = {'Hz':1, 'kHz':1e3, 'MHz':1e6, 'GHz':1e9, 'THz':1e12}, VU = {'m s⁻¹':1, 'cm s⁻¹':0.01}, TU = {'s':1, 'ms':1e-3, 'μs':1e-6};
+// ---------------- drawing helpers (logo blues only)
+const C = {pale:'#dbe3ff', soft:'#a9bbff', line:'#7f9bff', mid:'#5573ee', dim:'#8290cc', grid:'#34479b', white:'#ffffff'};
+const F = (g, s = 13, b = 600) => { g.font = b + ' ' + s + 'px Inter, Arial, sans-serif'; };
+function txt(g, s, x, y, col = C.pale, size = 13, al = 'left', W = 1e9){ F(g, size); g.fillStyle = col; const w = g.measureText(s).width; let X = al === 'center' ? x - w/2 : al === 'right' ? x - w : x; X = Math.max(4, Math.min(W - w - 4, X)); g.fillText(s, X, y); return w; }
+function seg(g, x1, y1, x2, y2, col = C.pale, lw = 2, dash){ g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash || []); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.setLineDash([]); }
+function arr(g, x1, y1, x2, y2, col = C.white, lw = 2, hd = 9){ seg(g, x1, y1, x2, y2, col, lw); const a = Math.atan2(y2 - y1, x2 - x1); g.fillStyle = col; g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - hd*Math.cos(a - .42), y2 - hd*Math.sin(a - .42)); g.lineTo(x2 - hd*Math.cos(a + .42), y2 - hd*Math.sin(a + .42)); g.fill(); }
+function both(g, x1, y1, x2, y2, col = C.white, lw = 1.6){ const mx = (x1 + x2)/2, my = (y1 + y2)/2; arr(g, mx, my, x1, y1, col, lw, 7); arr(g, mx, my, x2, y2, col, lw, 7); }
+function dimH(g, x1, x2, y, lab, W, below){ both(g, x1, y, x2, y); txt(g, lab, (x1 + x2)/2, below ? y + 16 : y - 6, C.white, 13, 'center', W); }
+function curve(g, x0, x1, fn, col, lw = 3, dash){ g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash || []); g.beginPath(); for (let x = x0; x <= x1 + .01; x += 2){ const y = fn(x); x === x0 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); g.setLineDash([]); }
+function dot(g, x, y, r = 6, col = C.white){ g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+// ---------------- state of the solver
+let st = {mode:'', vals:{}, note:''};
+const unitOf = k => (st.vals[k] && st.vals[k].u) || Object.keys(Q[k].u || {'':1})[0];
+const raw = k => (st.vals[k] && st.vals[k].v) || '';
+const si = k => { const v = num(raw(k)); return isFinite(v) ? v * (Q[k].u ? Q[k].u[unitOf(k)] : 1) : NaN; };
+const has = k => isFinite(si(k));
+const given = k => { const r = raw(k).trim(), u = unitOf(k); return (/e/i.test(r) ? sf(num(r), 2) : r) + (u && u !== '°' ? ' ' + u : u); };
+function best(x, U){                                   // a length or frequency in a friendly unit
+  const L = Object.entries(U).filter(([u]) => u !== 'cm' || (x >= .01 && x < 1)).sort((a, b) => b[1] - a[1]);
+  const p = L.find(([u, f]) => Math.abs(x)/f >= 0.9999) || L[L.length - 1]; return sf(x/p[1]) + ' ' + p[0];
+}
+const ansU = (k, x) => { const a = sf(x/Q[k].u[unitOf(k)]) + ' ' + unitOf(k); if (st.vals[k] && st.vals[k].u) return a; const b = best(x, Q[k].u); return a === b ? a : a + ' (= ' + b + ')'; };
+// ---------------- a wave field on a grid: re + i·im at every cell, animated as Re(U e^(−iωt)); values from adding wavelets, not drawn by hand
+function field(nx, ny, fn){ const a = new Float32Array(nx*ny), b = new Float32Array(nx*ny); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++){ const u = fn((i + .5)/nx, (j + .5)/ny); a[j*nx + i] = u[0]; b[j*nx + i] = u[1]; } const c = document.createElement('canvas'); c.width = nx; c.height = ny; return {nx, ny, a, b, c, im:c.getContext('2d').createImageData(nx, ny)}; }
+function showField(g, f, x, y, w, h, ph, gain = 1, keep = 1){ const C0 = Math.cos(ph), S0 = Math.sin(ph), d = f.im.data; for (let i = 0; i < f.a.length; i++){ let v = gain*(f.a[i]*C0 + f.b[i]*S0); v = Math.max(-1, Math.min(1, v))*.5 + .5; d[4*i] = 18 + v*190; d[4*i + 1] = 32 + v*185; d[4*i + 2] = 90 + v*165; d[4*i + 3] = 255; } f.c.getContext('2d').putImageData(f.im, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(f.c, x, y, w, h); }
+const cache = {}; const memo = (key, make) => { if (!cache[key]){ const K = Object.keys(cache); if (K.length > 14) delete cache[K[0]]; cache[key] = make(); } return cache[key]; };
+// the screen is 10 divisions wide and 8 high. P = width of one cycle (div), H = peak height (div)
+function screen(g, w, h, P, H, sweep, o = {}){
+  const top = 30, div = Math.min((w - 20)/10, (h - top - 44)/8), X0 = (w - 10*div)/2, Y0 = top, cy = Y0 + 4*div, X = d => X0 + d*div, y = d => cy - H*Math.sin(2*Math.PI*d/P)*div;
+  g.fillStyle = '#0a1840'; g.fillRect(X0, Y0, 10*div, 8*div); for (let i = 0; i <= 10; i++) seg(g, X(i), Y0, X(i), Y0 + 8*div, i === 5 ? '#6f82cf' : C.grid, 1); for (let j = 0; j <= 8; j++) seg(g, X0, Y0 + j*div, X(10), Y0 + j*div, j === 4 ? '#6f82cf' : C.grid, 1);
+  if (o.ghost) curve(g, X0, X(10), x => cy - o.ghost[1]*Math.sin(2*Math.PI*(x - X0)/div/o.ghost[0])*div, C.soft, 2, [5, 5]);
+  curve(g, X0, o.build ? X(sweep) : X(10), x => y((x - X0)/div), C.line, 3); if (sweep < 10) dot(g, X(sweep), y(sweep), 6);
+  if (o.tl) txt(g, o.tl, X0, 20, C.pale, 13); if (o.tr) txt(g, o.tr, X(10), 20, C.pale, 13, 'right');
+  return {X0, Y0, div, cy, X, y, bot:Y0 + 8*div};
+}
+const sweep = (t, d = 2.2) => Math.min(10, (t % (d + .4))/d*10);           // d = time for one crossing on the screen (s)
+const ms = (x, d = 2) => x.toFixed(d);
+const S = [
+ {h:'The spot moves across', t:'An oscilloscope (CRO) makes a bright spot move across the screen from left to right at a <b>steady speed</b>. Then it jumps back and starts again. So <b>across</b> the screen is <b>time</b>. With no signal the spot draws a flat line.',
+  draw(g, w, h, {t}){ const B = screen(g, w, h, 4, 0, sweep(t), {build:true}); arr(g, B.X(3.4), B.bot + 18, B.X(6.6), B.bot + 18, C.white, 2.5); txt(g, 'time', B.X(5), B.bot + 36, C.pale, 13, 'center', w); }},
+ {h:'Connect a microphone', t:'A microphone turns sound into a changing voltage. The voltage pushes the spot <b>up</b> (positive) and <b>down</b> (negative) while it moves across. So the trace is a graph of <b>voltage against time</b>. Use slow motion to follow the spot.',
+  draw(g, w, h, {t}){ const B = screen(g, w, h, 4, 2.5, sweep(t), {build:true, tl:'up: voltage'}); arr(g, B.X(3.4), B.bot + 18, B.X(6.6), B.bot + 18, C.white, 2.5); txt(g, 'across: time', B.X(5), B.bot + 36, C.pale, 13, 'center', w); }},
+ {h:'Time-base gives the period', t:'The <b>time-base</b> tells you how much time one division across stands for. Measure the width of <b>one complete cycle</b> in divisions and multiply. Then f = 1/T. Change the frequency of the sound and watch the cycles.',
+  s:{l:'Frequency of the sound ', a:250, z:1000, d:50, v:500, f:v => v + ' Hz'}, fx:({v}) => { const P = 2000/v; return 'T = ' + sf(P) + ' div × 0.50 ms div⁻¹ = <b>' + sf(P*.5) + ' ms</b><br>f = ' + fr(1, 'T') + ' = ' + fr(1, sf(P*.5) + ' × 10⁻³') + ' = <b>' + v + ' Hz</b>'; },
+  draw(g, w, h, {t, v}){ const P = 2000/v, B = screen(g, w, h, P, 2.5, sweep(t), {tl:'time-base 0.50 ms per division'}), a = P/4 + P <= 10 ? P/4 : 0; [a, a + P].forEach(d => seg(g, B.X(d), a ? B.y(d) : B.cy, B.X(d), B.bot + 12, C.white, 1.5, [3, 4])); dimH(g, B.X(a), B.X(a + P), B.bot + 12, 'one cycle = ' + sf(P) + ' div', w, true); }},
+ {h:'Change the time-base', t:'The sound stays the same: 500 Hz. Only the <b>setting</b> of the CRO changes. With a smaller time per division the spot crosses the screen <b>faster</b>, so the trace is stretched out and you see fewer cycles. The frequency of the sound has <b>not</b> changed.',
+  b:[['0.2', '0.20 ms per div'], ['0.5', '0.50 ms per div'], ['1', '1.0 ms per div']], fx:({b}) => 'T = ' + sf(2/+b) + ' div × ' + (+b).toFixed(2) + ' ms div⁻¹ = <b>2.0 ms</b>, so f = <b>500 Hz</b> every time',
+  draw(g, w, h, {t, b}){ const P = 2/+b, B = screen(g, w, h, P, 2.5, sweep(t, 4.4*b), {tl:'time-base ' + (+b).toFixed(2) + ' ms per division'}), a = P >= 9 ? 0 : P/4; dimH(g, B.X(a), B.X(a + P), B.bot + 12, 'one cycle = ' + sf(P) + ' div', w, true); }},
+ {h:'Y-gain gives the amplitude', t:'The <b>y-gain</b> tells you how many volts one division up stands for. Measure from the <b>centre line</b> to the <b>peak</b> and multiply. Do not measure from the bottom to the top.',
+  s:{l:'Height of the peak ', a:.5, z:3.5, d:.5, v:2.5, f:v => v.toFixed(1) + ' div'}, fx:({v}) => 'amplitude = ' + v.toFixed(1) + ' div × 0.20 V div⁻¹ = <b>' + (v*.2).toFixed(2) + ' V</b>',
+  draw(g, w, h, {t, v}){ const B = screen(g, w, h, 4, v, sweep(t), {tl:'y-gain 0.20 V per division'}); arr(g, B.X(1), B.cy, B.X(1), B.cy - v*B.div, C.white, 3); txt(g, v.toFixed(1) + ' div', B.X(1), B.cy + 19, C.white, 14, 'center', w); }},
+ {h:'Louder or higher?', t:({b}) => b === 'loud' ? '<b>Louder</b>: the amplitude is bigger, so the trace is <b>taller</b>. The cycles are just as wide. Here the height is doubled, so the intensity is 2² = 4 times as big.' : '<b>Higher note</b>: the frequency is bigger, so the cycles are <b>narrower</b>. The height is the same. Here the frequency is doubled, so each cycle is half as wide.',
+  b:[['loud', 'Louder'], ['high', 'Higher note']], fx:({b}) => b === 'loud' ? 'intensity ∝ (amplitude)²: &nbsp; 2 × the height means <b>4 × the intensity</b>' : 'T is halved, so f = ' + fr(1, 'T') + ' is <b>doubled</b>',
+  draw(g, w, h, {t, b}){ const B = screen(g, w, h, b === 'loud' ? 5 : 2.5, b === 'loud' ? 3 : 1.5, sweep(t), {ghost:[5, 1.5]}); txt(g, 'dashed: before      solid: after', w/2, B.bot + 26, C.pale, 13, 'center', w); }}
+];
+const LEARN = [
+ {u:['Across the screen = time.', 'The trace you see is the same sweep repeated many times.'], q:'What does the horizontal axis of a CRO screen show?', a:'Time. Each division stands for the time given by the time-base setting.'},
+ {u:['Up and down = voltage.', 'The CRO shows voltage against <b>time</b>, so you can read T from it, <b>not</b> the wavelength.'], q:'A student says the distance between two peaks on the screen is the wavelength of the sound. Is this right?', a:'No. The axis is time, so peak to peak gives the period T. To get λ, find f = 1/T and then use λ = v/f.'},
+ {u:['Measure <b>one complete cycle</b>, or measure several and divide.', 'Change ms or μs into s before using f = 1/T.'], q:'One cycle is 4.0 cm wide and the time-base is 0.50 ms cm⁻¹. Find the frequency. [2]', a:'T = 4.0 × 0.50 × 10⁻³ = 2.0 × 10⁻³ s [1]. f = 1/T = 500 Hz [1].'},
+ {u:['The time-base is a setting of the <b>CRO</b>, not a property of the sound.'], q:'A 2.0 kHz signal must show one cycle in 5.0 divisions. What time-base is needed?', a:'T = 1/2000 = 5.0 × 10⁻⁴ s. Time-base = 5.0 × 10⁻⁴/5.0 = 1.0 × 10⁻⁴ s per division (0.10 ms per division).'},
+ {u:['Amplitude = centre line to peak.', 'Peak to trough is <b>twice</b> the amplitude.'], q:'The peak is 2.8 cm above the centre line and the y-gain is 0.20 V cm⁻¹. Find the amplitude. [1]', a:'2.8 × 0.20 = 0.56 V.'},
+ {u:['Loudness changes the <b>height</b>. Frequency changes the <b>width</b>.', 'Height ∝ √intensity.'], q:'The intensity of the sound is reduced to one quarter and the frequency is the same. Describe the new trace. [3]', a:'The period is the same as before [1]. The trace is still a sinusoidal wave, with a smaller, constant amplitude [1]. The height of the peak is halved [1].'}
+];
+// ---------------- the step player (ids start with g_ so that it never touches the older code of the page)
+const G = i => document.getElementById('g_' + i), sc = G('scene');
+let rate = 1, k = 0, t = 0, tk = 0, paused = reduce, auto = false, last = performance.now(), val = {}, pick = {}, seen = true;
+new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(sc);
+function fit(c){ const r = c.getBoundingClientRect(), d = devicePixelRatio || 1, W = Math.round(r.width*d), H = Math.round(r.height*d); if (c.width !== W || c.height !== H){ c.width = W; c.height = H; } const g = c.getContext('2d'); g.setTransform(d,0,0,d,0,0); return [g, r.width, r.height]; }
+G('dots').innerHTML = S.map(() => '<i></i>').join('');
+const ctx = () => ({t, tk, v: val[k] ?? (S[k].s ? S[k].s.v : 0), b: pick[k] ?? (S[k].b ? S[k].b[0][0] : '')});
+function live(){ const s = S[k], f = s.fx ? s.fx(ctx()) : ''; G('fx').hidden = !f; if (G('fx').innerHTML !== f) G('fx').innerHTML = f; G('st').innerHTML = typeof s.t === 'function' ? s.t(ctx()) : s.t; }
+function ui(){
+  const s = S[k], c = ctx(), L = LEARN[k];
+  G('sh').textContent = (k + 1) + '. ' + s.h; [...G('dots').children].forEach((d, i) => d.classList.toggle('on', i <= k));
+  G('back').disabled = k === 0; G('next').disabled = k === S.length - 1;
+  G('pause').textContent = paused ? 'Play' : 'Pause'; G('pause').setAttribute('aria-pressed', paused);
+  G('slow').textContent = rate === 1 ? 'Slow motion' : rate === .5 ? 'Slow: ½ speed' : 'Slow: ¼ speed'; G('slow').classList.toggle('on', rate < 1); G('slow').setAttribute('aria-pressed', rate < 1);
+  G('auto').textContent = auto ? 'Stop watching' : 'Watch all steps'; G('auto').classList.toggle('on', auto); G('auto').setAttribute('aria-pressed', auto);
+  if (G('learn').dataset.k !== String(k)){ G('learn').dataset.k = k; G('learn').innerHTML = '<section><h3>What to understand</h3><ul>' + L.u.map(x => '<li>' + x + '</li>').join('') + '</ul></section><section><h3>What questions usually ask</h3><p>' + L.q + '</p><details><summary>Show answer</summary><p>' + L.a + '</p></details></section>'; }
+  let h = ''; if (s.b) h += '<div class="btns">' + s.b.map(([v, l]) => '<button data-b="' + v + '" aria-pressed="' + (c.b === v) + '"' + (c.b === v ? ' class="on"' : '') + '>' + l + '</button>').join('') + '</div>';
+  if (s.s) h += '<label for="g_sl">' + s.s.l + '<span id="g_slo"></span></label><input type="range" id="g_sl" min="' + s.s.a + '" max="' + s.s.z + '" step="' + s.s.d + '" value="' + c.v + '">';
+  G('ctl').innerHTML = h; G('ctl').hidden = !h; if (s.s) G('slo').textContent = s.s.f(c.v); live();
+}
+function go(i){ k = Math.max(0, Math.min(S.length - 1, i)); t = 0; tk = 0; ui(); }
+G('ctl').addEventListener('input', e => { if (e.target.id !== 'g_sl') return; val[k] = +e.target.value; if (auto){ auto = false; G('auto').textContent = 'Watch all steps'; G('auto').classList.remove('on'); } G('slo').textContent = S[k].s.f(val[k]); live(); });
+G('ctl').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (b){ pick[k] = b.dataset.b; auto = false; ui(); } });
+G('back').onclick = () => { auto = false; go(k - 1); }; G('next').onclick = () => { auto = false; go(k + 1); };
+G('pause').onclick = () => { paused = !paused; if (paused) auto = false; ui(); };
+G('slow').onclick = () => { rate = rate === 1 ? .5 : rate === .5 ? .25 : 1; ui(); };
+G('auto').onclick = () => { auto = !auto; if (auto){ paused = false; go(k === S.length - 1 ? 0 : k); } else ui(); };
+function paint(){ const [g, w, h] = fit(sc); g.clearRect(0, 0, w, h); S[k].draw(g, w, h, ctx()); }
+addEventListener('g_draw', e => { t = tk = e.detail; paint(); });      // used by the test run only
+function frame(now){ const dt = Math.min(.05, (now - last)/1000); last = now; if (!paused){ t += dt*rate; tk += dt*rate; if (auto && tk > (S[k].dur || 15)){ if (k < S.length - 1) go(k + 1); else { auto = false; ui(); } } } if (seen) paint(); requestAnimationFrame(frame); }
+go(0); requestAnimationFrame(frame);
 }
 </script>
 </body>

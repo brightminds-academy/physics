@@ -16,7 +16,7 @@ p{margin:0 0 8px;max-width:72ch}
 .sub{color:#55608f}
 .stage{background:#12205a;border-radius:16px;margin-top:14px;padding-bottom:10px}
 #scene{display:block;width:100%;height:clamp(260px,36vw,380px)}
-.cap{color:#a9c4d6;font-size:15px;padding:0 14px;margin:6px 0 0;max-width:none}
+.cap{color:#c3cdf5;font-size:15px;padding:0 14px;margin:6px 0 0;max-width:none}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;margin-top:18px}
 @media(max-width:860px){.row2{grid-template-columns:minmax(0,1fr)}}
 .card{background:#fff;border:1px solid #d5dbf3;border-radius:16px;padding:16px}
@@ -51,6 +51,38 @@ h1,h2{color:#2A2A90}
 .warn b{color:#b3121f}
 .warn ul{margin:4px 0 0;padding-left:20px}
 .brand{display:block;height:44px;width:auto;margin:0 0 12px}
+#lesson{padding-bottom:16px}
+#g_scene{display:block;width:100%;height:clamp(300px,40vw,420px)}
+.say{padding:0 16px;color:#eef2ff;min-height:7.2em}
+.say h2{color:#fff;margin:8px 0 4px}
+.say p{color:#dbe3ff;font-size:16.5px;max-width:none;margin:0}
+.dots{display:flex;gap:6px;padding:10px 16px 0;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:#3a4c9c}
+.dots i.on{background:#fff}
+.ctl{padding:4px 16px 0;color:#eef2ff}
+.ctl label{display:flex;justify-content:space-between;gap:10px;margin:6px 0 0}
+.ctl input[type=range]{width:100%;height:44px;min-height:44px;padding:0;border:0;background:transparent;accent-color:#9db4ff}
+.ctl .btns{margin-top:4px}
+.fx{margin:10px 16px 0;background:#fff;color:#1a1f4d;border-radius:12px;padding:10px 14px;line-height:1.9;font-size:17px}
+.fx b{font-family:Outfit,Inter,sans-serif;font-size:19px;color:#2A2A90}
+.fx .big{font:600 24px Outfit,Inter,sans-serif;color:#2A2A90}
+button:disabled{opacity:.4;cursor:default}
+.pq .pc{font-size:13px;color:#55608f}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:3px 2px;white-space:nowrap}
+.fr span{padding:0 4px}
+.fr span+span{border-top:1.6px solid currentColor}
+.warn li b{font:inherit;font-weight:700}
+#g_scene{height:clamp(320px,40vw,420px)}
+.learn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px;margin:12px 16px 0}
+.learn section{background:#fff;color:#1a1f4d;border-radius:12px;padding:12px 14px}
+.learn h3{font:600 16px Outfit,Inter,sans-serif;color:#3f51c8;margin:0 0 4px}
+.learn ul{margin:0;padding-left:20px;font-size:15.5px}
+.learn p{font-size:15.5px;margin:0}
+.learn details{margin-top:8px}
+.learn summary{min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #2A2A90;border-radius:10px;font-weight:600;color:#2A2A90;cursor:pointer;list-style:none}
+.learn summary::-webkit-details-marker{display:none}
+.learn summary:focus-visible{outline:3px solid #3f51c8;outline-offset:2px}
+.learn details p{margin-top:8px;background:#e3e8fb;border-radius:8px;padding:8px 10px}
 </style>
 </head>
 <body>
@@ -59,7 +91,29 @@ h1,h2{color:#2A2A90}
  <h1>Doppler effect lab</h1>
  <p class="sub">A source of sound moves while it sends out waves. Each wavefront spreads out from the point where the source was when it was sent, so the fronts bunch up in front and spread out behind. Set up any question below: the picture uses your speeds, and the working is written out like a mark scheme.</p>
 
- <div class="stage">
+ <div class="stage" id="lesson">
+  <div class="btns" style="padding:10px 12px 10px;margin:0">
+   <button id="g_pause" aria-pressed="false">Pause</button>
+   <button id="g_slow" aria-pressed="false">Slow motion</button>
+   <button id="g_back">◀ Back</button>
+   <button id="g_next" class="hot" style="border-color:#9db4ff">Next ▶</button>
+   <button id="g_auto" aria-pressed="false">Watch all steps</button>
+  </div>
+  <canvas id="g_scene" aria-label="Moving picture for this step"></canvas>
+  <div class="dots" id="g_dots" aria-hidden="true"></div>
+  <div class="say" aria-live="polite"><h2 id="g_sh"></h2><p id="g_st"></p></div>
+  <div class="ctl" id="g_ctl" hidden></div>
+  <div class="fx" id="g_fx" hidden></div>
+  <div class="learn" id="g_learn"></div>
+ </div>
+
+ <h2 style="margin-top:26px">Your question, in motion</h2>
+ <p class="sub">This picture uses the numbers you type below, or a past-paper question that you load.</p>
+ <div class="stage" id="mystage">
+  <div class="btns" style="padding:10px 12px 0;margin:0">
+   <button id="pause" aria-pressed="false">Pause</button>
+   <button id="slow" aria-pressed="false">Slow motion</button>
+  </div>
   <canvas id="scene" aria-label="Top view: a moving source sending out circular wavefronts, with an observer in front and an observer behind"></canvas>
   <p class="cap" id="cap"></p>
  </div>
@@ -209,7 +263,7 @@ function out(W, p){
 // ---------------- moving picture (top view). Real speeds are scaled; the ratio vₛ/v is kept.
 const sc = $('scene');
 function fit(c){ const r = c.getBoundingClientRect(), d = devicePixelRatio || 1, W = Math.round(r.width*d), H = Math.round(r.height*d); if (c.width !== W || c.height !== H){ c.width = W; c.height = H; } const g = c.getContext('2d'); g.setTransform(d,0,0,d,0,0); return [g, r.width, r.height]; }
-let t = 0, last = performance.now(), fronts = [], lastEmit = -1;
+let t = 0, last = performance.now(), fronts = [], lastEmit = -1, paused = reduce, rate = 1;
 const C = 90, PER = 0.42;                          // wavefront speed on screen (px/s) and time between fronts (s)
 function drawScene(dt){
   const [g, w, h] = fit(sc); g.clearRect(0,0,w,h);
@@ -221,16 +275,16 @@ function drawScene(dt){
   if (t - lastEmit >= PER){ fronts.push({x: xs, t0: t}); lastEmit = t; }
   fronts = fronts.filter(f => (t - f.t0)*C < w);
   g.lineWidth = 2;
-  fronts.forEach(f => { const r = (t - f.t0)*C; g.strokeStyle = 'rgba(95,211,230,' + Math.max(0.15, 1 - r/(w*0.7)) + ')'; g.beginPath(); g.arc(f.x, cy, r, 0, 7); g.stroke(); });
+  fronts.forEach(f => { const r = (t - f.t0)*C; g.strokeStyle = 'rgba(127,155,255,' + Math.max(0.15, 1 - r/(w*0.7)) + ')'; g.beginPath(); g.arc(f.x, cy, r, 0, 7); g.stroke(); });
   // observers
   const obs = (x, lab, f, col) => { g.fillStyle = col; g.beginPath(); g.arc(x, cy, 9, 0, 7); g.fill(); g.font = '600 14px Inter, Arial, sans-serif'; const a = lab, b = isFinite(f) ? 'hears ' + sf(f) + ' Hz' : ''; const at = t => Math.min(w - g.measureText(t).width - 8, Math.max(8, x - g.measureText(t).width/2)); g.fillText(a, at(a), cy + 32); g.font = '13px Inter, Arial, sans-serif'; g.fillText(b, at(b), cy + 50); };
-  obs(w - 26, 'observer in front', view.ft, '#7dffaf');
-  obs(26, 'observer behind', view.fa, '#ffd166');
+  obs(w - 26, 'observer in front', view.ft, '#a9bbff');
+  obs(26, 'observer behind', view.fa, '#ffffff');
   // source
-  g.fillStyle = '#ffb347'; g.beginPath(); g.arc(xs, cy, 11, 0, 7); g.fill();
-  if (view.ratio > 0){ g.strokeStyle = '#ffb347'; g.lineWidth = 3; g.beginPath(); g.moveTo(xs + 16, cy); g.lineTo(xs + 46, cy); g.stroke(); g.beginPath(); g.moveTo(xs + 52, cy); g.lineTo(xs + 42, cy - 6); g.lineTo(xs + 42, cy + 6); g.fillStyle = '#ffb347'; g.fill(); }
-  g.font = '600 14px Inter, Arial, sans-serif'; g.fillStyle = '#ffb347'; g.fillText('source' + (isFinite(view.fs) ? ' (' + sf(view.fs) + ' Hz)' : ''), xs - 40, cy - 22);
-  g.font = '13px Inter, Arial, sans-serif'; g.fillStyle = '#a9c4d6';
+  g.fillStyle = '#ffffff'; g.beginPath(); g.arc(xs, cy, 11, 0, 7); g.fill();
+  if (view.ratio > 0){ g.strokeStyle = '#ffffff'; g.lineWidth = 3; g.beginPath(); g.moveTo(xs + 16, cy); g.lineTo(xs + 46, cy); g.stroke(); g.beginPath(); g.moveTo(xs + 52, cy); g.lineTo(xs + 42, cy - 6); g.lineTo(xs + 42, cy + 6); g.fillStyle = '#ffffff'; g.fill(); }
+  g.font = '600 14px Inter, Arial, sans-serif'; g.fillStyle = '#ffffff'; g.fillText('source' + (isFinite(view.fs) ? ' (' + sf(view.fs) + ' Hz)' : ''), xs - 40, cy - 22);
+  g.font = '13px Inter, Arial, sans-serif'; g.fillStyle = '#c3cdf5';
   g.fillText('vₛ : v = ' + sf(view.trueRatio ?? view.ratio, 2) + ' : 1' + ((view.trueRatio ?? 0) > view.ratio ? '  (drawn at 0.85 : 1 to fit)' : '  (drawn in this ratio)'), 14, 20);
 }
 let lastEmitT = 0;
@@ -238,7 +292,7 @@ function cap(){
   const r = view.ratio;
   $('cap').textContent = r > 0 ? 'In front, the wavefronts are closer together (shorter wavelength), so more arrive each second: higher frequency. Behind, they are further apart: lower frequency. The speed of the sound itself does not change.' : 'The source is not moving: the fronts are evenly spaced and both observers hear the source frequency.';
 }
-function frame(now){ const dt = Math.min(.05, (now - last)/1000); last = now; if (!reduce) t += dt; else t += 0; drawScene(dt); requestAnimationFrame(frame); }
+function frame(now){ const dt = Math.min(.05, (now - last)/1000); last = now; if (!paused) t += dt*rate; drawScene(dt); requestAnimationFrame(frame); }
 
 // ---------------- question reader (rules, no AI): it fills the boxes; you check them
 function readQuestion(raw){
@@ -294,10 +348,13 @@ const PP = [
 $('pp').innerHTML = PP.map((p, i) => '<div class="pq"><div class="ref">' + p.r + '</div><p>' + p.q + '</p><div class="btns"><button class="hot" data-load="' + i + '">Load</button><button data-key="' + i + '">Show answer</button></div><p class="key" id="k' + i + '" hidden>' + p.k + '</p></div>').join('');
 
 // ---------------- events
+$('pause').onclick = () => { paused = !paused; $('pause').textContent = paused ? 'Play' : 'Pause'; $('pause').setAttribute('aria-pressed', paused); };
+$('pause').textContent = paused ? 'Play' : 'Pause'; $('pause').setAttribute('aria-pressed', paused);
+$('slow').onclick = () => { rate = rate === 1 ? .5 : rate === .5 ? .25 : 1; $('slow').textContent = rate === 1 ? 'Slow motion' : rate === .5 ? 'Slow: ½ speed' : 'Slow: ¼ speed'; $('slow').classList.toggle('on', rate < 1); $('slow').setAttribute('aria-pressed', rate < 1); };
 function load(s){ st = Object.assign(DEF(), JSON.parse(JSON.stringify(s))); fronts = []; toForm(); }
 $('pp').onclick = e => {
   const L = e.target.closest('[data-load]'), K = e.target.closest('[data-key]');
-  if (L){ load(PP[+L.dataset.load].s); $('found').innerHTML = ''; scrollTo({top:0, behavior: reduce ? 'auto' : 'smooth'}); }
+  if (L){ load(PP[+L.dataset.load].s); $('found').innerHTML = ''; $('mystage').scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'start'}); }
   if (K){ $('k' + K.dataset.key).hidden = false; K.hidden = true; }
 };
 ['fs','fo','v','vs','dir','mode'].forEach(id => $(id).addEventListener('input', () => { const mm = st.mode; fromForm(); st.note = ''; if (mm !== st.mode) toForm(); else solve(); }));
@@ -311,6 +368,122 @@ $('clear').onclick = () => { $('qtext').value = ''; $('found').innerHTML = ''; }
 window.claude?.hot?.snapshot?.(() => ({st, q: $('qtext').value}));
 const start = d => { if (d && d.st) { st = d.st; $('qtext').value = d.q || ''; } toForm(); requestAnimationFrame(frame); };
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+<script>
+{
+const $ = i => document.getElementById(i);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SUP = {'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const sup = e => String(e).split('').map(c => SUP[c]).join('');
+function sf(x, n = 3){
+  if (!isFinite(x)) return '—'; if (x === 0) return '0';
+  const e = Math.floor(Math.log10(Math.abs(x)));
+  if (e >= 5 || e <= -4){ let m = +(x/10**e).toFixed(n-1), ee = e; if (Math.abs(m) >= 10){ m /= 10; ee++; } return m.toFixed(n-1) + ' × 10' + sup(ee); }
+  if (e >= n) return String(+x.toPrecision(n));
+  return x.toPrecision(n).replace(/e\+?(-?\d+)/, (_, p) => ' × 10' + sup(p));
+}
+function num(s){
+  if (s == null) return NaN; s = String(s).trim().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, c => ({'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-'})[c]);
+  s = s.replace(/[×x]\s*10\s*\^?\s*([−-]?\d+)/i, 'e$1').replace(/−/g, '-').replace(/\s+/g, '').replace(/(\d),(?=\d{3}(\D|$))/g, '$1');
+  const f = s.match(/^(-?\d*\.?\d+)\/(\d*\.?\d+)$/); if (f) return +f[1] / +f[2];
+  return s === '' ? NaN : +s;
+}
+const fr = (a, b) => '<span class="fr"><span>' + a + '</span><span>' + b + '</span></span>';
+const LENU = {'m':1, 'cm':0.01, 'mm':1e-3, 'μm':1e-6, 'nm':1e-9}, FU = {'Hz':1, 'kHz':1e3, 'MHz':1e6, 'GHz':1e9, 'THz':1e12}, VU = {'m s⁻¹':1, 'cm s⁻¹':0.01}, TU = {'s':1, 'ms':1e-3, 'μs':1e-6};
+// ---------------- drawing helpers (logo blues only)
+const C = {pale:'#dbe3ff', soft:'#a9bbff', line:'#7f9bff', mid:'#5573ee', dim:'#8290cc', grid:'#34479b', white:'#ffffff'};
+const F = (g, s = 13, b = 600) => { g.font = b + ' ' + s + 'px Inter, Arial, sans-serif'; };
+function txt(g, s, x, y, col = C.pale, size = 13, al = 'left', W = 1e9){ F(g, size); g.fillStyle = col; const w = g.measureText(s).width; let X = al === 'center' ? x - w/2 : al === 'right' ? x - w : x; X = Math.max(4, Math.min(W - w - 4, X)); g.fillText(s, X, y); return w; }
+function seg(g, x1, y1, x2, y2, col = C.pale, lw = 2, dash){ g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash || []); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.setLineDash([]); }
+function arr(g, x1, y1, x2, y2, col = C.white, lw = 2, hd = 9){ seg(g, x1, y1, x2, y2, col, lw); const a = Math.atan2(y2 - y1, x2 - x1); g.fillStyle = col; g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - hd*Math.cos(a - .42), y2 - hd*Math.sin(a - .42)); g.lineTo(x2 - hd*Math.cos(a + .42), y2 - hd*Math.sin(a + .42)); g.fill(); }
+function both(g, x1, y1, x2, y2, col = C.white, lw = 1.6){ const mx = (x1 + x2)/2, my = (y1 + y2)/2; arr(g, mx, my, x1, y1, col, lw, 7); arr(g, mx, my, x2, y2, col, lw, 7); }
+function dimH(g, x1, x2, y, lab, W, below){ both(g, x1, y, x2, y); txt(g, lab, (x1 + x2)/2, below ? y + 16 : y - 6, C.white, 13, 'center', W); }
+function curve(g, x0, x1, fn, col, lw = 3, dash){ g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash || []); g.beginPath(); for (let x = x0; x <= x1 + .01; x += 2){ const y = fn(x); x === x0 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); g.setLineDash([]); }
+function dot(g, x, y, r = 6, col = C.white){ g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+// ---------------- state of the solver
+let st = {mode:'', vals:{}, note:''};
+const unitOf = k => (st.vals[k] && st.vals[k].u) || Object.keys(Q[k].u || {'':1})[0];
+const raw = k => (st.vals[k] && st.vals[k].v) || '';
+const si = k => { const v = num(raw(k)); return isFinite(v) ? v * (Q[k].u ? Q[k].u[unitOf(k)] : 1) : NaN; };
+const has = k => isFinite(si(k));
+const given = k => { const r = raw(k).trim(), u = unitOf(k); return (/e/i.test(r) ? sf(num(r), 2) : r) + (u && u !== '°' ? ' ' + u : u); };
+function best(x, U){                                   // a length or frequency in a friendly unit
+  const L = Object.entries(U).filter(([u]) => u !== 'cm' || (x >= .01 && x < 1)).sort((a, b) => b[1] - a[1]);
+  const p = L.find(([u, f]) => Math.abs(x)/f >= 0.9999) || L[L.length - 1]; return sf(x/p[1]) + ' ' + p[0];
+}
+const ansU = (k, x) => { const a = sf(x/Q[k].u[unitOf(k)]) + ' ' + unitOf(k); if (st.vals[k] && st.vals[k].u) return a; const b = best(x, Q[k].u); return a === b ? a : a + ' (= ' + b + ')'; };
+// ---------------- a wave field on a grid: re + i·im at every cell, animated as Re(U e^(−iωt)); values from adding wavelets, not drawn by hand
+function field(nx, ny, fn){ const a = new Float32Array(nx*ny), b = new Float32Array(nx*ny); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++){ const u = fn((i + .5)/nx, (j + .5)/ny); a[j*nx + i] = u[0]; b[j*nx + i] = u[1]; } const c = document.createElement('canvas'); c.width = nx; c.height = ny; return {nx, ny, a, b, c, im:c.getContext('2d').createImageData(nx, ny)}; }
+function showField(g, f, x, y, w, h, ph, gain = 1, keep = 1){ const C0 = Math.cos(ph), S0 = Math.sin(ph), d = f.im.data; for (let i = 0; i < f.a.length; i++){ let v = gain*(f.a[i]*C0 + f.b[i]*S0); v = Math.max(-1, Math.min(1, v))*.5 + .5; d[4*i] = 18 + v*190; d[4*i + 1] = 32 + v*185; d[4*i + 2] = 90 + v*165; d[4*i + 3] = 255; } f.c.getContext('2d').putImageData(f.im, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(f.c, x, y, w, h); }
+const cache = {}; const memo = (key, make) => { if (!cache[key]){ const K = Object.keys(cache); if (K.length > 14) delete cache[K[0]]; cache[key] = make(); } return cache[key]; };
+const lab = (g, s, x, y, col, size, al, W) => { F(g, size); const w = g.measureText(s).width, X = Math.max(4, Math.min(W - w - 4, al === 'center' ? x - w/2 : x - w)); g.save(); g.lineJoin = 'round'; g.lineWidth = 6; g.strokeStyle = '#12205a'; g.strokeText(s, X, y); g.restore(); g.fillStyle = col; g.fillText(s, X, y); };
+// every wavefront is a circle centred on the place where the source was when that front was sent
+const PER = .5, sp = w => Math.min(92, w*.16);                         // time between two fronts (s) and speed of the fronts (px/s) on the screen
+const pos = (T, w, r) => r ? w*.18 + r*sp(w)*T : w*.5, span = (w, r) => r ? w*.55/(r*sp(w)) : 1e9;
+function scene(g, w, h, t, r, o = {}){                                  // r = source speed ÷ wave speed
+  const SP = sp(w), cy = o.cy || h*.45, D = span(w, r), T = r ? t % D : t + 20, now = T, xs = pos(now, w, r);
+  const list = []; for (let n = Math.ceil((r ? -16 : T - 12)/PER); n*PER <= now; n++){ const te = n*PER, x = pos(te, w, r), R = (T - te)*sp(w); if (R > 1 && R < w*2) list.push([x, R, te]); }
+  g.save(); g.beginPath(); g.rect(0, 0, w, o.bottom || h); g.clip(); list.forEach(([x, R]) => { g.strokeStyle = 'rgba(127,155,255,' + Math.max(.22, 1 - R/(w*.75)) + ')'; g.lineWidth = 2.2; g.beginPath(); g.arc(x, cy, R, 0, 7); g.stroke(); }); g.restore();
+  dot(g, xs, cy, 10); if (r) arr(g, xs + 14, cy, xs + 50, cy, C.white, 3); lab(g, 'source', xs, cy - 20, C.white, 13, 'center', w);
+  return {xs, cy, T, list, now};
+}
+function ears(g, w, B, a, b){ [[w - 22, a, 1], [22, b, -1]].forEach(([x, lab]) => { const hit = B.list.some(([X, R]) => { const d = R - Math.abs(x - X); return d >= 0 && d < sp(w)*.13; }); dot(g, x, B.cy, hit ? 15 : 9, hit ? C.white : C.soft); txt(g, lab, x, B.cy + 36, C.pale, 13, x > w/2 ? 'right' : 'left', w); }); }
+const FS = 500, V0 = 340;
+const S = [
+ {h:'The source stands still', t:'A source sends out wavefronts at equal times. Each front spreads out in a circle at the speed of sound. The circles are <b>evenly spaced</b>, so observers on both sides hear the same frequency as the source.',
+  draw(g, w, h, {t}){ const B = scene(g, w, h, t, 0); ears(g, w, B, 'observer', 'observer'); txt(g, 'an observer flashes when a front arrives', w/2, h - 14, C.pale, 12, 'center', w); }},
+ {h:'The source moves', dur:16, t:'Now the source moves while it sends out the fronts. Each circle is centred on the place where the source <b>was</b>. In front the fronts are <b>closer together</b> (shorter wavelength). Behind they are <b>further apart</b> (longer wavelength).',
+  draw(g, w, h, {t}){ const r = .4, B = scene(g, w, h, t, r), F = B.list.map(([x, R]) => x + R).filter(x => x > B.xs + 56 && x < w - 8).sort((a, b) => a - b), K = B.list.map(([x, R]) => x - R).filter(x => x < B.xs - 16 && x > 8).sort((a, b) => b - a), y = B.cy + h*.3; if (F.length > 1){ [F[0], F[1]].forEach(x => seg(g, x, B.cy, x, y + 6, C.white, 1, [3, 4])); both(g, F[0], y, F[1], y); txt(g, 'short λ', (F[0] + F[1])/2, y + 22, C.white, 14, 'center', w); } if (K.length > 1){ [K[0], K[1]].forEach(x => seg(g, x, B.cy, x, y + 6, C.white, 1, [3, 4])); both(g, K[1], y, K[0], y); txt(g, 'long λ', (K[0] + K[1])/2, y + 22, C.white, 14, 'center', w); } }},
+ {h:'What each observer hears', dur:18, t:'The fronts travel at the <b>same speed</b> in all directions. In front, more fronts arrive each second: a <b>higher</b> frequency. Behind, fewer arrive each second: a <b>lower</b> frequency. Count the flashes. This is the <b>Doppler effect</b>.',
+  draw(g, w, h, {t}){ const B = scene(g, w, h, t, .4); ears(g, w, B, 'higher frequency', 'lower frequency'); txt(g, 'an observer flashes when a front arrives', w/2, h - 14, C.pale, 12, 'center', w); }},
+ {h:'The formula', t:'The source frequency is 500 Hz and the speed of sound is 340 m s⁻¹. Make the source faster and see both frequencies change. Use <b>−</b> when the source comes <b>towards</b> the observer and <b>+</b> when it moves <b>away</b>.',
+  s:{l:'Speed of the source ', a:0, z:160, d:10, v:60, f:v => v + ' m s⁻¹'}, fx:({v}) => 'f<sub>o</sub> = ' + fr('f<sub>s</sub> v', 'v ± v<sub>s</sub>') + '<br>towards: ' + fr('500 × 340', '340 − ' + v) + ' = <b>' + sf(FS*V0/(V0 - v)) + ' Hz</b><br>away: ' + fr('500 × 340', '340 + ' + v) + ' = <b>' + sf(FS*V0/(V0 + v)) + ' Hz</b>',
+  draw(g, w, h, {t, v}){ const B = scene(g, w, h, t, v/V0); ears(g, w, B, sf(FS*V0/(V0 - v)) + ' Hz', sf(FS*V0/(V0 + v)) + ' Hz'); txt(g, 'speeds drawn in the correct ratio', w/2, h - 14, C.pale, 12, 'center', w); }},
+ {h:'Going past', dur:18, t:'A car with a 500 Hz horn drives past you at 34 m s⁻¹. While it comes towards you at a steady speed you hear a <b>steady, higher</b> note. As it passes, the note <b>drops</b>. As it goes away you hear a <b>steady, lower</b> note.',
+  fx:() => 'towards: ' + fr('500 × 340', '340 − 34') + ' = <b>556 Hz</b> &nbsp;&nbsp; away: ' + fr('500 × 340', '340 + 34') + ' = <b>455 Hz</b> &nbsp;&nbsp; change = <b>101 Hz</b>',
+  draw(g, w, h, {t}){ const u = Math.min(1, (t % 11)/9), y = h*.2, O = w/2, x = 20 + (w - 40)*u, b = w*.035, fo = X => { const d = O - X, c = d/Math.hypot(d, b); return FS*V0/(V0 - 34*c); }; seg(g, 8, y + 14, w - 8, y + 14, C.grid, 3); g.fillStyle = C.white; g.fillRect(x - 20, y - 8, 40, 16); g.fillRect(x - 11, y - 18, 22, 12); dot(g, x - 11, y + 10, 5); dot(g, x + 11, y + 10, 5); if (u < 1) arr(g, x + 26, y, x + 56, y, C.soft, 3); dot(g, O, y + 38, 9, C.soft); txt(g, 'you', O + 14, y + 43, C.white, 14);
+   const gx = 54, gw = w - gx - 12, y0 = h*.9, y1 = h*.48, Y = f => y0 - (f - 440)/(570 - 440)*(y0 - y1), X = q => gx + q*gw; arr(g, gx, y0, gx, y1 - 14, C.soft, 1.5); arr(g, gx, y0, w - 8, y0, C.soft, 1.5); txt(g, 'frequency heard / Hz', gx + 6, y1 - 8, C.pale, 12); txt(g, 'time', w - 10, y0 + 17, C.pale, 12, 'right', w); [[556, '556'], [500, '500'], [455, '455']].forEach(([f, l]) => { seg(g, gx, Y(f), w - 12, Y(f), C.grid, 1, [4, 5]); txt(g, l, gx - 6, Y(f) + 4, C.pale, 12, 'right'); });
+   curve(g, gx, X(u), q => Y(fo(20 + (w - 40)*(q - gx)/gw)), C.line, 3.5); dot(g, X(u), Y(fo(x)), 6); }}
+];
+const LEARN = [
+ {u:['Distance between two fronts = one wavelength.', 'Nothing is changed when the source is at rest: f<sub>o</sub> = f<sub>s</sub>.'], q:'A siren of 600 Hz is at rest. What frequency does a stationary observer hear?', a:'600 Hz. With no relative motion there is no Doppler effect.'},
+ {u:['The fronts bunch up in front because the source <b>follows</b> them.', 'The <b>speed of sound does not change</b>. Only λ changes.'], q:'Explain why the sound waves in front of a moving source have a shorter wavelength.', a:'The source moves forward between sending one wavefront and the next, so the distance between the wavefronts in front of it is smaller.'},
+ {u:['Towards: higher f. Away: lower f.', 'v = fλ with v the same, so shorter λ means higher f.'], q:'The frequency heard is lower than the frequency of the source. What does this tell you?', a:'The source is moving away from the observer.'},
+ {u:['Towards: minus on the bottom, so the answer must be <b>bigger</b> than f<sub>s</sub>. Use this as a check.', 'In this course the observer is always at rest.'], q:'A source of 800 Hz moves at 25 m s⁻¹ towards a stationary observer. The speed of sound is 340 m s⁻¹. Find the frequency heard.', a:'f = 800 × 340/(340 − 25) = 863 Hz (860 Hz to 2 s.f.).'},
+ {u:['At a steady speed the note is <b>steady</b> before and after. It does not keep rising.', 'If the note rises while the source moves away, the source is slowing down.'], q:'The source moves away from you at a speed that is decreasing. Describe what you hear.', a:'The frequency is lower than the source frequency, but it increases towards the source frequency as the source slows down.'}
+];
+// ---------------- the step player (ids start with g_ so that it never touches the older code of the page)
+const G = i => document.getElementById('g_' + i), sc = G('scene');
+let rate = 1, k = 0, t = 0, tk = 0, paused = reduce, auto = false, last = performance.now(), val = {}, pick = {}, seen = true;
+new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(sc);
+function fit(c){ const r = c.getBoundingClientRect(), d = devicePixelRatio || 1, W = Math.round(r.width*d), H = Math.round(r.height*d); if (c.width !== W || c.height !== H){ c.width = W; c.height = H; } const g = c.getContext('2d'); g.setTransform(d,0,0,d,0,0); return [g, r.width, r.height]; }
+G('dots').innerHTML = S.map(() => '<i></i>').join('');
+const ctx = () => ({t, tk, v: val[k] ?? (S[k].s ? S[k].s.v : 0), b: pick[k] ?? (S[k].b ? S[k].b[0][0] : '')});
+function live(){ const s = S[k], f = s.fx ? s.fx(ctx()) : ''; G('fx').hidden = !f; if (G('fx').innerHTML !== f) G('fx').innerHTML = f; G('st').innerHTML = typeof s.t === 'function' ? s.t(ctx()) : s.t; }
+function ui(){
+  const s = S[k], c = ctx(), L = LEARN[k];
+  G('sh').textContent = (k + 1) + '. ' + s.h; [...G('dots').children].forEach((d, i) => d.classList.toggle('on', i <= k));
+  G('back').disabled = k === 0; G('next').disabled = k === S.length - 1;
+  G('pause').textContent = paused ? 'Play' : 'Pause'; G('pause').setAttribute('aria-pressed', paused);
+  G('slow').textContent = rate === 1 ? 'Slow motion' : rate === .5 ? 'Slow: ½ speed' : 'Slow: ¼ speed'; G('slow').classList.toggle('on', rate < 1); G('slow').setAttribute('aria-pressed', rate < 1);
+  G('auto').textContent = auto ? 'Stop watching' : 'Watch all steps'; G('auto').classList.toggle('on', auto); G('auto').setAttribute('aria-pressed', auto);
+  if (G('learn').dataset.k !== String(k)){ G('learn').dataset.k = k; G('learn').innerHTML = '<section><h3>What to understand</h3><ul>' + L.u.map(x => '<li>' + x + '</li>').join('') + '</ul></section><section><h3>What questions usually ask</h3><p>' + L.q + '</p><details><summary>Show answer</summary><p>' + L.a + '</p></details></section>'; }
+  let h = ''; if (s.b) h += '<div class="btns">' + s.b.map(([v, l]) => '<button data-b="' + v + '" aria-pressed="' + (c.b === v) + '"' + (c.b === v ? ' class="on"' : '') + '>' + l + '</button>').join('') + '</div>';
+  if (s.s) h += '<label for="g_sl">' + s.s.l + '<span id="g_slo"></span></label><input type="range" id="g_sl" min="' + s.s.a + '" max="' + s.s.z + '" step="' + s.s.d + '" value="' + c.v + '">';
+  G('ctl').innerHTML = h; G('ctl').hidden = !h; if (s.s) G('slo').textContent = s.s.f(c.v); live();
+}
+function go(i){ k = Math.max(0, Math.min(S.length - 1, i)); t = 0; tk = 0; ui(); }
+G('ctl').addEventListener('input', e => { if (e.target.id !== 'g_sl') return; val[k] = +e.target.value; if (auto){ auto = false; G('auto').textContent = 'Watch all steps'; G('auto').classList.remove('on'); } G('slo').textContent = S[k].s.f(val[k]); live(); });
+G('ctl').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (b){ pick[k] = b.dataset.b; auto = false; ui(); } });
+G('back').onclick = () => { auto = false; go(k - 1); }; G('next').onclick = () => { auto = false; go(k + 1); };
+G('pause').onclick = () => { paused = !paused; if (paused) auto = false; ui(); };
+G('slow').onclick = () => { rate = rate === 1 ? .5 : rate === .5 ? .25 : 1; ui(); };
+G('auto').onclick = () => { auto = !auto; if (auto){ paused = false; go(k === S.length - 1 ? 0 : k); } else ui(); };
+function paint(){ const [g, w, h] = fit(sc); g.clearRect(0, 0, w, h); S[k].draw(g, w, h, ctx()); }
+addEventListener('g_draw', e => { t = tk = e.detail; paint(); });      // used by the test run only
+function frame(now){ const dt = Math.min(.05, (now - last)/1000); last = now; if (!paused){ t += dt*rate; tk += dt*rate; if (auto && tk > (S[k].dur || 15)){ if (k < S.length - 1) go(k + 1); else { auto = false; ui(); } } } if (seen) paint(); requestAnimationFrame(frame); }
+go(0); requestAnimationFrame(frame);
 }
 </script>
 </body>

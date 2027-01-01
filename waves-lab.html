@@ -16,8 +16,8 @@ p{margin:0 0 8px;max-width:72ch}
 .sub{color:#55608f}
 .stage{background:#12205a;border-radius:16px;margin-top:14px;padding-bottom:10px}
 #scene{display:block;width:100%;height:clamp(230px,32vw,320px)}
-#trace{display:block;width:100%;height:150px;border-top:1px solid #17415f}
-.cap{color:#a9c4d6;font-size:15px;padding:0 14px;margin:6px 0 0;max-width:none}
+#trace{display:block;width:100%;height:150px;border-top:1px solid #34479b}
+.cap{color:#c3cdf5;font-size:15px;padding:0 14px;margin:6px 0 0;max-width:none}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;margin-top:18px}
 @media(max-width:860px){.row2{grid-template-columns:minmax(0,1fr)}}
 .card{background:#fff;border:1px solid #d5dbf3;border-radius:16px;padding:16px}
@@ -51,6 +51,38 @@ h1,h2{color:#2A2A90}
 .warn b{color:#b3121f}
 .warn ul{margin:4px 0 0;padding-left:20px}
 .brand{display:block;height:44px;width:auto;margin:0 0 12px}
+#lesson{padding-bottom:16px}
+#g_scene{display:block;width:100%;height:clamp(300px,40vw,420px)}
+.say{padding:0 16px;color:#eef2ff;min-height:7.2em}
+.say h2{color:#fff;margin:8px 0 4px}
+.say p{color:#dbe3ff;font-size:16.5px;max-width:none;margin:0}
+.dots{display:flex;gap:6px;padding:10px 16px 0;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:#3a4c9c}
+.dots i.on{background:#fff}
+.ctl{padding:4px 16px 0;color:#eef2ff}
+.ctl label{display:flex;justify-content:space-between;gap:10px;margin:6px 0 0}
+.ctl input[type=range]{width:100%;height:44px;min-height:44px;padding:0;border:0;background:transparent;accent-color:#9db4ff}
+.ctl .btns{margin-top:4px}
+.fx{margin:10px 16px 0;background:#fff;color:#1a1f4d;border-radius:12px;padding:10px 14px;line-height:1.9;font-size:17px}
+.fx b{font-family:Outfit,Inter,sans-serif;font-size:19px;color:#2A2A90}
+.fx .big{font:600 24px Outfit,Inter,sans-serif;color:#2A2A90}
+button:disabled{opacity:.4;cursor:default}
+.pq .pc{font-size:13px;color:#55608f}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:3px 2px;white-space:nowrap}
+.fr span{padding:0 4px}
+.fr span+span{border-top:1.6px solid currentColor}
+.warn li b{font:inherit;font-weight:700}
+#g_scene{height:clamp(320px,40vw,420px)}
+.learn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px;margin:12px 16px 0}
+.learn section{background:#fff;color:#1a1f4d;border-radius:12px;padding:12px 14px}
+.learn h3{font:600 16px Outfit,Inter,sans-serif;color:#3f51c8;margin:0 0 4px}
+.learn ul{margin:0;padding-left:20px;font-size:15.5px}
+.learn p{font-size:15.5px;margin:0}
+.learn details{margin-top:8px}
+.learn summary{min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #2A2A90;border-radius:10px;font-weight:600;color:#2A2A90;cursor:pointer;list-style:none}
+.learn summary::-webkit-details-marker{display:none}
+.learn summary:focus-visible{outline:3px solid #3f51c8;outline-offset:2px}
+.learn details p{margin-top:8px;background:#e3e8fb;border-radius:8px;padding:8px 10px}
 </style>
 </head>
 <body>
@@ -59,11 +91,30 @@ h1,h2{color:#2A2A90}
  <h1>Progressive waves lab</h1>
  <p class="sub">Watch the wave carry energy along while each particle only moves back and forth about one place. Then set up any question below: the picture uses your numbers, and the working is written out like a mark scheme.</p>
 
- <div class="stage">
+ <div class="stage" id="lesson">
+  <div class="btns" style="padding:10px 12px 10px;margin:0">
+   <button id="g_pause" aria-pressed="false">Pause</button>
+   <button id="g_slow" aria-pressed="false">Slow motion</button>
+   <button id="g_back">◀ Back</button>
+   <button id="g_next" class="hot" style="border-color:#9db4ff">Next ▶</button>
+   <button id="g_auto" aria-pressed="false">Watch all steps</button>
+  </div>
+  <canvas id="g_scene" aria-label="Moving picture for this step"></canvas>
+  <div class="dots" id="g_dots" aria-hidden="true"></div>
+  <div class="say" aria-live="polite"><h2 id="g_sh"></h2><p id="g_st"></p></div>
+  <div class="ctl" id="g_ctl" hidden></div>
+  <div class="fx" id="g_fx" hidden></div>
+  <div class="learn" id="g_learn"></div>
+ </div>
+
+ <h2 style="margin-top:26px">Your question, in motion</h2>
+ <p class="sub">This picture uses the numbers you type below, or a past-paper question that you load.</p>
+ <div class="stage" id="mystage">
   <div class="btns" style="padding:10px 12px 0;margin:0">
    <button id="kT" class="on" aria-pressed="true">Transverse (rope)</button>
    <button id="kL" aria-pressed="false">Longitudinal (spring)</button>
    <button id="pause" aria-pressed="false">Pause</button>
+   <button id="slow" aria-pressed="false">Slow motion</button>
   </div>
   <canvas id="scene" aria-label="A progressive wave moving to the right, with particles P and Q marked"></canvas>
   <canvas id="trace" aria-label="Graph of displacement against time for particles P and Q"></canvas>
@@ -284,7 +335,7 @@ function out(W){ $('work').innerHTML = W.join('<br>').replace(/<\/div><br>/g, '<
 // ---------------- the moving picture
 const sc = $('scene'), tr = $('trace');
 function fit(c){ const r = c.getBoundingClientRect(), d = devicePixelRatio || 1, W = Math.round(r.width*d), H = Math.round(r.height*d); if (c.width !== W || c.height !== H){ c.width = W; c.height = H; } const g = c.getContext('2d'); g.setTransform(d,0,0,d,0,0); return [g, r.width, r.height]; }
-let t = 0, last = performance.now(), paused = false, hist = [];
+let t = 0, last = performance.now(), paused = reduce, rate = 1, hist = [];
 const TV = 2.4;                                   // seconds of screen time for one period (slowed down so it can be watched)
 const showFrac = f => f < 2.2 ? f : (f % 1) + 1;   // Q must fit on screen; whole wavelengths do not change the phase
 function geom(w){
@@ -298,46 +349,46 @@ function drawScene(){
   const G = geom(w), cy = h*0.5, Apx = Math.min(h*0.28, 70);
   g.font = '600 13px Inter, Arial, sans-serif';
   if (st.kind === 'T'){
-    g.strokeStyle = '#17415f'; g.setLineDash([4,5]); g.beginPath(); g.moveTo(20, cy); g.lineTo(w - 20, cy); g.stroke(); g.setLineDash([]);
-    g.strokeStyle = '#5fd3e6'; g.lineWidth = 3; g.beginPath();
+    g.strokeStyle = '#34479b'; g.setLineDash([4,5]); g.beginPath(); g.moveTo(20, cy); g.lineTo(w - 20, cy); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = '#7f9bff'; g.lineWidth = 3; g.beginPath();
     for (let x = 20; x <= w - 20; x += 2){ const y = cy - Apx*disp(x, G.lamPx); x === 20 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke();
-    for (let x = 30; x <= w - 20; x += G.lamPx/8){ g.fillStyle = 'rgba(242,247,250,.55)'; g.beginPath(); g.arc(x, cy - Apx*disp(x, G.lamPx), 3, 0, 7); g.fill(); }
+    for (let x = 30; x <= w - 20; x += G.lamPx/8){ g.fillStyle = 'rgba(219,227,255,.55)'; g.beginPath(); g.arc(x, cy - Apx*disp(x, G.lamPx), 3, 0, 7); g.fill(); }
     // λ and A marks
     let xc = ((G.lamPx*(0.25 + t/TV)) % G.lamPx + G.lamPx) % G.lamPx; if (xc < 20) xc += G.lamPx; if (xc + G.lamPx > w - 20) xc -= G.lamPx; if (xc < 20) xc += G.lamPx;   // crest to crest
-    arrowH(g, xc, xc + G.lamPx, cy - Apx - 18, '#ffb347', 'λ' + (view.lam ? ' = ' + sf(view.lam) + ' m' : ''));
-    arrowV(g, w - 34, cy, cy - Apx, '#ffb347', 'A' + (view.A ? ' = ' + sf(view.A) + ' m' : ''));
-    dot(g, G.xP, cy - Apx*disp(G.xP, G.lamPx), '#ffd166', 'P');
-    if (st.mode === 'phase' || st.mode === 'phasex') dot(g, G.xQ, cy - Apx*disp(G.xQ, G.lamPx), '#7dffaf', 'Q');
+    arrowH(g, xc, xc + G.lamPx, cy - Apx - 18, '#ffffff', 'λ' + (view.lam ? ' = ' + sf(view.lam) + ' m' : ''));
+    arrowV(g, w - 34, cy, cy - Apx, '#ffffff', 'A' + (view.A ? ' = ' + sf(view.A) + ' m' : ''));
+    dot(g, G.xP, cy - Apx*disp(G.xP, G.lamPx), '#ffffff', 'P');
+    if (st.mode === 'phase' || st.mode === 'phasex') dot(g, G.xQ, cy - Apx*disp(G.xQ, G.lamPx), '#a9bbff', 'Q');
   } else {
     const rows = 7, top = cy - 60;
     for (let x0 = 26; x0 <= w - 26; x0 += G.lamPx/18){
       const x = x0 + 0.13*G.lamPx*disp(x0, G.lamPx);
-      g.strokeStyle = 'rgba(95,211,230,.85)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, top); g.lineTo(x, top + 120); g.stroke();
+      g.strokeStyle = 'rgba(127,155,255,.85)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, top); g.lineTo(x, top + 120); g.stroke();
     }
     const mark = (x0, col, lab) => { const x = x0 + 0.13*G.lamPx*disp(x0, G.lamPx); g.strokeStyle = col; g.lineWidth = 4; g.beginPath(); g.moveTo(x, top - 6); g.lineTo(x, top + 126); g.stroke(); g.fillStyle = col; g.fillText(lab, x - 4, top - 12); g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 1; g.setLineDash([3,4]); g.beginPath(); g.moveTo(x0, top + 132); g.lineTo(x0, top + 146); g.stroke(); g.setLineDash([]); };
-    mark(G.xP, '#ffd166', 'P'); if (st.mode === 'phase' || st.mode === 'phasex') mark(G.xQ, '#7dffaf', 'Q');
-    g.fillStyle = '#a9c4d6'; g.font = '13px Inter, Arial, sans-serif'; g.fillText('close lines = compression,  spread lines = rarefaction', 20, h - 28); g.fillText('each coil moves left and right about its own dashed mark', 20, h - 10);
+    mark(G.xP, '#ffffff', 'P'); if (st.mode === 'phase' || st.mode === 'phasex') mark(G.xQ, '#a9bbff', 'Q');
+    g.fillStyle = '#c3cdf5'; g.font = '13px Inter, Arial, sans-serif'; g.fillText('close lines = compression,  spread lines = rarefaction', 20, h - 28); g.fillText('each coil moves left and right about its own dashed mark', 20, h - 10);
   }
-  g.fillStyle = '#a9c4d6'; g.font = '13px Inter, Arial, sans-serif'; g.fillText('wave travels →', w - 120, 20);
+  g.fillStyle = '#c3cdf5'; g.font = '13px Inter, Arial, sans-serif'; g.fillText('wave travels →', w - 120, 20);
   // record P and Q displacement for the time graph
   hist.push([t, disp(G.xP, G.lamPx), disp(G.xQ, G.lamPx)]); while (hist.length && t - hist[0][0] > TV*2.2) hist.shift();
 }
 function arrowH(g, x1, x2, y, col, lab){ g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 2; g.beginPath(); g.moveTo(x1, y); g.lineTo(x2, y); g.stroke(); [[x1, 1], [x2, -1]].forEach(([x, s]) => { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 8*s, y - 5); g.lineTo(x + 8*s, y + 5); g.fill(); }); g.fillText(lab, (x1 + x2)/2 - g.measureText(lab).width/2, y - 7); }
-function arrowV(g, x, y1, y2, col, lab){ g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y1); g.lineTo(x, y2); g.stroke(); g.beginPath(); g.moveTo(x, y2); g.lineTo(x - 5, y2 + 8); g.lineTo(x + 5, y2 + 8); g.fill(); g.fillText(lab, x - g.measureText(lab).width - 8, (y1 + y2)/2); }
+function arrowV(g, x, y1, y2, col, lab){ g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y1); g.lineTo(x, y2); g.stroke(); g.beginPath(); g.moveTo(x, y2); g.lineTo(x - 5, y2 + 8); g.lineTo(x + 5, y2 + 8); g.fill(); g.save(); g.lineJoin = "round"; g.lineWidth = 6; g.strokeStyle = "#12205a"; g.strokeText(lab, x - g.measureText(lab).width - 8, (y1 + y2)/2); g.restore(); g.fillText(lab, x - g.measureText(lab).width - 8, (y1 + y2)/2); }
 function dot(g, x, y, col, lab){ g.fillStyle = col; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); g.font = '600 14px Inter, Arial, sans-serif'; g.fillText(lab, x + 10, y - 8); }
 function drawTrace(){
   const [g, w, h] = fit(tr); g.clearRect(0,0,w,h);
   const X0 = 46, X1 = w - 12, cy = h/2 + 6, a = h*0.3, span = TV*2;
-  g.strokeStyle = '#3d6a88'; g.lineWidth = 1; g.beginPath(); g.moveTo(X0, 14); g.lineTo(X0, h - 8); g.moveTo(X0, cy); g.lineTo(X1, cy); g.stroke();
-  g.fillStyle = '#a9c4d6'; g.font = '12px Inter, Arial, sans-serif'; g.fillText('displacement', 6, 12); g.fillText('time →  (the last two periods)', X1 - 190, h - 8);
+  g.strokeStyle = '#5268bd'; g.lineWidth = 1; g.beginPath(); g.moveTo(X0, 14); g.lineTo(X0, h - 8); g.moveTo(X0, cy); g.lineTo(X1, cy); g.stroke();
+  g.fillStyle = '#c3cdf5'; g.font = '12px Inter, Arial, sans-serif'; g.fillText('displacement', 6, 12); g.fillText('time →  (the last two periods)', X1 - 190, h - 8);
   const both = st.mode === 'phase' || st.mode === 'phasex', sign = st.kind === 'T' ? 1 : 1;
-  [[1, '#ffd166'], [2, '#7dffaf']].forEach(([i, col]) => {
+  [[1, '#ffffff'], [2, '#a9bbff']].forEach(([i, col]) => {
     if (i === 2 && !both) return;
     g.strokeStyle = col; g.lineWidth = 2.5; g.beginPath(); let first = true;
     hist.forEach(p => { const X = X1 - (t - p[0])/span*(X1 - X0); if (X < X0) return; const Y = cy - a*p[i]*sign; first ? g.moveTo(X, Y) : g.lineTo(X, Y); first = false; });
     g.stroke();
   });
-  g.fillStyle = '#ffd166'; g.fillText('P', X0 + 6, 26); if (both){ g.fillStyle = '#7dffaf'; g.fillText('Q', X0 + 22, 26); }
+  g.fillStyle = '#ffffff'; g.fillText('P', X0 + 6, 26); if (both){ g.fillStyle = '#a9bbff'; g.fillText('Q', X0 + 22, 26); }
 }
 function cap(){
   const both = st.mode === 'phase' || st.mode === 'phasex';
@@ -350,7 +401,7 @@ function cap(){
     s += '.'; }
   $('cap').textContent = s;
 }
-function frame(now){ const dt = Math.min(.05, (now - last)/1000); last = now; if (!paused && !reduce) t += dt; drawScene(); drawTrace(); requestAnimationFrame(frame); }
+function frame(now){ const dt = Math.min(.05, (now - last)/1000); last = now; if (!paused) t += dt*rate; drawScene(); drawTrace(); requestAnimationFrame(frame); }
 
 // ---------------- question reader (rules, no AI): it fills the boxes; you check them
 function readQuestion(rawText){
@@ -412,10 +463,12 @@ const PP = [
 $('pp').innerHTML = PP.map((p, i) => '<div class="pq"><div class="ref">' + p.r + '</div><p>' + p.q + '</p><div class="btns"><button class="hot" data-load="' + i + '">Load</button><button data-key="' + i + '">Show answer</button></div><p class="key" id="k' + i + '" hidden>' + p.k + '</p></div>').join('');
 
 // ---------------- events
+$('pause').textContent = paused ? 'Play' : 'Pause'; $('pause').setAttribute('aria-pressed', paused);
+$('slow').onclick = () => { rate = rate === 1 ? .5 : rate === .5 ? .25 : 1; $('slow').textContent = rate === 1 ? 'Slow motion' : rate === .5 ? 'Slow: ½ speed' : 'Slow: ¼ speed'; $('slow').classList.toggle('on', rate < 1); $('slow').setAttribute('aria-pressed', rate < 1); };
 function load(s){ hist = []; st = Object.assign(DEF(), {kind: st.kind}, JSON.parse(JSON.stringify(s))); $('mode').value = st.mode; renderFields(); solve(); }
 $('pp').onclick = e => {
   const L = e.target.closest('[data-load]'), K = e.target.closest('[data-key]');
-  if (L){ load(PP[+L.dataset.load].s); $('found').innerHTML = ''; scrollTo({top:0, behavior: reduce ? 'auto' : 'smooth'}); }
+  if (L){ load(PP[+L.dataset.load].s); $('found').innerHTML = ''; $('mystage').scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'start'}); }
   if (K){ $('k' + K.dataset.key).hidden = false; K.hidden = true; }
 };
 $('mode').onchange = () => { st.mode = $('mode').value; st.note = ''; renderFields(); solve(); };
@@ -434,6 +487,125 @@ $('clear').onclick = () => { $('qtext').value = ''; $('found').innerHTML = ''; }
 window.claude?.hot?.snapshot?.(() => ({st, q: $('qtext').value}));
 const start = d => { if (d && d.st) { st = d.st; $('qtext').value = d.q || ''; } $('mode').value = st.mode; renderFields(); solve(); setKind(st.kind); requestAnimationFrame(frame); };
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+<script>
+{
+const $ = i => document.getElementById(i);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SUP = {'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const sup = e => String(e).split('').map(c => SUP[c]).join('');
+function sf(x, n = 3){
+  if (!isFinite(x)) return '—'; if (x === 0) return '0';
+  const e = Math.floor(Math.log10(Math.abs(x)));
+  if (e >= 5 || e <= -4){ let m = +(x/10**e).toFixed(n-1), ee = e; if (Math.abs(m) >= 10){ m /= 10; ee++; } return m.toFixed(n-1) + ' × 10' + sup(ee); }
+  if (e >= n) return String(+x.toPrecision(n));
+  return x.toPrecision(n).replace(/e\+?(-?\d+)/, (_, p) => ' × 10' + sup(p));
+}
+function num(s){
+  if (s == null) return NaN; s = String(s).trim().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, c => ({'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-'})[c]);
+  s = s.replace(/[×x]\s*10\s*\^?\s*([−-]?\d+)/i, 'e$1').replace(/−/g, '-').replace(/\s+/g, '').replace(/(\d),(?=\d{3}(\D|$))/g, '$1');
+  const f = s.match(/^(-?\d*\.?\d+)\/(\d*\.?\d+)$/); if (f) return +f[1] / +f[2];
+  return s === '' ? NaN : +s;
+}
+const fr = (a, b) => '<span class="fr"><span>' + a + '</span><span>' + b + '</span></span>';
+const LENU = {'m':1, 'cm':0.01, 'mm':1e-3, 'μm':1e-6, 'nm':1e-9}, FU = {'Hz':1, 'kHz':1e3, 'MHz':1e6, 'GHz':1e9, 'THz':1e12}, VU = {'m s⁻¹':1, 'cm s⁻¹':0.01}, TU = {'s':1, 'ms':1e-3, 'μs':1e-6};
+// ---------------- drawing helpers (logo blues only)
+const C = {pale:'#dbe3ff', soft:'#a9bbff', line:'#7f9bff', mid:'#5573ee', dim:'#8290cc', grid:'#34479b', white:'#ffffff'};
+const F = (g, s = 13, b = 600) => { g.font = b + ' ' + s + 'px Inter, Arial, sans-serif'; };
+function txt(g, s, x, y, col = C.pale, size = 13, al = 'left', W = 1e9){ F(g, size); g.fillStyle = col; const w = g.measureText(s).width; let X = al === 'center' ? x - w/2 : al === 'right' ? x - w : x; X = Math.max(4, Math.min(W - w - 4, X)); g.fillText(s, X, y); return w; }
+function seg(g, x1, y1, x2, y2, col = C.pale, lw = 2, dash){ g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash || []); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.setLineDash([]); }
+function arr(g, x1, y1, x2, y2, col = C.white, lw = 2, hd = 9){ seg(g, x1, y1, x2, y2, col, lw); const a = Math.atan2(y2 - y1, x2 - x1); g.fillStyle = col; g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - hd*Math.cos(a - .42), y2 - hd*Math.sin(a - .42)); g.lineTo(x2 - hd*Math.cos(a + .42), y2 - hd*Math.sin(a + .42)); g.fill(); }
+function both(g, x1, y1, x2, y2, col = C.white, lw = 1.6){ const mx = (x1 + x2)/2, my = (y1 + y2)/2; arr(g, mx, my, x1, y1, col, lw, 7); arr(g, mx, my, x2, y2, col, lw, 7); }
+function dimH(g, x1, x2, y, lab, W, below){ both(g, x1, y, x2, y); txt(g, lab, (x1 + x2)/2, below ? y + 16 : y - 6, C.white, 13, 'center', W); }
+function curve(g, x0, x1, fn, col, lw = 3, dash){ g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash || []); g.beginPath(); for (let x = x0; x <= x1 + .01; x += 2){ const y = fn(x); x === x0 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); g.setLineDash([]); }
+function dot(g, x, y, r = 6, col = C.white){ g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+// ---------------- state of the solver
+let st = {mode:'', vals:{}, note:''};
+const unitOf = k => (st.vals[k] && st.vals[k].u) || Object.keys(Q[k].u || {'':1})[0];
+const raw = k => (st.vals[k] && st.vals[k].v) || '';
+const si = k => { const v = num(raw(k)); return isFinite(v) ? v * (Q[k].u ? Q[k].u[unitOf(k)] : 1) : NaN; };
+const has = k => isFinite(si(k));
+const given = k => { const r = raw(k).trim(), u = unitOf(k); return (/e/i.test(r) ? sf(num(r), 2) : r) + (u && u !== '°' ? ' ' + u : u); };
+function best(x, U){                                   // a length or frequency in a friendly unit
+  const L = Object.entries(U).filter(([u]) => u !== 'cm' || (x >= .01 && x < 1)).sort((a, b) => b[1] - a[1]);
+  const p = L.find(([u, f]) => Math.abs(x)/f >= 0.9999) || L[L.length - 1]; return sf(x/p[1]) + ' ' + p[0];
+}
+const ansU = (k, x) => { const a = sf(x/Q[k].u[unitOf(k)]) + ' ' + unitOf(k); if (st.vals[k] && st.vals[k].u) return a; const b = best(x, Q[k].u); return a === b ? a : a + ' (= ' + b + ')'; };
+// ---------------- a wave field on a grid: re + i·im at every cell, animated as Re(U e^(−iωt)); values from adding wavelets, not drawn by hand
+function field(nx, ny, fn){ const a = new Float32Array(nx*ny), b = new Float32Array(nx*ny); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++){ const u = fn((i + .5)/nx, (j + .5)/ny); a[j*nx + i] = u[0]; b[j*nx + i] = u[1]; } const c = document.createElement('canvas'); c.width = nx; c.height = ny; return {nx, ny, a, b, c, im:c.getContext('2d').createImageData(nx, ny)}; }
+function showField(g, f, x, y, w, h, ph, gain = 1, keep = 1){ const C0 = Math.cos(ph), S0 = Math.sin(ph), d = f.im.data; for (let i = 0; i < f.a.length; i++){ let v = gain*(f.a[i]*C0 + f.b[i]*S0); v = Math.max(-1, Math.min(1, v))*.5 + .5; d[4*i] = 18 + v*190; d[4*i + 1] = 32 + v*185; d[4*i + 2] = 90 + v*165; d[4*i + 3] = 255; } f.c.getContext('2d').putImageData(f.im, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(f.c, x, y, w, h); }
+const cache = {}; const memo = (key, make) => { if (!cache[key]){ const K = Object.keys(cache); if (K.length > 14) delete cache[K[0]]; cache[key] = make(); } return cache[key]; };
+const lab = (g, s, x, y, col, size, al, W) => { F(g, size); const w = g.measureText(s).width, X = Math.max(4, Math.min(W - w - 4, al === 'center' ? x - w/2 : x - w)); g.save(); g.lineJoin = 'round'; g.lineWidth = 6; g.strokeStyle = '#12205a'; g.strokeText(s, X, y); g.restore(); g.fillStyle = col; g.fillText(s, X, y); };
+const TV = 3.2, ph = (x, lam, t) => 2*Math.PI*(x/lam - t/TV);          // one period lasts 3.2 s on the screen; the wave travels to the right
+const S = [
+ {h:'The wave moves on, the particles stay', t:'Watch the white bead. It only moves up and down about one place. The <b>wave</b> travels to the right and carries <b>energy</b>. The rope itself does not travel along.',
+  draw(g, w, h, {t}){ const cy = h*.5, A = h*.26, lam = Math.max(170, w/2.6), n = Math.round(w/26), xP = Math.round(n*.42)*w/n; seg(g, 8, cy, w - 8, cy, C.grid, 1, [4, 5]); curve(g, 0, w, x => cy - A*Math.sin(ph(x, lam, t)), C.line, 3); for (let i = 0; i <= n; i++) dot(g, i*w/n, cy - A*Math.sin(ph(i*w/n, lam, t)), 3.5, C.soft);
+   seg(g, xP, cy - A, xP, cy + A, C.white, 1.5, [3, 5]); dot(g, xP, cy - A*Math.sin(ph(xP, lam, t)), 9); arr(g, w - 130, 26, w - 30, 26, C.white, 3); txt(g, 'energy travels', w - 80, 48, C.pale, 13, 'center', w); }},
+ {h:'Amplitude and wavelength', t:'This is a graph of <b>displacement against distance</b> at one moment. <b>Amplitude A</b>: the greatest displacement, measured from the middle line. <b>Wavelength λ</b>: the shortest distance between two points that move in phase, such as crest to next crest.',
+  draw(g, w, h, {t}){ const x0 = 34, x1 = w - 14, cy = h*.54, A = h*.24, lam = (x1 - x0)/2.4, f = x => cy - A*Math.sin(ph(x - x0, lam, 0)); arr(g, x0, h - 34, x0, 24, C.soft, 1.5); arr(g, x0, cy, x1, cy, C.soft, 1.5); txt(g, 'displacement', x0 - 24, 16, C.pale, 12); curve(g, x0, x1, f, C.line, 3.5); lab(g, 'distance', x1, cy + 18, C.pale, 12, 'right', w);
+   const q = t % 8, a = reduce && !t ? 1 : Math.min(1, q/1.5), l = reduce && !t ? 1 : Math.max(0, Math.min(1, (q - 2.3)/1.8)), c = x0 + lam*.25, e = c + lam*l, tr = c + lam/2; if (a > .15) arr(g, tr, cy, tr, cy + A*a, C.white, 2.5); if (a === 1) txt(g, 'A', tr + 9, cy + A/2 + 5, C.white, 16);
+   if (l > 0){ seg(g, c, cy - A - 20, c, cy - A, C.white, 1.5); dot(g, e, f(e), 7); if (l < 1) seg(g, c, cy - A - 14, e, cy - A - 14, C.white, 2); else { seg(g, e, cy - A - 20, e, cy - A, C.white, 1.5); dimH(g, c, e, cy - A - 14, 'λ', w); } } }},
+ {h:'One particle: the period', dur:17, t:'Now follow <b>one particle</b> and draw its <b>displacement against time</b>. The time for one complete oscillation is the <b>period T</b>. The number of oscillations per unit time is the <b>frequency f</b>.',
+  fx:() => 'f = ' + fr(1, 'T') + ' &nbsp;&nbsp; If T = 0.020 s, f = ' + fr(1, '0.020') + ' = <b>50 Hz</b>',
+  draw(g, w, h, {t}){ const x0 = 74, x1 = w - 14, cy = h*.5, A = h*.27, N = 2.4, u = Math.min(N, (t % (N*TV + 1.6))/TV), X = q => x0 + q/N*(x1 - x0), y = q => cy - A*Math.sin(2*Math.PI*q); seg(g, 34, cy - A - 8, 34, cy + A + 8, C.grid, 2); dot(g, 34, y(u), 10); txt(g, 'particle', 34, cy + A + 32, C.pale, 12, 'center', w); arr(g, x0, cy + A + 26, x0, 22, C.soft, 1.5); arr(g, x0, cy, x1 + 6, cy, C.soft, 1.5); txt(g, 'displacement', x0 - 8, 16, C.pale, 12); txt(g, 'time', x1, cy + 18, C.pale, 12, 'right', w);
+   curve(g, x0, X(u), x => y((x - x0)/(x1 - x0)*N), C.line, 3.5); seg(g, 44, y(u), X(u), y(u), C.soft, 1, [4, 5]); dot(g, X(u), y(u), 6); if (u > 1.25){ dimH(g, X(.25), X(1.25), cy - A - 12, 'T', w); } }},
+ {h:'Why v = fλ', dur:17, t:'Follow one crest. In <b>one period T</b> it moves forward exactly <b>one wavelength λ</b>. Speed = distance ÷ time, so v = λ/T. And because f = 1/T, v = fλ.',
+  fx:() => '<span class="big">v = fλ</span> &nbsp;&nbsp; f = 50 Hz and λ = 0.60 m: v = 50 × 0.60 = <b>30 m s⁻¹</b>',
+  draw(g, w, h, {t}){ const lam = w/2.5, cy = h*.5, A = h*.22, q = (t/TV) % 1, s0 = .25*lam + 8, c = s0 + q*lam; seg(g, 8, cy, w - 8, cy, C.grid, 1); curve(g, 0, w, x => cy - A*Math.sin(ph(x - 8, lam, t)), C.line, 3.5); seg(g, s0, cy - A - 34, s0, cy + A, C.soft, 1.5, [5, 5]); seg(g, s0 + lam, cy - A - 34, s0 + lam, cy + A, C.soft, 1.5, [5, 5]); dot(g, c, cy - A, 9); if (c - s0 > 12) arr(g, s0, cy - A - 24, c, cy - A - 24, C.white, 3);
+   const nr = w < 460; txt(g, 'time = ' + q.toFixed(2) + ' T', nr ? w/2 : w*.27, h - (nr ? 42 : 20), C.white, 16, 'center', w); txt(g, 'crest has moved ' + q.toFixed(2) + ' λ', nr ? w/2 : w*.72, h - (nr ? 18 : 20), C.white, 16, 'center', w); }},
+ {h:'Phase difference', t:'Move Q away from P. When they are λ/4 apart, Q is a quarter of a cycle behind P. When they are λ/2 apart they move in opposite directions (<b>antiphase</b>). When they are one whole λ apart they move together again (<b>in phase</b>). The arrows show which way P and Q are moving now.',
+  s:{l:'Distance from P to Q ', a:0, z:1, d:.125, v:.25, f:v => v.toFixed(3) + ' λ'}, fx:({v}) => 'Δφ = ' + fr('x', 'λ') + ' × 360° = ' + v.toFixed(3) + ' × 360° = <b>' + v*360 + '°</b>' + (v === .5 ? ' &nbsp;(antiphase)' : v === 0 || v === 1 ? ' &nbsp;(in phase)' : ''),
+  draw(g, w, h, {t, v}){ const lam = w/1.7, cy = h*.5, A = h*.27, xP = w*.13, xQ = xP + v*lam, y = x => cy - A*Math.sin(ph(x, lam, t)), vel = x => A*Math.cos(ph(x, lam, t)); seg(g, 8, cy, w - 8, cy, C.grid, 1); curve(g, 0, w, y, C.line, 3); [[xP, 'P'], [xQ, 'Q']].forEach(([x, l]) => { seg(g, x, cy - A, x, cy + A, C.soft, 1, [3, 5]); const u = vel(x); if (Math.abs(u) > 10) arr(g, x, y(x), x, y(x) + u*.55, C.soft, 3); dot(g, x, y(x), 9); }); txt(g, 'P', xP - 22, y(xP) + 5, C.white, 17); txt(g, 'Q', xQ + 13, y(xQ) + 5, C.white, 17, 'left', w); if (v) dimH(g, xP, xQ, cy + A + 24, 'x = ' + v.toFixed(3) + ' λ', w, true); }},
+ {h:'Transverse and longitudinal', t:({b}) => b === 'T' ? '<b>Transverse</b>: the particles vibrate at <b>right angles</b> to the direction in which the energy travels. Examples: light and all electromagnetic waves, a wave on a rope.' : '<b>Longitudinal</b>: the particles vibrate <b>parallel</b> to the direction in which the energy travels. C = <b>compression</b> (particles close together), R = <b>rarefaction</b> (particles spread out). Example: sound.',
+  b:[['T', 'Transverse'], ['L', 'Longitudinal']],
+  draw(g, w, h, {t, b}){ const lam = w/2.3, cy = h*.5; arr(g, w/2 - 60, 24, w/2 + 60, 24, C.white, 3); txt(g, 'energy travels this way', w/2, 46, C.pale, 13, 'center', w); const n = Math.round(w/(b === 'T' && w > 560 ? 22 : 11)), m = Math.round(n*.45); if (b === 'T') curve(g, 0, w, x => cy - h*.2*Math.sin(ph(x, lam, t)), C.grid, 1.5);
+   for (let i = 0; i <= n; i++){ const x = i*w/n, s = Math.sin(ph(x, lam, t)); if (b === 'T') dot(g, x, cy - h*.2*s, i === m ? 9 : w > 560 ? 4.5 : 3.5, i === m ? C.white : C.line); else { const X = x + lam*.075*s; seg(g, X, cy - h*.17, X, cy + h*.17, i === m ? C.white : C.line, i === m ? 5 : 2); } }
+   const xm = m*w/n; if (b === 'T') both(g, xm, cy - h*.2 - 14, xm, cy + h*.2 + 14); else { both(g, xm - lam*.075 - 12, cy + h*.17 + 18, xm + lam*.075 + 12, cy + h*.17 + 18); for (let j = -3; j < 5; j++){ const c = lam*(.5 + j + t/TV % 1), r = lam*(j + t/TV % 1); if (c > 10 && c < w - 10) txt(g, 'C', c, cy - h*.17 - 12, C.white, 17, 'center'); if (r > 10 && r < w - 10) txt(g, 'R', r, cy - h*.17 - 12, C.soft, 17, 'center'); } } txt(g, 'white: one particle and the direction it vibrates', w/2, h - 12, C.pale, 12, 'center', w); }},
+ {h:'Intensity', t:'<b>Intensity</b> is the power passing through unit area, at right angles to the wave. For waves of the same type and frequency in the same medium, intensity is proportional to (amplitude)². Make the amplitude bigger and watch the intensity bar: it grows much faster.',
+  s:{l:'Amplitude ', a:1, z:3, d:.5, v:2, f:v => v + ' × the first amplitude'}, fx:({v}) => 'I = ' + fr('P', 'area') + ' &nbsp;&nbsp; I ∝ A² &nbsp;&nbsp; amplitude × ' + v + ' means intensity × ' + v + '² = <b>' + v*v + '</b>',
+  draw(g, w, h, {t, v}){ const x1 = w*.68, cy = h*.5, a = h*.13, lam = x1/2.2; seg(g, 8, cy, x1, cy, C.grid, 1); [1, -1].forEach(s => seg(g, 8, cy - s*a, x1, cy - s*a, C.mid, 1, [4, 5])); curve(g, 8, x1, x => cy - a*v*Math.sin(ph(x, lam, t)), C.line, 3.5); const bx = w*.8, bw = Math.min(54, w*.12), H = h*.78, y0 = h*.9; g.strokeStyle = C.soft; g.lineWidth = 1.5; g.strokeRect(bx, y0 - H, bw, H); g.fillStyle = C.white; g.fillRect(bx, y0 - H*v*v/9, bw, H*v*v/9); seg(g, bx - 6, y0 - H/9, bx + bw + 6, y0 - H/9, C.mid, 1.5, [4, 5]); txt(g, 'intensity × ' + v*v, bx + bw/2, h - 8, C.white, 13, 'center', w); txt(g, 'dashed: first amplitude', 10, h - 10, C.pale, 12); }}
+];
+const LEARN = [
+ {u:['A progressive wave transfers <b>energy</b>, not matter.', 'Each particle repeats the same motion, a little later than the one before it.'], q:'State what is meant by a progressive wave.', a:'A wave that transfers energy from one place to another (without transferring matter).'},
+ {u:['Measure A from the <b>middle line</b>, not from trough to crest.', 'On this graph the distance from crest to crest is <b>λ</b>.'], q:'State what is meant by the amplitude of a wave.', a:'The maximum displacement of a particle (or point on the wave) from its equilibrium position.'},
+ {u:['This graph has <b>time</b> along the bottom, so crest to crest is the <b>period T</b>, not λ.', 'Always read the axis label first.'], q:'State what is meant by the frequency of a progressive wave. [1]', a:'The number of oscillations per unit time of a point on the wave (or the number of wavefronts passing a fixed point per unit time).'},
+ {u:['In one period the wave moves one wavelength.', 'If a question says "use the definitions", <b>write the definitions</b> first. They earn marks.', 'Change units first: cm to m, kHz to Hz, ms to s.'], q:'Use the definitions of speed, frequency and wavelength to show that v = fλ. [2]', a:'Wavelength λ = the distance between two adjacent crests (or two adjacent points in phase). Frequency f = the number of oscillations per unit time, so one oscillation takes a time T = 1/f.<br>Speed = distance/time. In time T the wave moves a distance λ, so v = λ/T = fλ.'},
+ {u:['One whole wavelength is 360°.', 'x is the distance <b>along the wave</b>, not along the curved line.'], q:'Two points on a wave of wavelength 0.80 m are 0.20 m apart. What is the phase difference?', a:'Δφ = (0.20/0.80) × 360° = 90°.'},
+ {u:['Compare two directions: how the <b>particles vibrate</b> and how the <b>energy travels</b>.', 'Only transverse waves can be polarised.'], q:'Compare transverse and longitudinal waves. [2]', a:'Transverse: the oscillations are perpendicular to the direction of energy transfer [1]. Longitudinal: the oscillations are parallel to the direction of energy transfer [1].'},
+ {u:['Twice the amplitude gives <b>four</b> times the intensity.', 'For a point source the area is 4πr², so intensity ∝ 1/r².'], q:'The intensity of a wave falls to one quarter. What happens to the amplitude?', a:'A ∝ √I, so the amplitude is √(1/4) = one half of its first value.'}
+];
+// ---------------- the step player (ids start with g_ so that it never touches the older code of the page)
+const G = i => document.getElementById('g_' + i), sc = G('scene');
+let rate = 1, k = 0, t = 0, tk = 0, paused = reduce, auto = false, last = performance.now(), val = {}, pick = {}, seen = true;
+new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(sc);
+function fit(c){ const r = c.getBoundingClientRect(), d = devicePixelRatio || 1, W = Math.round(r.width*d), H = Math.round(r.height*d); if (c.width !== W || c.height !== H){ c.width = W; c.height = H; } const g = c.getContext('2d'); g.setTransform(d,0,0,d,0,0); return [g, r.width, r.height]; }
+G('dots').innerHTML = S.map(() => '<i></i>').join('');
+const ctx = () => ({t, tk, v: val[k] ?? (S[k].s ? S[k].s.v : 0), b: pick[k] ?? (S[k].b ? S[k].b[0][0] : '')});
+function live(){ const s = S[k], f = s.fx ? s.fx(ctx()) : ''; G('fx').hidden = !f; if (G('fx').innerHTML !== f) G('fx').innerHTML = f; G('st').innerHTML = typeof s.t === 'function' ? s.t(ctx()) : s.t; }
+function ui(){
+  const s = S[k], c = ctx(), L = LEARN[k];
+  G('sh').textContent = (k + 1) + '. ' + s.h; [...G('dots').children].forEach((d, i) => d.classList.toggle('on', i <= k));
+  G('back').disabled = k === 0; G('next').disabled = k === S.length - 1;
+  G('pause').textContent = paused ? 'Play' : 'Pause'; G('pause').setAttribute('aria-pressed', paused);
+  G('slow').textContent = rate === 1 ? 'Slow motion' : rate === .5 ? 'Slow: ½ speed' : 'Slow: ¼ speed'; G('slow').classList.toggle('on', rate < 1); G('slow').setAttribute('aria-pressed', rate < 1);
+  G('auto').textContent = auto ? 'Stop watching' : 'Watch all steps'; G('auto').classList.toggle('on', auto); G('auto').setAttribute('aria-pressed', auto);
+  if (G('learn').dataset.k !== String(k)){ G('learn').dataset.k = k; G('learn').innerHTML = '<section><h3>What to understand</h3><ul>' + L.u.map(x => '<li>' + x + '</li>').join('') + '</ul></section><section><h3>What questions usually ask</h3><p>' + L.q + '</p><details><summary>Show answer</summary><p>' + L.a + '</p></details></section>'; }
+  let h = ''; if (s.b) h += '<div class="btns">' + s.b.map(([v, l]) => '<button data-b="' + v + '" aria-pressed="' + (c.b === v) + '"' + (c.b === v ? ' class="on"' : '') + '>' + l + '</button>').join('') + '</div>';
+  if (s.s) h += '<label for="g_sl">' + s.s.l + '<span id="g_slo"></span></label><input type="range" id="g_sl" min="' + s.s.a + '" max="' + s.s.z + '" step="' + s.s.d + '" value="' + c.v + '">';
+  G('ctl').innerHTML = h; G('ctl').hidden = !h; if (s.s) G('slo').textContent = s.s.f(c.v); live();
+}
+function go(i){ k = Math.max(0, Math.min(S.length - 1, i)); t = 0; tk = 0; ui(); }
+G('ctl').addEventListener('input', e => { if (e.target.id !== 'g_sl') return; val[k] = +e.target.value; if (auto){ auto = false; G('auto').textContent = 'Watch all steps'; G('auto').classList.remove('on'); } G('slo').textContent = S[k].s.f(val[k]); live(); });
+G('ctl').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (b){ pick[k] = b.dataset.b; auto = false; ui(); } });
+G('back').onclick = () => { auto = false; go(k - 1); }; G('next').onclick = () => { auto = false; go(k + 1); };
+G('pause').onclick = () => { paused = !paused; if (paused) auto = false; ui(); };
+G('slow').onclick = () => { rate = rate === 1 ? .5 : rate === .5 ? .25 : 1; ui(); };
+G('auto').onclick = () => { auto = !auto; if (auto){ paused = false; go(k === S.length - 1 ? 0 : k); } else ui(); };
+function paint(){ const [g, w, h] = fit(sc); g.clearRect(0, 0, w, h); S[k].draw(g, w, h, ctx()); }
+addEventListener('g_draw', e => { t = tk = e.detail; paint(); });      // used by the test run only
+function frame(now){ const dt = Math.min(.05, (now - last)/1000); last = now; if (!paused){ t += dt*rate; tk += dt*rate; if (auto && tk > (S[k].dur || 15)){ if (k < S.length - 1) go(k + 1); else { auto = false; ui(); } } } if (seen) paint(); requestAnimationFrame(frame); }
+go(0); requestAnimationFrame(frame);
 }
 </script>
 </body>

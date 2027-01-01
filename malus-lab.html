@@ -17,7 +17,7 @@ p{margin:0 0 8px;max-width:72ch}
 .sub{color:#55608f}
 .stage{background:#12205a;border-radius:16px;margin-top:14px}
 #scene{display:block;width:100%;height:clamp(250px,36vw,360px)}
-#ends{display:block;width:100%;height:150px;border-top:1px solid #17415f}
+#ends{display:block;width:100%;height:150px;border-top:1px solid #34479b}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;margin-top:18px}
 @media(max-width:860px){.row2{grid-template-columns:minmax(0,1fr)}}
 .card{background:#fff;border:1px solid #d5dbf3;border-radius:16px;padding:16px}
@@ -30,7 +30,7 @@ textarea{min-height:110px;resize:vertical}
 .flt span{font-weight:600;font-size:14px;color:#3f51c8;width:70px}
 button{min-height:44px;padding:0 16px;border-radius:10px;font:600 15px Inter,Arial,sans-serif;cursor:pointer;border:1px solid #b9c2ea;background:#fff;color:#1a1f4d}
 button.hot{background:#2A2A90;border-color:#2A2A90;color:#fff}
-button.x{min-height:40px;padding:0 12px}
+button.x{min-height:44px;padding:0 12px}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #3f51c8;outline-offset:2px}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .work{line-height:2;font-size:17px}
@@ -53,6 +53,38 @@ h1,h2{color:#2A2A90}
 .warn b{color:#b3121f}
 .warn ul{margin:4px 0 0;padding-left:20px}
 .brand{display:block;height:44px;width:auto;margin:0 0 12px}
+#lesson{padding-bottom:16px}
+#g_scene{display:block;width:100%;height:clamp(300px,40vw,420px)}
+.say{padding:0 16px;color:#eef2ff;min-height:7.2em}
+.say h2{color:#fff;margin:8px 0 4px}
+.say p{color:#dbe3ff;font-size:16.5px;max-width:none;margin:0}
+.dots{display:flex;gap:6px;padding:10px 16px 0;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:#3a4c9c}
+.dots i.on{background:#fff}
+.ctl{padding:4px 16px 0;color:#eef2ff}
+.ctl label{display:flex;justify-content:space-between;gap:10px;margin:6px 0 0}
+.ctl input[type=range]{width:100%;height:44px;min-height:44px;padding:0;border:0;background:transparent;accent-color:#9db4ff}
+.ctl .btns{margin-top:4px}
+.fx{margin:10px 16px 0;background:#fff;color:#1a1f4d;border-radius:12px;padding:10px 14px;line-height:1.9;font-size:17px}
+.fx b{font-family:Outfit,Inter,sans-serif;font-size:19px;color:#2A2A90}
+.fx .big{font:600 24px Outfit,Inter,sans-serif;color:#2A2A90}
+button:disabled{opacity:.4;cursor:default}
+.pq .pc{font-size:13px;color:#55608f}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:3px 2px;white-space:nowrap}
+.fr span{padding:0 4px}
+.fr span+span{border-top:1.6px solid currentColor}
+.warn li b{font:inherit;font-weight:700}
+#g_scene{height:clamp(320px,40vw,420px)}
+.learn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px;margin:12px 16px 0}
+.learn section{background:#fff;color:#1a1f4d;border-radius:12px;padding:12px 14px}
+.learn h3{font:600 16px Outfit,Inter,sans-serif;color:#3f51c8;margin:0 0 4px}
+.learn ul{margin:0;padding-left:20px;font-size:15.5px}
+.learn p{font-size:15.5px;margin:0}
+.learn details{margin-top:8px}
+.learn summary{min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #2A2A90;border-radius:10px;font-weight:600;color:#2A2A90;cursor:pointer;list-style:none}
+.learn summary::-webkit-details-marker{display:none}
+.learn summary:focus-visible{outline:3px solid #3f51c8;outline-offset:2px}
+.learn details p{margin-top:8px;background:#e3e8fb;border-radius:8px;padding:8px 10px}
 </style>
 </head>
 <body>
@@ -61,10 +93,17 @@ h1,h2{color:#2A2A90}
  <h1>Malus's law lab</h1>
  <p class="sub">Set up any question below, or paste it in. The picture shows what happens to the light; the working is written out like a mark scheme.</p>
 
- <div class="stage">
+ <div class="stage" id="mystage">
+  <div class="btns" style="padding:10px 12px 0;margin:0">
+   <button id="pause" aria-pressed="false">Pause</button>
+   <button id="slow" aria-pressed="false">Slow motion</button>
+  </div>
   <canvas id="scene" aria-label="A polarised light wave travelling through polarising filters, with its amplitude and plane changing at each filter"></canvas>
   <canvas id="ends" aria-label="Each filter seen along the beam, with the angle θ between the light arriving and the filter axis"></canvas>
  </div>
+
+  <div style="background:#12205a;border-radius:16px;margin-top:14px;padding:4px 0 16px"><div class="learn"><section><h3>What to understand</h3><ul><li>θ is the angle between the filter’s axis and the <b>light arriving at that filter</b>.</li><li>After a filter, the light vibrates along that filter’s axis.</li></ul></section><section><h3>What questions usually ask</h3><p>Polarised light of intensity I₀ meets filter 1 at 30° to its plane of polarisation, then filter 2 at 90° to it. Find the final intensity.</p><details><summary>Show answer</summary><p>After filter 1: I₀ cos²30° = 0.75 I₀. The angle at filter 2 is 90° − 30° = 60°, so I = 0.75 I₀ × cos²60° = 0.19 I₀.</p></details></section></div></div>
+  <p class="hint">New to this topic? Start with <a href="malus.html">Malus’s law, step by step</a>.</p>
 
  <div class="row2">
   <div class="card">
@@ -235,13 +274,13 @@ function solve(){
 const warnBox = L => L.length ? '<div class="warn"><b>Common mistakes</b><ul>' + L.map(x => '<li>' + x + '</li>').join('') + '</ul></div>' : '';
 const MIS = () => st.mode === 'ang' ? ['Square-root first: cos θ = √(I after ÷ I arriving at that filter), then cos⁻¹. Do not take cos⁻¹ of the intensity ratio itself.', 'The angle found is between this filter’s axis and the plane of the light arriving at it.']
   : st.mode === 'num' ? ['Each filter gives a factor cos²(step angle). Multiply the factors; do not add them.', 'The step angle is between neighbouring filters, not from the first filter.']
-  : ['θ is the angle between this filter’s axis and the plane of the light arriving at it, not the angle from the first filter.', 'Square the cosine: I = I₀ cos²θ, not I₀ cos θ.', 'Unpolarised light through one filter: the intensity halves, whatever the angle.'].concat(st.ask === 'amp' ? ['Amplitude ∝ √intensity, so A = A₀ cos θ (no square).'] : []);
+  : ['θ is the angle between this filter’s axis and the plane of the light arriving at it, not the angle from the first filter.', 'Square the cosine: I = I₀ cos²θ, not I₀ cos θ.'].concat(st.ask === 'amp' ? ['Amplitude ∝ √intensity, so A = A₀ cos θ (no square).'] : []);
 function out(W, v){ $('work').innerHTML = W.join('<br>') + warnBox(MIS()); view = v; drawEnds(); drawGraph(); }
 
 // ---------------- moving picture: oblique 3D view, x along the beam, y up, z towards the viewer
 const sc = $('scene'), en = $('ends'), gr = $('graph');
 function fit(c){ const r = c.getBoundingClientRect(), d = devicePixelRatio || 1, W = Math.round(r.width*d), H = Math.round(r.height*d); if (c.width !== W || c.height !== H){ c.width = W; c.height = H; } const g = c.getContext('2d'); g.setTransform(d,0,0,d,0,0); return [g, r.width, r.height]; }
-let t = 0, last = performance.now();
+let t = 0, last = performance.now(), paused = reduce, rate = 1;
 function drawScene(){
   const [g, w, h] = fit(sc); g.clearRect(0,0,w,h);
   if (!view){ return; }
@@ -249,31 +288,31 @@ function drawScene(){
   const P = (x, y, z) => [x + z*0.55, cy - y + z*0.32];   // z drawn down-right, so tilts match the end-on view below
   const xs = view.axes.map((_, i) => x0 + (i + 1)*(x1 - x0)/(n + 1));
   const edges = [x0, ...xs, x1];
-  g.strokeStyle = '#17415f'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(...P(x0,0,0)); g.lineTo(...P(x1,0,0)); g.stroke();
+  g.strokeStyle = '#34479b'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(...P(x0,0,0)); g.lineTo(...P(x1,0,0)); g.stroke();
   const lam = 70, ph = t*2*Math.PI*0.5;
   for (let s = 0; s <= n; s++){
     const A = A0*Math.sqrt(view.fr[s] ?? 0), phi = rad(s === 0 ? view.plane : view.axes[s-1]);
     if (A > 0.5){
-      g.strokeStyle = 'rgba(95,211,230,.45)'; g.lineWidth = 1.2;
+      g.strokeStyle = 'rgba(127,155,255,.45)'; g.lineWidth = 1.2;
       for (let x = edges[s] + 4; x < edges[s+1] - 2; x += 8){ const e = A*Math.sin(2*Math.PI*x/lam - ph); g.beginPath(); g.moveTo(...P(x,0,0)); g.lineTo(...P(x, e*Math.cos(phi), e*Math.sin(phi))); g.stroke(); }
-      g.strokeStyle = '#5fd3e6'; g.lineWidth = 2.5; g.beginPath();
+      g.strokeStyle = '#7f9bff'; g.lineWidth = 2.5; g.beginPath();
       for (let x = edges[s]; x <= edges[s+1]; x += 2){ const e = A*Math.sin(2*Math.PI*x/lam - ph), p = P(x, e*Math.cos(phi), e*Math.sin(phi)); x === edges[s] ? g.moveTo(...p) : g.lineTo(...p); }
       g.stroke();
     }
     const mid = (edges[s] + edges[s+1])/2, f = view.fr[s] ?? 0;
     const isn = !view.sym, lab = s === 0 ? (isn ? 'I₀ = ' + given() + ' ' + st.unit : 'I₀') : (isn ? sf(f*num(st.i0)) + ' ' + st.unit : sf(f) + ' I₀');
-    g.fillStyle = s === 0 ? '#f2f7fa' : '#7dffaf'; g.font = '600 14px Inter, Arial, sans-serif';
+    g.fillStyle = s === 0 ? '#ffffff' : '#a9bbff'; g.font = '600 14px Inter, Arial, sans-serif';
     const lab2 = f === 0 && s > 0 ? '0' : lab, tw = g.measureText(lab2).width; g.fillText(lab2, mid - tw/2, 22);
     if (s < n){                                  // filter at the end of this segment
       const x = xs[s], a = rad(view.axes[s]);
-      g.fillStyle = 'rgba(190,200,210,.16)'; g.strokeStyle = '#c8d2da'; g.lineWidth = 2; g.beginPath();
+      g.fillStyle = 'rgba(169,187,255,.16)'; g.strokeStyle = '#dbe3ff'; g.lineWidth = 2; g.beginPath();
       for (let k = 0; k <= 60; k++){ const q = k/60*2*Math.PI, p = P(x, R*Math.cos(q), R*Math.sin(q)); k ? g.lineTo(...p) : g.moveTo(...p); }
       g.closePath(); g.fill(); g.stroke();
-      g.strokeStyle = '#ffb347'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(...P(x, -R*Math.cos(a), -R*Math.sin(a))); g.lineTo(...P(x, R*Math.cos(a), R*Math.sin(a))); g.stroke();
-      g.fillStyle = '#ffb347'; g.font = '600 13px Inter, Arial, sans-serif'; const l2 = 'filter ' + (s+1); g.fillText(l2, x - g.measureText(l2).width/2, h - 10);
+      g.strokeStyle = '#ffffff'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(...P(x, -R*Math.cos(a), -R*Math.sin(a))); g.lineTo(...P(x, R*Math.cos(a), R*Math.sin(a))); g.stroke();
+      g.fillStyle = '#ffffff'; g.font = '600 13px Inter, Arial, sans-serif'; const l2 = 'filter ' + (s+1); g.fillText(l2, x - g.measureText(l2).width/2, h - 10);
     }
   }
-  g.fillStyle = '#a9c4d6'; g.font = '13px Inter, Arial, sans-serif'; g.fillText('light travels →', x1 - 100, h - 10);
+  g.fillStyle = '#c3cdf5'; g.font = '13px Inter, Arial, sans-serif'; w > 560 ? g.fillText('light travels →', x1 - 100, h - 10) : g.fillText('light →', 4, h - 10);
 }
 function drawEnds(){
   const [g, w, h] = fit(en); g.clearRect(0,0,w,h);
@@ -281,35 +320,35 @@ function drawEnds(){
   const n = view.axes.length, x0 = 30, x1 = w - 30, r = Math.min(40, (x1 - x0)/(n + 1)*0.32);
   view.axes.forEach((a, i) => {
     const cx = x0 + (i + 1)*(x1 - x0)/(n + 1), cy = h*0.52, prev = i === 0 ? view.plane : view.axes[i-1], th = between(a, prev);
-    g.strokeStyle = '#3d6a88'; g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke();
+    g.strokeStyle = '#5268bd'; g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke();
     g.setLineDash([3,4]); g.beginPath(); g.moveTo(cx, cy - r - 6); g.lineTo(cx, cy + r + 6); g.stroke(); g.setLineDash([]);
     const L = (ang0, col, lw, k) => { const q = rad(ang0); g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.moveTo(cx - Math.sin(q)*r*k, cy + Math.cos(q)*r*k); g.lineTo(cx + Math.sin(q)*r*k, cy - Math.cos(q)*r*k); g.stroke(); };
-    L(prev, '#5fd3e6', 2.5, 0.85); L(a, '#ffb347', 3, 1);
+    L(prev, '#7f9bff', 2.5, 0.85); L(a, '#ffffff', 3, 1);
     if (th > 0.5){                               // arc from the light's plane to the filter axis (shortest way)
       let d = ((a - prev) % 180 + 180) % 180; if (d > 90) d -= 180;
-      g.strokeStyle = '#f2f7fa'; g.lineWidth = 1.5; g.beginPath(); const s0 = rad(prev) - Math.PI/2;
+      g.strokeStyle = '#ffffff'; g.lineWidth = 1.5; g.beginPath(); const s0 = rad(prev) - Math.PI/2;
       g.arc(cx, cy, r*0.45, Math.min(s0, s0 + rad(d)), Math.max(s0, s0 + rad(d))); g.stroke();
     }
-    g.fillStyle = '#f2f7fa'; g.font = '600 13px Inter, Arial, sans-serif'; const lab = 'θ = ' + ang(th) + '°'; g.fillText(lab, cx - g.measureText(lab).width/2, h - 12);
+    g.fillStyle = '#ffffff'; g.font = '600 13px Inter, Arial, sans-serif'; const lab = 'θ = ' + ang(th) + '°'; g.fillText(lab, cx - g.measureText(lab).width/2, h - 12);
   });
-  g.fillStyle = '#a9c4d6'; g.font = '12px Inter, Arial, sans-serif'; g.fillText('looking along the beam (the way the light travels)', 10, 14); g.fillText('blue = light arriving,  orange = filter axis', 10, 29);
+  g.fillStyle = '#c3cdf5'; g.font = '12px Inter, Arial, sans-serif'; g.fillText('looking along the beam (the way the light travels)', 10, 14); g.fillText('thin blue line = light arriving,  thick white line = filter axis', 10, 29);
 }
 function drawGraph(){
   const [g, w, h] = fit(gr); g.clearRect(0,0,w,h);
   if (!view || !view.axes.length){ $('gcap').textContent = ''; return; }
   const n = view.axes.length, prev = n === 1 ? view.plane : view.axes[n-2], Ib = view.fr[n-1], a = view.axes[n-1];
   const X0 = 40, X1 = w - 10, Y0 = h - 24, Y1 = 10;
-  g.strokeStyle = '#7a8d99'; g.lineWidth = 1; g.beginPath(); g.moveTo(X0,Y1); g.lineTo(X0,Y0); g.lineTo(X1,Y0); g.stroke();
-  g.fillStyle = '#3d5a6e'; g.font = '12px Inter, Arial, sans-serif';
+  g.strokeStyle = '#8290cc'; g.lineWidth = 1; g.beginPath(); g.moveTo(X0,Y1); g.lineTo(X0,Y0); g.lineTo(X1,Y0); g.stroke();
+  g.fillStyle = '#55608f'; g.font = '12px Inter, Arial, sans-serif';
   [0,90,180,270,360].forEach(d => g.fillText(d + '°', X0 + (X1-X0)*d/360 - 10, Y0 + 16));
   g.fillText('I', 24, Y1 + 10);
-  g.strokeStyle = '#0c3350'; g.lineWidth = 2.5; g.beginPath();
+  g.strokeStyle = '#2A2A90'; g.lineWidth = 2.5; g.beginPath();
   for (let d = 0; d <= 360; d += 2){ const X = X0 + (X1-X0)*d/360, Y = Y0 - (Y0-Y1)*Math.cos(rad(d - prev))**2; d ? g.lineTo(X,Y) : g.moveTo(X,Y); } g.stroke();
   const dd = ((a % 360) + 360) % 360, X = X0 + (X1-X0)*dd/360, Y = Y0 - (Y0-Y1)*Math.cos(rad(dd - prev))**2;
   g.fillStyle = '#3f51c8'; g.beginPath(); g.arc(X, Y, 6, 0, 7); g.fill();
   $('gcap').textContent = 'Intensity after filter ' + n + ' as its axis is turned through 360° (angle from the vertical). The top of the curve is all the light arriving at filter ' + n + ' (axis along the light); zero when the axis is at 90° to the light. The dot is the setting above.';
 }
-function frame(now){ const dt = Math.min(.05, (now - last)/1000); last = now; if (!reduce) t += dt; drawScene(); requestAnimationFrame(frame); }
+function frame(now){ const dt = Math.min(.05, (now - last)/1000); last = now; if (!paused) t += dt*rate; drawScene(); requestAnimationFrame(frame); }
 const ro = new ResizeObserver(() => { drawEnds(); drawGraph(); }); ro.observe(en);
 
 // ---------------- question reader (rules, no AI): picks out numbers; you check the boxes
@@ -416,9 +455,12 @@ const PP = [
 $('pp').innerHTML = PP.map((p, i) => '<div class="pq"><div class="ref">' + p.r + '</div><p>' + p.q + '</p><div class="btns"><button class="hot" data-load="' + i + '">Load</button><button data-key="' + i + '">Show answer</button></div><p class="key" id="k' + i + '" hidden>' + p.k + '</p></div>').join('');
 
 // ---------------- events
+$('pause').onclick = () => { paused = !paused; $('pause').textContent = paused ? 'Play' : 'Pause'; $('pause').setAttribute('aria-pressed', paused); };
+$('pause').textContent = paused ? 'Play' : 'Pause'; $('pause').setAttribute('aria-pressed', paused);
+$('slow').onclick = () => { rate = rate === 1 ? .5 : rate === .5 ? .25 : 1; $('slow').textContent = rate === 1 ? 'Slow motion' : rate === .5 ? 'Slow: ½ speed' : 'Slow: ¼ speed'; $('slow').classList.toggle('on', rate < 1); $('slow').setAttribute('aria-pressed', rate < 1); };
 $('pp').onclick = e => {
   const L = e.target.closest('[data-load]'), K = e.target.closest('[data-key]');
-  if (L){ const p = PP[+L.dataset.load]; st = Object.assign(DEF(), JSON.parse(JSON.stringify(p.s))); toForm(); $('found').innerHTML = ''; scrollTo({top:0, behavior: reduce ? 'auto' : 'smooth'}); }
+  if (L){ const p = PP[+L.dataset.load]; st = Object.assign(DEF(), JSON.parse(JSON.stringify(p.s))); toForm(); $('found').innerHTML = ''; $('mystage').scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'start'}); }
   if (K){ $('k' + K.dataset.key).hidden = false; K.hidden = true; }
 };
 $('flist').addEventListener('input', e => { const i = e.target.dataset.i; if (i != null){ st.filters[+i] = +e.target.value || 0; st.ansText = ''; st.note = ''; solve(); } });
